@@ -171,6 +171,13 @@ class TestSlurmScriptGenerator:
         assert "#SBATCH --nodes=1" in shebang
         assert "#SBATCH --exclusive" not in shebang
 
+    def test_generate_shebang_with_reservation(self, basic_params):
+        """Test that a configured Slurm reservation is emitted."""
+        params = basic_params | {"reservation": "rhel96"}
+        shebang = SlurmScriptGenerator(params)._generate_shebang()
+
+        assert "#SBATCH --reservation=rhel96" in shebang
+
     def test_generate_shebang_multinode(self, multinode_params):
         """Test shebang generation for multi-node setup."""
         generator = SlurmScriptGenerator(multinode_params)
@@ -207,9 +214,7 @@ class TestSlurmScriptGenerator:
         assert "export RAY_NODE_IP_ADDRESS=$head_node_ip" in setup
         assert "export RAY_OVERRIDE_NODE_IP_ADDRESS=$head_node_ip" in setup
         assert "export APPTAINERENV_RAY_NODE_IP_ADDRESS=$head_node_ip" in setup
-        assert (
-            "export APPTAINERENV_RAY_OVERRIDE_NODE_IP_ADDRESS=$head_node_ip" in setup
-        )
+        assert "export APPTAINERENV_RAY_OVERRIDE_NODE_IP_ADDRESS=$head_node_ip" in setup
         assert '--node-ip-address="$node_ip"' in setup
 
     def test_generate_server_setup_singularity(self, singularity_params):
@@ -228,11 +233,12 @@ class TestSlurmScriptGenerator:
         assert "unset SINGULARITYENV_LD_LIBRARY_PATH" in setup
         assert "unset APPTAINERENV_LD_LIBRARY_PATH" in setup
         assert (
-            "/dev,/tmp,/path/to/workdir,"
-            "/path/to/workdir/.vec-inf-cache:$HOME/.cache"
+            "/dev,/tmp,/path/to/workdir,/path/to/workdir/.vec-inf-cache:$HOME/.cache"
         ) in setup
 
-    def test_generate_server_setup_singularity_cuda_shim_default(self, singularity_params):
+    def test_generate_server_setup_singularity_cuda_shim_default(
+        self, singularity_params
+    ):
         """Test CUDA compat shim default behavior for container runs."""
         params = singularity_params.copy()
         params.pop("cuda_compat_shim", None)
@@ -285,7 +291,7 @@ class TestSlurmScriptGenerator:
         assert "--tensor-parallel-size 4" in launch_cmd
         assert "--max-model-len 8192" in launch_cmd
         assert "--enforce-eager" in launch_cmd
-        assert '${VEC_INF_API_KEY:+--api-key}' in launch_cmd
+        assert "${VEC_INF_API_KEY:+--api-key}" in launch_cmd
         assert '${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"}' in launch_cmd
 
     def test_generate_launch_cmd_multinode_vllm_runs_driver_on_ray_head(
@@ -459,7 +465,7 @@ class TestSlurmScriptGenerator:
         generator = SlurmScriptGenerator(params)
         launch_cmd = generator._generate_launch_cmd()
 
-        assert "--limit-mm-per-prompt '{\"image\":0,\"audio\":0}'" in launch_cmd
+        assert '--limit-mm-per-prompt \'{"image":0,"audio":0}\'' in launch_cmd
 
     @patch("builtins.open", new_callable=mock_open)
     @patch("vec_inf.client._slurm_script_generator.datetime")
@@ -790,7 +796,7 @@ class TestBatchSlurmScriptGenerator:
         generator._generate_model_launch_script("model1")
 
         call_args = mock_write_text.call_args[0][0]
-        assert '${VEC_INF_API_KEY:+--api-key}' in call_args
+        assert "${VEC_INF_API_KEY:+--api-key}" in call_args
         assert '${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"}' in call_args
         assert "api-key my-secret" not in call_args
 

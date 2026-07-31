@@ -609,6 +609,23 @@ models:
       --max-model-len: 32768
     sglang_args:
       --context-length: 32768
+  Qwen3-VL-30B-A3B-Instruct:
+    model_family: Qwen3-VL
+    model_variant: 30B-A3B-Instruct
+    model_type: VLM
+    gpus_per_node: 4
+    num_nodes: 1
+    vocab_size: 151936
+    vllm_args:
+      --tensor-parallel-size: 4
+      --max-model-len: 65536
+      --gpu-memory-utilization: 0.9
+      --enable-chunked-prefill: true
+      --limit-mm-per-prompt: '{"image":0,"video":1}'
+      --media-io-kwargs: '{"video":{"frame_recovery":true}}'
+    sglang_args:
+      --tensor-parallel-size: 4
+      --context-length: 65536
   QwQ-32B:
     model_family: QwQ
     model_variant: 32B

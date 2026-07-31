@@ -190,10 +190,7 @@ def test_load_config_mn5_profile_uses_gpt_oss_weights_override(
 
     config_map = {model.model_name: model for model in configs}
     assert "gpt-oss-120b-0109" in config_map
-    assert (
-        config_map["gpt-oss-120b-0109"].model_weights_dir_name
-        == "gpt-oss-120b-0109"
-    )
+    assert config_map["gpt-oss-120b-0109"].model_weights_dir_name == "gpt-oss-120b-0109"
 
 
 def test_load_config_mn5_profile_includes_gemma4_agentic_profile(
@@ -226,7 +223,7 @@ def test_load_config_mn5_profile_includes_gemma4_agentic_profile(
     )
     assert (
         gemma.image_path
-        == "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129.sif"
+        == "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
     )
 
     config_path = Path(gemma.vllm_args["--config"])
@@ -242,6 +239,64 @@ def test_load_config_mn5_profile_includes_gemma4_agentic_profile(
         "gemma-4-31B-it-assistant"
     ) in config_text
     assert "num_speculative_tokens: 4" in config_text
+
+
+def test_default_profile_includes_qwen3_vl_video_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The default catalog should include the video-enabled Qwen3-VL model."""
+    default_config = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "models.yaml"
+    )
+
+    with monkeypatch.context() as m:
+        m.delenv("VEC_INF_CONFIG_DIR", raising=False)
+        configs = load_config(str(default_config))
+
+    config_map = {model.model_name: model for model in configs}
+    qwen = config_map["Qwen3-VL-30B-A3B-Instruct"]
+    assert qwen.model_family == "Qwen3-VL"
+    assert qwen.model_variant == "30B-A3B-Instruct"
+    assert qwen.model_type == "VLM"
+    assert qwen.vocab_size == 151936
+    assert qwen.gpus_per_node == 4
+    assert qwen.num_nodes == 1
+    assert qwen.vllm_args.get("--tensor-parallel-size") == 4
+    assert qwen.vllm_args.get("--max-model-len") == 65536
+    assert qwen.vllm_args.get("--limit-mm-per-prompt") == '{"image":0,"video":1}'
+    assert qwen.vllm_args.get("--media-io-kwargs") == (
+        '{"video":{"frame_recovery":true}}'
+    )
+
+
+def test_load_config_mn5_profile_includes_qwen3_vl_video_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 profile should serve Qwen3-VL with video input enabled."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    config_map = {model.model_name: model for model in configs}
+    qwen = config_map["Qwen3-VL-30B-A3B-Instruct"]
+    assert qwen.model_family == "Qwen3-VL"
+    assert qwen.model_variant == "30B-A3B-Instruct"
+    assert qwen.model_type == "VLM"
+    assert qwen.vocab_size == 151936
+    assert qwen.gpus_per_node == 4
+    assert qwen.num_nodes == 1
+    assert qwen.env.get("VLLM_VIDEO_FETCH_TIMEOUT") == "120"
+    assert qwen.vllm_args.get("--tensor-parallel-size") == 4
+    assert qwen.vllm_args.get("--max-model-len") == 65536
+    assert qwen.vllm_args.get("--kv-cache-dtype") == "fp8_e4m3"
+    assert qwen.vllm_args.get("--limit-mm-per-prompt") == '{"image":0,"video":1}'
+    assert qwen.vllm_args.get("--media-io-kwargs") == (
+        '{"video":{"frame_recovery":true}}'
+    )
 
 
 def test_load_config_mn5_profile_includes_qwen3_coder_next(
@@ -296,7 +351,7 @@ def test_load_config_mn5_profile_kimi_k26_matches_k27_optimizations(
     assert kimi.env == kimi_k27.env
     assert (
         kimi.image_path
-        == "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
+        == "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
     )
     assert kimi.vllm_args.get("--distributed-executor-backend") == "ray"
     assert kimi.vllm_args.get("--tensor-parallel-size") == 16
@@ -308,7 +363,9 @@ def test_load_config_mn5_profile_kimi_k26_matches_k27_optimizations(
     assert kimi.vllm_args.get("--enable-ep-weight-filter") is True
     assert kimi.vllm_args.get("--enable-expert-parallel") is True
     assert '"method":"eagle3"' in kimi.vllm_args.get("--speculative-config", "")
-    assert kimi.vllm_args.get("--config", "").endswith("compilation_configs/kimi_multi.yaml")
+    assert kimi.vllm_args.get("--config", "").endswith(
+        "compilation_configs/kimi_multi.yaml"
+    )
 
 
 def test_load_config_with_user_override(tmp_path, monkeypatch):

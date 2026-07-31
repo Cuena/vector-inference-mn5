@@ -25,6 +25,7 @@ models:
     num_nodes: 1
     gpus_per_node: 1
     vocab_size: 128256
+    reservation: rhel96
     vllm_args:
       --max-model-len: 16384
       --tensor-parallel-size: 1
@@ -77,8 +78,10 @@ models:
     time: "02:00:00"
     partition: acc
     account: bsc70
+    reservation: rhel96
     venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
+    # Experimental vLLM 0.26 image validated for Kimi-K2.6.
+    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
     cuda_compat_shim: false
     bind: "/home/bsc/$USER,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
     env:
@@ -259,18 +262,18 @@ models:
     model_weights_dir_name: Qwen3.5-27B
     venv: "singularity"
     bind: "/home/bsc/$USER"
-    # The image preloads the CUDA compat PTX JIT internally.
-    cuda_compat_shim: false
-    env:
-      VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "1"
-      # /cache is a short in-container bind to ${work_dir}/.vec-inf-cache on
-      # scratch. Keep temp on /tmp so vLLM's local IPC sockets stay short.
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
+    # # The image preloads the CUDA compat PTX JIT internally.
+    # cuda_compat_shim: false
+    # env:
+    #   VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "1"
+    #   # /cache is a short in-container bind to ${work_dir}/.vec-inf-cache on
+    #   # scratch. Keep temp on /tmp so vLLM's local IPC sockets stay short.
+    #   XDG_CACHE_HOME: "/cache"
+    #   TMPDIR: "/tmp"
+    #   TMP: "/tmp"
+    #   TEMP: "/tmp"
+    #   TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+    #   TRITON_CACHE_DIR: "/cache/triton"
     vllm_args:
       --tensor-parallel-size: 4
       # Agent-oriented profile: trade excess context headroom for faster batching
@@ -288,6 +291,39 @@ models:
       --enable-prefix-caching: true
       --reasoning-parser: qwen3
       --language-model-only: true
+      --enable-auto-tool-choice: true
+      --tool-call-parser: qwen3_coder
+      --config: "@repo/compilation_configs/qwen_multi_seq.yaml"
+
+
+  Qwen3.6-27B:
+    model_family: Qwen3.6
+    model_variant: 27B
+    model_type: LLM
+    gpus_per_node: 2
+    num_nodes: 1
+    vocab_size: 248320
+    model_weights_dir_name: Qwen3.6-27B
+    venv: "singularity"
+    bind: "/home/bsc/$USER"
+    reservation: rhel96
+    vllm_args:
+      --tensor-parallel-size: 2
+      # Agent-oriented profile: trade excess context headroom for faster batching
+      # and higher usable concurrency on a 4xH100 node.
+      --max-model-len: 65000
+      # --attention-backend: TRITON_ATTN
+      # --gpu-memory-utilization: 0.9
+      # --kv-cache-dtype: fp8_e4m3
+      # --enable-chunked-prefill: true
+      # --performance-mode: interactivity
+      # --mamba-cache-mode: align
+      # --mamba-block-size: 8
+      # --speculative-config.method: mtp
+      # --speculative-config.num_speculative_tokens: 1
+      --enable-prefix-caching: true
+      --reasoning-parser: qwen3
+      # --language-model-only: true
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
       --config: "@repo/compilation_configs/qwen_multi_seq.yaml"
@@ -348,6 +384,38 @@ models:
       # Text-first agentic profile. Remove image=0 to enable vision later.
       --limit-mm-per-prompt: '{"image":0,"audio":0}'
       --config: "@repo/compilation_configs/gemma4_single_agent.yaml"
+
+  Qwen3-VL-30B-A3B-Instruct:
+    model_family: Qwen3-VL
+    model_variant: 30B-A3B-Instruct
+    model_type: VLM
+    gpus_per_node: 4
+    num_nodes: 1
+    vocab_size: 151936
+    account: bsc70
+    venv: "singularity"
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER"
+    env:
+      VLLM_VIDEO_FETCH_TIMEOUT: "120"
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --tensor-parallel-size: 4
+      # The checkpoint supports 262144 tokens. Keep enough headroom for video
+      # tokens while leaving practical KV-cache capacity on one 4xH100 node.
+      --max-model-len: 65536
+      --gpu-memory-utilization: 0.9
+      --kv-cache-dtype: fp8_e4m3
+      --enable-chunked-prefill: true
+      --enable-prefix-caching: true
+      --limit-mm-per-prompt: '{"image":0,"video":1}'
+      --media-io-kwargs: '{"video":{"frame_recovery":true}}'
 
   Qwen3-Coder-Next:
     model_family: Qwen3

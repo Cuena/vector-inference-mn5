@@ -121,6 +121,34 @@ Direct launch:
 ./scripts/launch_and_tunnel.sh gpt-oss-120b-0109 5678
 ```
 
+## Qwen3-VL video understanding
+
+The MN5 profile includes
+[`Qwen3-VL-30B-A3B-Instruct`](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct)
+as a one-node, four-GPU video-understanding deployment. The model weights must be
+available at:
+
+```text
+${VEC_INF_MODEL_WEIGHTS_PARENT_DIR}/Qwen3-VL-30B-A3B-Instruct
+```
+
+Launch and tunnel the server:
+
+```bash
+./scripts/launch_and_tunnel.sh Qwen3-VL-30B-A3B-Instruct 5678
+```
+
+Then send the included sample video request:
+
+```bash
+VEC_INF_BASE_URL=http://localhost:5678/v1 \
+python examples/inference/vlm/video_completions.py
+```
+
+Set `VIDEO_URL` to analyze a different HTTP-accessible video. The URL is fetched
+from the allocated compute node, so use a reachable URL or configure vLLM's local
+media access options for files stored on MN5.
+
 ## MN5 Config Profile
 
 This repository includes an MN5 profile at:

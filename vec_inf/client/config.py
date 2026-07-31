@@ -148,6 +148,9 @@ class ModelConfig(BaseModel):
     account: Optional[str] = Field(
         default=None, description="Account name for job scheduling"
     )
+    reservation: Optional[str] = Field(
+        default=None, description="Slurm reservation to use for job scheduling"
+    )
     work_dir: Optional[str] = Field(
         default=DEFAULT_ARGS["work_dir"] if DEFAULT_ARGS.get("work_dir") else None,
         description="Working directory for the job",
@@ -222,9 +225,7 @@ class ModelConfig(BaseModel):
     )
     cuda_compat_shim: Optional[bool] = Field(
         default=None,
-        description=(
-            "Enable host-side CUDA compat shim bind for container runs."
-        ),
+        description=("Enable host-side CUDA compat shim bind for container runs."),
     )
     cuda_compat_shim_source: Optional[str] = Field(
         default=None,

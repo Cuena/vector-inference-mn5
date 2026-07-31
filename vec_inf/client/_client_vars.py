@@ -44,6 +44,7 @@ SLURM_JOB_CONFIG_ARGS = {
     "job-name": "model_name",
     "partition": "partition",
     "account": "account",
+    "reservation": "reservation",
     "chdir": "work_dir",
     "qos": "qos",
     "time": "time",
