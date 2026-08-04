@@ -1,6 +1,6 @@
 #!bin/bash
 
-# The url can be found with vec-inf status $JOB_ID
+# The local URL is shown by `vec-inf-mn5 attach`.
 export API_BASE_URL=http://gpuXXX:XXXX/v1
 
 # Update the model path accordingly

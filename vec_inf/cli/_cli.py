@@ -175,7 +175,7 @@ def cli() -> None:
 @click.option(
     "--config",
     type=str,
-    help="Path to a model config yaml file to use in place of the default, you can also set VEC_INF_MODEL_CONFIG to the path to the model config file",
+    help="Path to a model config YAML file in place of the MN5 catalog",
 )
 def launch(
     model_name: str,

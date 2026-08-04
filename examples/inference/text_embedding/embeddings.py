@@ -3,8 +3,8 @@
 from openai import OpenAI
 
 
-# The url can be found with vec-inf status $JOB_ID
-client = OpenAI(base_url="http://gpuXXX:XXXX/v1", api_key="EMPTY")
+# The local URL is shown by `vec-inf-mn5 attach`.
+client = OpenAI(base_url="http://127.0.0.1:5678/v1", api_key="EMPTY")
 
 model_name = "bge-base-en-v1.5"
 

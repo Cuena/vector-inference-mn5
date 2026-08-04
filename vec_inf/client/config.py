@@ -23,7 +23,7 @@ from vec_inf.client._slurm_vars import (
 )
 
 
-REPO_PATH_PREFIX = "@repo/"
+MN5_PATH_PREFIX = "@mn5/"
 
 
 def _repo_root() -> Path:
@@ -36,8 +36,14 @@ def _repo_root() -> Path:
 
 def _resolve_special_path_tokens(value: str) -> str:
     """Resolve repo-relative tokens and simple env placeholders."""
-    if value.startswith(REPO_PATH_PREFIX):
-        return str(_repo_root() / value.removeprefix(REPO_PATH_PREFIX))
+    if value.startswith(MN5_PATH_PREFIX):
+        relative = value.removeprefix(MN5_PATH_PREFIX)
+        packaged = (
+            Path(__file__).resolve().parents[1] / "config" / "marenostrum5" / relative
+        )
+        if packaged.exists():
+            return str(packaged)
+        return str(_repo_root() / relative)
     if "$" in value or "~" in value:
         return expand_path_placeholders(value)
     return value

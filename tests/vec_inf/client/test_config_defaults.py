@@ -65,11 +65,13 @@ def test_model_config_expands_env_paths_with_defaults(
         ),
     )
 
-    assert cfg.model_weights_parent_dir == Path("/gpfs/scratch/users/example_user/models")
+    assert cfg.model_weights_parent_dir == Path(
+        "/gpfs/scratch/users/example_user/models"
+    )
 
 
-def test_model_config_resolves_repo_relative_engine_args() -> None:
-    """ModelConfig resolves @repo paths in engine argument dictionaries."""
+def test_model_config_resolves_mn5_engine_args() -> None:
+    """ModelConfig resolves MN5 compilation assets in engine arguments."""
     cfg = ModelConfig(
         model_name="test-model",
         model_family="test-family",
@@ -77,7 +79,7 @@ def test_model_config_resolves_repo_relative_engine_args() -> None:
         num_nodes=1,
         gpus_per_node=1,
         vocab_size=32000,
-        vllm_args={"--config": "@repo/compilation_configs/generic.yaml"},
+        vllm_args={"--config": "@mn5/compilation_configs/generic.yaml"},
     )
 
     config_path = cfg.vllm_args["--config"] if cfg.vllm_args else None
@@ -86,11 +88,13 @@ def test_model_config_resolves_repo_relative_engine_args() -> None:
     assert Path(config_path).exists()
 
 
-def test_model_config_uses_vec_inf_project_root_for_repo_relative_engine_args(
+def test_model_config_uses_project_root_when_packaged_mn5_asset_is_absent(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Repo-relative engine args should honor VEC_INF_PROJECT_ROOT verbatim."""
-    monkeypatch.setenv("VEC_INF_PROJECT_ROOT", "/home/bsc/alice/repos/vector-inference-mn5")
+    """Remote source paths should honor the orchestration project root."""
+    monkeypatch.setenv(
+        "VEC_INF_PROJECT_ROOT", "/home/bsc/alice/repos/vector-inference-mn5"
+    )
 
     cfg = ModelConfig(
         model_name="test-model",
@@ -99,8 +103,11 @@ def test_model_config_uses_vec_inf_project_root_for_repo_relative_engine_args(
         num_nodes=1,
         gpus_per_node=1,
         vocab_size=32000,
-        vllm_args={"--config": "@repo/compilation_configs/generic.yaml"},
+        vllm_args={"--config": "@mn5/compilation_configs/generic.yaml"},
     )
 
     config_path = cfg.vllm_args["--config"] if cfg.vllm_args else None
-    assert config_path == "/home/bsc/alice/repos/vector-inference-mn5/compilation_configs/generic.yaml"
+    assert (
+        config_path
+        == "/home/bsc/alice/repos/vector-inference-mn5/compilation_configs/generic.yaml"
+    )

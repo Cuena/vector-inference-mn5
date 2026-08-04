@@ -149,6 +149,7 @@ slurm/
 # scripts/
 scripts/.launch.env
 scripts/.tunnel-sessions/
+mn5.local.yaml
 
 # vLLM bug reporting files
 collect_env.py

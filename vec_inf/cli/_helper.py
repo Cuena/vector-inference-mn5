@@ -113,11 +113,7 @@ class LaunchResponseFormatter:
         )
         table.add_row(
             "Model Weights Directory",
-            str(
-                Path(
-                    self.params["model_weights_parent_dir"], model_weights_dir_name
-                )
-            ),
+            str(Path(self.params["model_weights_parent_dir"], model_weights_dir_name)),
         )
         table.add_row("Log Directory", self.params["log_dir"])
         table.add_row("Inference Engine", ENGINE_NAME_MAP[self.params["engine"]])
@@ -233,6 +229,8 @@ class StatusResponseFormatter:
         json_data = {
             "model_name": self.status_info.model_name,
             "model_status": self.status_info.server_status,
+            "slurm_state": self.status_info.job_state,
+            "log_dir": self.status_info.log_dir,
             "base_url": self.status_info.base_url,
         }
         if self.status_info.pending_reason:

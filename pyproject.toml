@@ -1,9 +1,9 @@
 [project]
-name = "vec-inf"
-version = "0.8.1"
-description = "Efficient LLM inference on Slurm clusters using vLLM."
+name = "vec-inf-mn5"
+version = "1.0.0"
+description = "Launch and manage containerized inference servers on BSC MareNostrum 5."
 readme = "README.md"
-authors = [{name = "Marshall Wang", email = "marshall.wang@vectorinstitute.ai"}]
+authors = [{name = "BSC HPAI team"}]
 license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
@@ -68,6 +68,7 @@ sglang = [
 ]
 
 [tool.uv]
+default-groups = []
 # Declare that vllm and sglang extras are mutually exclusive
 # This prevents uv from trying to resolve both together in the lock file
 conflicts = [
@@ -78,23 +79,39 @@ conflicts = [
 ]
 
 [project.scripts]
-vec-inf = "vec_inf.cli._cli:cli"
-vec-inf-mn5-wizard = "vec_inf.mn5_setup_wizard:main"
+vec-inf-mn5 = "vec_inf.mn5.cli:cli"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build]
+exclude = [
+    "/.git",
+    "/.mypy_cache",
+    "/.pytest_cache",
+    "/.ruff_cache",
+    "/.uv-cache",
+    "/.uv-python",
+    "/.venv",
+    "/dist",
+    "/site",
+    "/mn5.local.yaml",
+    "/scripts/.launch.env",
+    "/scripts/.tunnel-sessions",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["vec_inf"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"compilation_configs" = "vec_inf/config/marenostrum5/compilation_configs"
+
 [tool.mypy]
 ignore_missing_imports = true
-install_types = true
 pretty = true
 namespace_packages = true
 explicit_package_bases = true
-non_interactive = true
 warn_unused_configs = true
 allow_any_generics = false
 allow_subclassing_any = false

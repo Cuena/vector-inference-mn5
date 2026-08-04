@@ -10,7 +10,6 @@ import yaml
 from typing_extensions import Literal
 
 
-CACHED_CONFIG_DIR = Path("/model-weights/vec-inf-shared")
 _PATH_VAR_PATTERN = re.compile(r"\$(\w+)|\$\{(\w+)(?::-([^}]*))?\}")
 
 
@@ -79,11 +78,11 @@ def load_env_config() -> dict[str, Any]:
         except yaml.YAMLError as err:
             raise ValueError(f"Error parsing YAML config at {path}: {err}") from err
 
-    cached_config_path = CACHED_CONFIG_DIR / "environment.yaml"
     default_path = (
-        cached_config_path
-        if cached_config_path.exists()
-        else Path(__file__).resolve().parent.parent / "config" / "environment.yaml"
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "marenostrum5"
+        / "environment.yaml"
     )
     config = load_yaml_config(default_path)
 
@@ -110,7 +109,6 @@ IMAGE_PATH = {
     "vllm": _config["paths"]["vllm_image_path"],
     "sglang": _config["paths"]["sglang_image_path"],
 }
-CACHED_MODEL_CONFIG_PATH = Path(_config["paths"]["cached_model_config_path"])
 
 # Extract containerization info
 CONTAINER_LOAD_CMD = _config["containerization"]["module_load_cmd"]
@@ -139,7 +137,7 @@ RESOURCE_TYPE: TypeAlias = create_literal_type(  # type: ignore[valid-type]
     _config["allowed_values"]["resource_type"]
 )
 
-# Model types available derived from the cached model config
+# Model types available in the MN5 model catalog
 MODEL_TYPES: TypeAlias = create_literal_type(_config["model_types"])  # type: ignore[valid-type]
 
 # Required arguments for launching jobs and corresponding environment variables

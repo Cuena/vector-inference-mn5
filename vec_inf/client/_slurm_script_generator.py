@@ -424,7 +424,7 @@ class SlurmScriptGenerator:
             'workers_started_file="$vec_inf_runtime_dir/ray-workers-started"',
             'rm -f "$head_ready_file" "$workers_started_file"',
             f'head_launch_script="{head_script}"',
-            'cat > "$head_launch_script" <<\'VEC_INF_HEAD_SCRIPT\'',
+            "cat > \"$head_launch_script\" <<'VEC_INF_HEAD_SCRIPT'",
             "#!/bin/bash",
             "set -euo pipefail",
             'head_node_ip="$1"',
@@ -442,7 +442,7 @@ class SlurmScriptGenerator:
             (
                 'ray start --head --node-ip-address="$head_node_ip" '
                 '--port="$head_node_port" --num-cpus "$cpus_per_task" '
-                f'--num-gpus {self.params["gpus_per_node"]}'
+                f"--num-gpus {self.params['gpus_per_node']}"
             ),
             'touch "$head_ready_file"',
             'echo "Waiting for Ray workers to be started..."',
@@ -460,13 +460,13 @@ class SlurmScriptGenerator:
                 '"$workers_started_file" "$server_port_number" &'
             ),
             "head_vllm_pid=$!",
-            'for _ in $(seq 1 120); do',
+            "for _ in $(seq 1 120); do",
             '    if [ -f "$head_ready_file" ]; then break; fi',
             "    sleep 1",
             "done",
             'if [ ! -f "$head_ready_file" ]; then',
             '    echo "[ERROR] Ray head did not become ready." >&2',
-            '    exit 1',
+            "    exit 1",
             "fi",
             "\n# Start Ray worker nodes",
             "worker_num=$((SLURM_JOB_NUM_NODES - 1))",
@@ -478,7 +478,7 @@ class SlurmScriptGenerator:
             '    srun --nodes=1 --ntasks=1 -w "$node_i" \\',
             f"        {container_cmd}",
             '        bash -c "export VLLM_HOST_IP=$node_ip && export HOST_IP=$node_ip && \\',
-            '        export RAY_NODE_IP_ADDRESS=$node_ip && export RAY_OVERRIDE_NODE_IP_ADDRESS=$node_ip && \\',
+            "        export RAY_NODE_IP_ADDRESS=$node_ip && export RAY_OVERRIDE_NODE_IP_ADDRESS=$node_ip && \\",
             '        ray start --address "$ray_head" \\',
             '        --node-ip-address="$node_ip" \\',
             f'        --num-cpus "$SLURM_CPUS_PER_TASK" --num-gpus {self.params["gpus_per_node"]} --block" &',
@@ -506,9 +506,7 @@ class SlurmScriptGenerator:
             if isinstance(value, bool):
                 lines.append(f"    {arg} \\")
             else:
-                lines.append(
-                    f"    {arg} {self._format_engine_arg_value(value)} \\"
-                )
+                lines.append(f"    {arg} {self._format_engine_arg_value(value)} \\")
 
         lines.append(
             '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'

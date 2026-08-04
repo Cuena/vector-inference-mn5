@@ -1,0 +1,57 @@
+"""Tests for the user-facing MN5 service workflow."""
+
+from unittest.mock import Mock
+
+from vec_inf.mn5.service import MN5Service
+from vec_inf.mn5.tunnel import TunnelStatus
+
+
+def test_launch_synchronizes_changed_source_automatically() -> None:
+    """Plain launch preserves the original sync-before-submit workflow."""
+    service = object.__new__(MN5Service)
+    service.model = Mock(return_value={})
+    service.repository = Mock()
+    service.repository.synchronized.return_value = False
+    service.sync = Mock()
+    service.jobs = Mock()
+    progress = Mock()
+
+    service.launch("Model", progress=progress)
+
+    service.sync.assert_called_once_with(progress=progress)
+    service.jobs.launch.assert_called_once_with("Model", require_sync=False)
+
+
+def test_launch_skips_rsync_when_source_matches() -> None:
+    """An unchanged checkout submits without an unnecessary rsync."""
+    service = object.__new__(MN5Service)
+    service.model = Mock(return_value={})
+    service.repository = Mock()
+    service.repository.synchronized.return_value = True
+    service.sync = Mock()
+    service.jobs = Mock()
+
+    service.launch("Model")
+
+    service.sync.assert_not_called()
+    service.jobs.launch.assert_called_once_with("Model", require_sync=False)
+
+
+def test_list_tunnels_is_local_and_returns_only_live_records() -> None:
+    """Tunnel discovery delegates to local process and endpoint inspection."""
+    service = object.__new__(MN5Service)
+    active = TunnelStatus(
+        job_id="123",
+        model_name="Model",
+        local_port=5678,
+        pid=4321,
+        healthy=True,
+        served_models=("Model",),
+    )
+    service.tunnels = Mock()
+    service.tunnels.statuses.return_value = [active]
+
+    records = service.list_tunnels()
+
+    assert records == [active]
+    service.tunnels.statuses.assert_called_once_with()

@@ -1,4 +1,8 @@
-# Examples
+# Inference request examples
+
+Launch and attach a model with `vec-inf-mn5` first, then point these examples at
+the local OpenAI-compatible endpoint (normally `http://127.0.0.1:5678/v1`).
+
 - [`inference`](inference): Examples for sending inference requests
   - [`llm/chat_completions.py`](inference/llm/chat_completions.py): Python example of sending chat completion requests to OpenAI compatible server
   - [`llm/completions.py`](inference/llm/completions.py): Python example of sending completion requests to OpenAI compatible server
@@ -8,6 +12,3 @@
   - [`vlm/video_completions.py`](inference/vlm/video_completions.py): Python example of sending a video URL to Qwen3-VL for timestamped video understanding
 - [`logits`](logits): Example for logits generation
   - [`logits.py`](logits/logits.py): Python example of getting logits from hosted model.
-- [`api`](api): Examples for using the Python API
-  - [`basic_usage.py`](api/basic_usage.py): Basic Python example demonstrating the Vector Inference API
-- [`slurm_dependency`](slurm_dependency): Example of launching a model with `vec-inf` and running a downstream SLURM job that waits for the server to be ready before sending a request.

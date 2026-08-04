@@ -25,7 +25,7 @@ class TestEngineSelection:
         monkeypatch.setenv("VEC_INF_WORK_DIR", "/tmp")
 
     @pytest.fixture
-    def model_config_vllm(self) -> ModelConfig:
+    def model_config_vllm(self, tmp_path: Path) -> ModelConfig:
         """Fixture providing a vLLM model configuration."""
         return ModelConfig(
             model_name="test-model",
@@ -35,13 +35,14 @@ class TestEngineSelection:
             num_nodes=1,
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
+            log_dir=tmp_path / "vec-inf-logs",
             engine="vllm",
             vllm_args={"--max-model-len": "8192"},
             sglang_args={},
         )
 
     @pytest.fixture
-    def model_config_sglang(self) -> ModelConfig:
+    def model_config_sglang(self, tmp_path: Path) -> ModelConfig:
         """Fixture providing a SGLang model configuration."""
         return ModelConfig(
             model_name="test-model",
@@ -51,13 +52,14 @@ class TestEngineSelection:
             num_nodes=1,
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
+            log_dir=tmp_path / "vec-inf-logs",
             engine="sglang",
             vllm_args={},
             sglang_args={"--context-length": "8192"},
         )
 
     @pytest.fixture
-    def model_config_default(self) -> ModelConfig:
+    def model_config_default(self, tmp_path: Path) -> ModelConfig:
         """Fixture providing a model configuration with default engine."""
         return ModelConfig(
             model_name="test-model",
@@ -67,6 +69,7 @@ class TestEngineSelection:
             num_nodes=1,
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
+            log_dir=tmp_path / "vec-inf-logs",
             vllm_args={},
             sglang_args={},
         )
@@ -188,7 +191,7 @@ class TestEngineArgsProcessing:
         monkeypatch.setenv("VEC_INF_WORK_DIR", "/tmp")
 
     @pytest.fixture
-    def model_config(self) -> ModelConfig:
+    def model_config(self, tmp_path: Path) -> ModelConfig:
         """Fixture providing a basic model configuration."""
         return ModelConfig(
             model_name="test-model",
@@ -198,6 +201,7 @@ class TestEngineArgsProcessing:
             num_nodes=1,
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
+            log_dir=tmp_path / "vec-inf-logs",
             vllm_args={},
             sglang_args={},
         )

@@ -233,6 +233,8 @@ class TestStatusResponseFormatter:
         json_dict = json.loads(output)
         assert isinstance(json_dict, dict)
         assert "model_name" in json_dict
+        assert json_dict["slurm_state"] == "RUNNING"
+        assert json_dict["log_dir"] == "/tmp/logs"
 
     @patch("click.echo")
     def test_output_json_with_error_reasons(self, mock_echo):

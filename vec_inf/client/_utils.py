@@ -17,7 +17,7 @@ import yaml
 
 from vec_inf.client._client_vars import MODEL_READY_SIGNATURE
 from vec_inf.client._exceptions import MissingRequiredFieldsError
-from vec_inf.client._slurm_vars import CACHED_MODEL_CONFIG_PATH, REQUIRED_ARGS
+from vec_inf.client._slurm_vars import REQUIRED_ARGS
 from vec_inf.client.config import ModelConfig
 from vec_inf.client.models import ModelStatus
 
@@ -88,6 +88,7 @@ def read_slurm_log(
         - str for error messages if file not found
     """
     try:
+        slurm_job_id = str(slurm_job_id)
         if "+" in slurm_job_id:
             main_job_id, het_job_id = slurm_job_id.split("+")
             slurm_job_id = str(int(main_job_id) + int(het_job_id))
@@ -146,6 +147,9 @@ def is_server_running(
         "futurewarning",
         "userwarning",
         "deprecationwarning",
+        # Ray emits this warning on compute nodes without outbound Internet.
+        # It immediately falls back to hostname resolution and continues startup.
+        "failed to determine local ip via external connectivity",
         "slurmstepd: error:",  # SLURM cancellation messages (often after server started)
     ]
 
@@ -158,23 +162,25 @@ def is_server_running(
         # Check for ready signature first - if found, server is running
         if MODEL_READY_SIGNATURE in line:
             ready_signature_found = True
-            # Continue checking to see if there are errors after startup
+            # Reaching application readiness proves that earlier broad error-pattern
+            # matches were not fatal. Continue scanning for errors after startup.
+            fatal_error_line = None
+            continue
 
-        # Check for fatal errors (only if we haven't seen ready signature yet)
-        if not ready_signature_found:
-            # Skip lines that match ignore patterns
-            if any(ignore_pattern in line_lower for ignore_pattern in ignore_patterns):
-                continue
+        # Skip lines that match known non-fatal patterns.
+        if any(ignore_pattern in line_lower for ignore_pattern in ignore_patterns):
+            continue
 
-            # Check for fatal error patterns
-            for pattern in fatal_error_patterns:
-                if pattern in line_lower:
-                    # Additional check: skip if it's part of a warning message
-                    # (warnings often contain "error:" but aren't fatal)
-                    if "warning" in line_lower and "error:" in line_lower:
-                        continue
-                    fatal_error_line = line.strip("\n")
-                    break
+        # Check for fatal errors. A later ready signature clears candidates from
+        # startup, while a fatal line after readiness remains authoritative.
+        for pattern in fatal_error_patterns:
+            if pattern in line_lower:
+                # Additional check: skip if it's part of a warning message
+                # (warnings often contain "error:" but aren't fatal)
+                if "warning" in line_lower and "error:" in line_lower:
+                    continue
+                fatal_error_line = line.strip("\n")
+                break
 
     # If we found a fatal error, mark as failed
     if fatal_error_line:
@@ -237,10 +243,10 @@ def model_health_check(
     base_url = get_base_url(slurm_job_name, slurm_job_id, log_dir)
     if not base_url.startswith("http"):
         return (ModelStatus.FAILED, base_url)
-    health_check_url = base_url.replace("v1", "health")
+    health_check_url = base_url.removesuffix("/v1").rstrip("/") + "/health"
 
     try:
-        response = requests.get(health_check_url)
+        response = requests.get(health_check_url, timeout=5)
         # Check if the request was successful
         if response.status_code == 200:
             return (ModelStatus.READY, response.status_code)
@@ -268,9 +274,8 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
     -----
     Configuration is loaded from:
     1. User path: specified by `config_path`
-    2. `VEC_INF_MODEL_CONFIG` environment variable
-    3. `VEC_INF_CONFIG_DIR/models.yaml`
-    4. Default path: package's config/models.yaml or CACHED_MODEL_CONFIG_PATH if exists
+    2. `VEC_INF_CONFIG_DIR/models.yaml` (set by the MN5 orchestration layer)
+    3. The packaged MN5 model catalog
     """
 
     def load_yaml_config(path: Path) -> dict[str, Any]:
@@ -295,19 +300,7 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
         config = load_yaml_config(Path(config_path))
         return process_config(config)
 
-    # 2. If VEC_INF_MODEL_CONFIG is set, use it as the source config
-    env_model_config = os.getenv("VEC_INF_MODEL_CONFIG")
-    if env_model_config:
-        env_model_path = Path(env_model_config)
-        if env_model_path.exists():
-            return process_config(load_yaml_config(env_model_path))
-        warnings.warn(
-            f"WARNING: Could not find user config: {str(env_model_path)}. Falling back to default config.",
-            UserWarning,
-            stacklevel=2,
-        )
-
-    # 3. If VEC_INF_CONFIG_DIR is set, use <dir>/models.yaml as the source config
+    # 2. The MN5 orchestration layer points the remote process at its deployed config.
     env_config_dir = os.getenv("VEC_INF_CONFIG_DIR")
     if env_config_dir:
         env_dir_model_path = Path(env_config_dir, "models.yaml")
@@ -319,11 +312,12 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
             stacklevel=2,
         )
 
-    # 4. Otherwise, load default config
+    # 3. Otherwise, use the packaged MN5 catalog.
     default_path = (
-        CACHED_MODEL_CONFIG_PATH
-        if CACHED_MODEL_CONFIG_PATH.exists()
-        else Path(__file__).resolve().parent.parent / "config" / "models.yaml"
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "marenostrum5"
+        / "models.yaml"
     )
     return process_config(load_yaml_config(default_path))
 

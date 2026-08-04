@@ -75,7 +75,7 @@ class TestModelLauncher:
     @patch("vec_inf.client._helper.utils.load_config")
     @patch("pathlib.Path.exists")
     def test_init_with_missing_config_and_existing_weights(
-        self, mock_path_exists, mock_load_config, mock_configs
+        self, mock_path_exists, mock_load_config, mock_configs, tmp_path: Path
     ):
         """Test fallback to dummy config when config is missing but weights exist."""
         mock_load_config.return_value = mock_configs
@@ -84,7 +84,11 @@ class TestModelLauncher:
         with pytest.warns(UserWarning):
             launcher = ModelLauncher(
                 "unknown-model",
-                {"account": "test-account", "work_dir": "/tmp/test-work"},
+                {
+                    "account": "test-account",
+                    "work_dir": "/tmp/test-work",
+                    "log_dir": str(tmp_path / "vec-inf-logs"),
+                },
             )
 
         assert launcher.model_name == "unknown-model"
@@ -1021,8 +1025,10 @@ class TestModelStatusMonitor:
     @patch("vec_inf.client._helper.utils.run_bash_command")
     @patch("vec_inf.client._helper.utils.is_server_running")
     @patch("vec_inf.client._helper.utils.model_health_check")
+    @patch("vec_inf.client._helper.utils.get_base_url")
     def test_process_running_state_health_check_failed(
         self,
+        mock_get_base_url,
         mock_health_check,
         mock_is_server_running,
         mock_run_bash,
@@ -1031,7 +1037,8 @@ class TestModelStatusMonitor:
         """Test FAILED status is set when health check fails with non-200 response."""
         mock_run_bash.return_value = (mock_scontrol_output, "")
         mock_is_server_running.return_value = "RUNNING"
-        mock_health_check.return_value = (ModelStatus.FAILED, "500")
+        mock_get_base_url.return_value = "http://gpu01:8000/v1"
+        mock_health_check.return_value = (ModelStatus.FAILED, 500)
 
         monitor = ModelStatusMonitor(12345)
         status = monitor.process_model_status()

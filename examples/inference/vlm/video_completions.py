@@ -1,11 +1,11 @@
-"""Send a video-understanding request to a Qwen3-VL vec-inf endpoint."""
+"""Send a video-understanding request to a Qwen3-VL MN5 endpoint."""
 
 import os
 
 from openai import OpenAI
 
 
-# Find the endpoint with `vec-inf status $JOB_ID`.
+# The local endpoint is shown by `vec-inf-mn5 attach`.
 client = OpenAI(
     base_url=os.getenv("VEC_INF_BASE_URL", "http://gpuXXX:XXXX/v1"),
     api_key=os.getenv("VEC_INF_API_KEY", "EMPTY"),

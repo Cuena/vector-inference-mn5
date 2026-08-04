@@ -1,100 +1,52 @@
-extra_css:
-  - stylesheets/extra.css
-extra:
-  generator: false
-  social:
-    - icon: fontawesome/brands/discord
-      link: 404.html
-    - icon: fontawesome/brands/github
-      link: https://github.com/Cuena/vector-inference-mn5
-  version:
-    provider: mike
-    default: latest
-markdown_extensions:
-  - attr_list
-  - admonition
-  - md_in_html
-  - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
-      pygments_lang_class: true
-  - pymdownx.inlinehilite
-  - pymdownx.details
-  - pymdownx.snippets
-  - pymdownx.superfences
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
-  - toc:
-      permalink: true
-  - meta
-  - footnotes
-nav:
-  - Home: index.md
-  - User Guide: user_guide.md
-  - MareNostrum5: marenostrum5.md
-  - API Reference: api.md
-  - Contributing: contributing.md
-plugins:
-  - search
-  - mike:
-      version_selector: true
-      css_dir: stylesheets
-      canonical_version: latest
-      alias_type: symlink
-      deploy_prefix: ''
-  - mkdocstrings:
-      default_handler: python
-      handlers:
-        python:
-          paths: [../vec_inf]
-          options:
-            docstring_style: numpy
-            members_order: source
-            separate_signature: true
-            show_overloads: true
-            show_submodules: true
-            show_root_heading: false
-            show_root_full_path: true
-            show_root_toc_entry: false
-            show_symbol_type_heading: true
-            show_symbol_type_toc: true
-site_name: Vector Inference
+site_name: Vector Inference for MareNostrum 5
+site_description: Launch and manage inference servers on BSC MareNostrum 5
 repo_url: https://github.com/Cuena/vector-inference-mn5
 repo_name: Cuena/vector-inference-mn5
 site_url: https://cuena.github.io/vector-inference-mn5/
+
 theme:
   name: material
-  custom_dir: docs/overrides
-  favicon: assets/favicon-48x48.svg
   features:
-    - content.code.annotate
     - content.code.copy
     - navigation.footer
-    - navigation.indexes
     - navigation.instant
-    - navigation.tabs
-    - navigation.tabs.sticky
     - navigation.top
-    - search.suggest
     - search.highlight
+    - search.suggest
     - toc.follow
-  logo: assets/vector-logo.svg
-  logo_footer: assets/vector-logo.svg
   icon:
     repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: vector
-      accent: vector-teal
+      primary: indigo
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
-      accent: vector-teal
+      primary: indigo
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Configuration: configuration.md
+  - Commands: commands.md
+  - Troubleshooting: troubleshooting.md
+  - Contributing: contributing.md
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - footnotes
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - toc:
+      permalink: true

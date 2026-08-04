@@ -913,24 +913,8 @@ class ModelStatusMonitor:
             failed_reason=None,
         )
 
-    def _check_model_health(self) -> None:
-        """Check model health and update status accordingly."""
-        status, status_code = utils.model_health_check(
-            self.status_info.model_name, self.slurm_job_id, self.log_dir
-        )
-        if status == ModelStatus.READY:
-            self.status_info.base_url = utils.get_base_url(
-                self.status_info.model_name,
-                self.slurm_job_id,
-                self.log_dir,
-            )
-            self.status_info.server_status = status
-        else:
-            self.status_info.server_status = status
-            self.status_info.failed_reason = cast(str, status_code)
-
     def _process_running_state(self) -> None:
-        """Process RUNNING job state and check server status."""
+        """Process RUNNING state using endpoint health as the readiness signal."""
         server_status = utils.is_server_running(
             self.status_info.model_name, self.slurm_job_id, self.log_dir
         )
@@ -941,10 +925,35 @@ class ModelStatusMonitor:
             )
             return
 
-        if server_status == "RUNNING":
-            self._check_model_health()
-        else:
-            self.status_info.server_status = cast(ModelStatus, server_status)
+        base_url = utils.get_base_url(
+            self.status_info.model_name,
+            self.slurm_job_id,
+            self.log_dir,
+        )
+        if not base_url.startswith("http"):
+            self.status_info.server_status = ModelStatus.LAUNCHING
+            return
+
+        status, detail = utils.model_health_check(
+            self.status_info.model_name,
+            self.slurm_job_id,
+            self.log_dir,
+        )
+        if status == ModelStatus.READY:
+            self.status_info.base_url = base_url
+            self.status_info.server_status = ModelStatus.READY
+            self.status_info.failed_reason = None
+            return
+
+        if isinstance(detail, int):
+            self.status_info.server_status = ModelStatus.FAILED
+            self.status_info.failed_reason = str(detail)
+            return
+
+        # Endpoint connection failures are normal while vLLM initializes. Fatal
+        # startup errors are still detected from logs above.
+        self.status_info.server_status = ModelStatus.LAUNCHING
+        self.status_info.failed_reason = None
 
     def _process_pending_state(self) -> None:
         """Process PENDING job state and update status information."""

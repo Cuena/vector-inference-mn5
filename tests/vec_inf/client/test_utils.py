@@ -82,6 +82,38 @@ def test_is_server_running_statuses(log_content, expected):
         assert result == expected
 
 
+def test_is_server_running_ignores_ray_ip_fallback_warning() -> None:
+    """Ray's blocked-Internet IP probe is not a server startup failure."""
+    warning = (
+        "[2026-08-02 18:59:21,757 W 13 13] network_util.cc:330: "
+        "Failed to determine local IP via external connectivity to: "
+        "8.8.8.8:53, [2001:4860:4860::8888]:53, "
+        "falling back to hostname resolution"
+    )
+    with patch("vec_inf.client._utils.read_slurm_log", return_value=[warning]):
+        assert is_server_running("test_job", "123", None) == "LAUNCHING"
+
+
+def test_is_server_running_readiness_clears_earlier_error_candidate() -> None:
+    """A completed startup supersedes broad error-like lines seen beforehand."""
+    log_content = [
+        "Failed to query an optional startup capability",
+        MODEL_READY_SIGNATURE,
+    ]
+    with patch("vec_inf.client._utils.read_slurm_log", return_value=log_content):
+        assert is_server_running("test_job", "123", None) == "RUNNING"
+
+
+def test_is_server_running_detects_fatal_error_after_readiness() -> None:
+    """A genuine failure after startup still marks the server failed."""
+    log_content = [MODEL_READY_SIGNATURE, "FATAL ERROR: engine core died"]
+    with patch("vec_inf.client._utils.read_slurm_log", return_value=log_content):
+        assert is_server_running("test_job", "123", None) == (
+            "FAILED",
+            "FATAL ERROR: engine core died",
+        )
+
+
 def test_get_base_url_found():
     """Test that get_base_url returns the correct base URL."""
     test_dict = {"server_address": "http://localhost:8000"}
@@ -246,7 +278,11 @@ def test_default_profile_includes_qwen3_vl_video_model(
 ) -> None:
     """The default catalog should include the video-enabled Qwen3-VL model."""
     default_config = (
-        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "models.yaml"
+        Path(__file__).resolve().parents[3]
+        / "vec_inf"
+        / "config"
+        / "marenostrum5"
+        / "models.yaml"
     )
 
     with monkeypatch.context() as m:
@@ -293,6 +329,9 @@ def test_load_config_mn5_profile_includes_qwen3_vl_video_model(
     assert qwen.vllm_args.get("--tensor-parallel-size") == 4
     assert qwen.vllm_args.get("--max-model-len") == 65536
     assert qwen.vllm_args.get("--kv-cache-dtype") == "fp8_e4m3"
+    assert qwen.vllm_args.get("--no-async-scheduling") is True
+    assert qwen.vllm_args.get("--no-enable-prefix-caching") is True
+    assert "--enable-prefix-caching" not in qwen.vllm_args
     assert qwen.vllm_args.get("--limit-mm-per-prompt") == '{"image":0,"video":1}'
     assert qwen.vllm_args.get("--media-io-kwargs") == (
         '{"video":{"frame_recovery":true}}'
@@ -363,6 +402,43 @@ def test_load_config_mn5_profile_kimi_k26_matches_k27_optimizations(
     assert kimi.vllm_args.get("--enable-ep-weight-filter") is True
     assert kimi.vllm_args.get("--enable-expert-parallel") is True
     assert '"method":"eagle3"' in kimi.vllm_args.get("--speculative-config", "")
+    assert kimi.vllm_args.get("--config", "").endswith(
+        "compilation_configs/kimi_multi.yaml"
+    )
+
+
+def test_load_config_mn5_profile_includes_kimi_k26_video(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 catalog should expose Kimi K2.6 video through vLLM 0.26."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    config_map = {model.model_name: model for model in configs}
+    kimi = config_map["Kimi-K2.6-Video"]
+    assert kimi.model_family == "Kimi"
+    assert kimi.model_variant == "K2.6-Video"
+    assert kimi.model_type == "VLM"
+    assert kimi.model_weights_dir_name == "Kimi-K2.6"
+    assert kimi.gpus_per_node == 4
+    assert kimi.num_nodes == 4
+    assert kimi.env.get("VLLM_VIDEO_FETCH_TIMEOUT") == "120"
+    assert (
+        kimi.image_path
+        == "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
+    )
+    assert kimi.vllm_args.get("--distributed-executor-backend") == "ray"
+    assert kimi.vllm_args.get("--tensor-parallel-size") == 16
+    assert kimi.vllm_args.get("--tool-call-parser") == "kimi_k2"
+    assert kimi.vllm_args.get("--reasoning-parser") == "kimi_k2"
+    assert "--language-model-only" not in kimi.vllm_args
+    assert "--limit-mm-per-prompt" not in kimi.vllm_args
+    assert "--speculative-config" not in kimi.vllm_args
     assert kimi.vllm_args.get("--config", "").endswith(
         "compilation_configs/kimi_multi.yaml"
     )
