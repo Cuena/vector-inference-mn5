@@ -25,7 +25,6 @@ models:
     num_nodes: 1
     gpus_per_node: 1
     vocab_size: 128256
-    reservation: rhel96
     vllm_args:
       --max-model-len: 16384
       --tensor-parallel-size: 1
@@ -65,7 +64,7 @@ models:
       --enable-auto-tool-choice: true
       --tool-call-parser: kimi_k2
       --reasoning-parser: kimi_k2
-      --config: "@repo/compilation_configs/kimi_single.yaml"
+      --config: "@mn5/compilation_configs/kimi_single.yaml"
 
   Kimi-K2.6:
     model_family: Kimi
@@ -78,7 +77,6 @@ models:
     time: "02:00:00"
     partition: acc
     account: bsc70
-    reservation: rhel96
     venv: "singularity"
     # Experimental vLLM 0.26 image validated for Kimi-K2.6.
     image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
@@ -106,7 +104,49 @@ models:
       --tool-call-parser: kimi_k2
       --reasoning-parser: kimi_k2
       --speculative-config: "{\"model\":\"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3}"
-      --config: "@repo/compilation_configs/kimi_multi.yaml"
+      --config: "@mn5/compilation_configs/kimi_multi.yaml"
+
+  Kimi-K2.6-Video:
+    model_family: Kimi
+    model_variant: K2.6-Video
+    model_type: VLM
+    model_weights_dir_name: Kimi-K2.6
+    gpus_per_node: 4
+    num_nodes: 4
+    vocab_size: 163840
+    qos: acc_debug
+    time: "02:00:00"
+    partition: acc
+    account: bsc70
+    venv: "singularity"
+    # The experimental vLLM 0.26 image handles Kimi K2.6 images and video chunks.
+    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER"
+    env:
+      VLLM_VIDEO_FETCH_TIMEOUT: "120"
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --distributed-executor-backend: ray
+      --trust-remote-code: true
+      --max-model-len: 120000
+      --gpu-memory-utilization: 0.8
+      --tensor-parallel-size: 16
+      --enable-auto-tool-choice: true
+      --safetensors-load-strategy: eager
+      --enable-ep-weight-filter: true
+      --enable-expert-parallel: true
+      --tool-call-parser: kimi_k2
+      --reasoning-parser: kimi_k2
+      # Kimi uses vision_chunk internally, so do not add modality-specific
+      # --limit-mm-per-prompt settings. Video also requires keeping
+      # --language-model-only disabled.
+      --config: "@mn5/compilation_configs/kimi_multi.yaml"
 
   Kimi-K2.7-Code:
     model_family: Kimi
@@ -145,7 +185,7 @@ models:
       --tool-call-parser: kimi_k2
       --reasoning-parser: kimi_k2
       --speculative-config: "{\"model\":\"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3}"
-      --config: "@repo/compilation_configs/kimi_multi.yaml"
+      --config: "@mn5/compilation_configs/kimi_multi.yaml"
 
   Kimi-K2.7-Code-SingleUser:
     model_family: Kimi
@@ -182,7 +222,7 @@ models:
       --enable-auto-tool-choice: true
       --tool-call-parser: kimi_k2
       --reasoning-parser: kimi_k2
-      --config: "@repo/compilation_configs/kimi_single_user.yaml"
+      --config: "@mn5/compilation_configs/kimi_single_user.yaml"
 
   Kimi-K2.7-Code-Dummy:
     model_family: Kimi
@@ -220,7 +260,7 @@ models:
       --tool-call-parser: kimi_k2
       --reasoning-parser: kimi_k2
       --load-format: dummy
-      --config: "@repo/compilation_configs/kimi_single_user.yaml"
+      --config: "@mn5/compilation_configs/kimi_single_user.yaml"
 
   NVIDIA-Nemotron-3-Super-120B-A12B-FP8:
     model_family: NVIDIA-Nemotron-3
@@ -250,7 +290,7 @@ models:
       --reasoning-parser: nemotron_v3
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
-      --config: "@repo/compilation_configs/nemotron_multi_seq.yaml"
+      --config: "@mn5/compilation_configs/nemotron_multi_seq.yaml"
 
   Qwen3.5-27B-v0.18.0:
     model_family: Qwen3.5
@@ -293,7 +333,7 @@ models:
       --language-model-only: true
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
-      --config: "@repo/compilation_configs/qwen_multi_seq.yaml"
+      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
 
 
   Qwen3.6-27B:
@@ -306,7 +346,6 @@ models:
     model_weights_dir_name: Qwen3.6-27B
     venv: "singularity"
     bind: "/home/bsc/$USER"
-    reservation: rhel96
     vllm_args:
       --tensor-parallel-size: 2
       # Agent-oriented profile: trade excess context headroom for faster batching
@@ -326,7 +365,7 @@ models:
       # --language-model-only: true
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
-      --config: "@repo/compilation_configs/qwen_multi_seq.yaml"
+      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
 
   gpt-oss-120b-0109:
     model_family: gpt-oss
@@ -352,7 +391,7 @@ models:
       --max-model-len: 65536
       --kv-cache-dtype: fp8_e4m3
       --enable-prefix-caching: true
-      --config: "@repo/compilation_configs/gptoss.yaml"
+      --config: "@mn5/compilation_configs/gptoss.yaml"
 
   gemma-4-31B-it:
     model_family: gemma-4
@@ -383,7 +422,7 @@ models:
       --tool-call-parser: gemma4
       # Text-first agentic profile. Remove image=0 to enable vision later.
       --limit-mm-per-prompt: '{"image":0,"audio":0}'
-      --config: "@repo/compilation_configs/gemma4_single_agent.yaml"
+      --config: "@mn5/compilation_configs/gemma4_single_agent.yaml"
 
   Qwen3-VL-30B-A3B-Instruct:
     model_family: Qwen3-VL
@@ -413,7 +452,8 @@ models:
       --gpu-memory-utilization: 0.9
       --kv-cache-dtype: fp8_e4m3
       --enable-chunked-prefill: true
-      --enable-prefix-caching: true
+      --no-async-scheduling: true
+      --no-enable-prefix-caching: true
       --limit-mm-per-prompt: '{"image":0,"video":1}'
       --media-io-kwargs: '{"video":{"frame_recovery":true}}'
 
@@ -433,7 +473,7 @@ models:
       --tool-call-parser: qwen3_coder
       --max-model-len: 29000
       --gpu-memory-utilization: 0.8
-      --config: "@repo/compilation_configs/qwen_single.yaml"
+      --config: "@mn5/compilation_configs/qwen_single.yaml"
 
   GLM-5.2-FP8:
     model_family: GLM-5
@@ -470,7 +510,7 @@ models:
       --reasoning-parser: glm45
       --speculative-config.method: mtp
       --speculative-config.num_speculative_tokens: 5
-      --config: "@repo/compilation_configs/glm52.yaml"
+      --config: "@mn5/compilation_configs/glm52.yaml"
 
 
 # =========================================================================
@@ -520,7 +560,7 @@ models:
 #      --distributed-executor-backend: ray
 #      --trust-remote-code: true
 #      --tensor-parallel-size: 32
-#      --config: "@repo/compilation_configs/glm47.yaml"
+#      --config: "@mn5/compilation_configs/glm47.yaml"
 
 #  GLM-4.7-Flash:
 #    model_family: GLM-4.7
@@ -533,7 +573,7 @@ models:
 #    vllm_args:
 #      --tensor-parallel-size: 4
 #      --trust-remote-code: true
-#      --config: "@repo/compilation_configs/glm47_flash_agent.yaml"
+#      --config: "@mn5/compilation_configs/glm47_flash_agent.yaml"
 
 #  GLM-4.5-Air-FP8:
 #    model_family: GLM-4.5
@@ -549,7 +589,7 @@ models:
 #      --gpu-memory-utilization: 0.75
 #      --kv-cache-dtype: fp8_e4m3
 #      --enable-chunked-prefill: true
-#      --config: "@repo/compilation_configs/glm45_air_fp8_single.yaml"
+#      --config: "@mn5/compilation_configs/glm45_air_fp8_single.yaml"
 
 #  InternVL3_5-8B-Instruct:
 #    model_family: InternVL3_5
@@ -603,7 +643,7 @@ models:
 #      --enable-auto-tool-choice: true
 #      --tool-call-parser: minimax_m2
 #      --reasoning-parser: minimax_m2_append_think
-#      --config: "@repo/compilation_configs/minimax_single.yaml"
+#      --config: "@mn5/compilation_configs/minimax_single.yaml"
 
 #  MiniMax-M2.5:
 #    model_family: MiniMax
@@ -630,7 +670,7 @@ models:
 #      --enable-auto-tool-choice: true
 #      --tool-call-parser: minimax_m2
 #      --reasoning-parser: minimax_m2_append_think
-#      --config: "@repo/compilation_configs/minimax_agent.yaml"
+#      --config: "@mn5/compilation_configs/minimax_agent.yaml"
 
 #  NVIDIA-Nemotron-3-Super-120B-A12B-FP8_venv:
 #    model_family: NVIDIA-Nemotron-3
@@ -651,7 +691,7 @@ models:
 #      --reasoning-parser: nemotron_v3
 #      --enable-auto-tool-choice: true
 #      --tool-call-parser: qwen3_coder
-#      --config: "@repo/compilation_configs/nemotron_single.yaml"
+#      --config: "@mn5/compilation_configs/nemotron_single.yaml"
 
 #  Qwen3.5-397B-A17B:
 #    model_family: Qwen3.5
@@ -679,7 +719,7 @@ models:
 #      --max-model-len: 32768
 #      --language-model-only: true
 #      --reasoning-parser: qwen3
-#      --config: "@repo/compilation_configs/qwen_single.yaml"
+#      --config: "@mn5/compilation_configs/qwen_single.yaml"
 
 #  Qwen3.5-27B:
 #    model_family: Qwen3.5
@@ -702,7 +742,7 @@ models:
 #      --language-model-only: true
 #      --enable-auto-tool-choice: true
 #      --tool-call-parser: qwen3_coder
-#      --config: "@repo/compilation_configs/qwen_single_seq.yaml"
+#      --config: "@mn5/compilation_configs/qwen_single_seq.yaml"
 
 #  Qwen3-30B-A3B-Thinking-2507:
 #    model_family: Qwen3
@@ -756,4 +796,4 @@ models:
 #      --tensor-parallel-size: 4
 #      --max-model-len: 32768
 #      --reasoning-parser: deepseek_r1
-#      --config: "@repo/compilation_configs/qwen_single.yaml"
+#      --config: "@mn5/compilation_configs/qwen_single.yaml"
