@@ -30,6 +30,44 @@ models:
       --tensor-parallel-size: 1
       --gpu-memory-utilization: 0.7
 
+  DeepSeek-V4-Flash:
+    model_family: DeepSeek-V4
+    model_variant: Flash
+    model_type: LLM
+    gpus_per_node: 4
+    num_nodes: 1
+    vocab_size: 129280
+    venv: "singularity"
+    # Stock vLLM 0.26 supports the checkpoint's built-in MTP draft layers.
+    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER"
+    env:
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --tensor-parallel-size: 4
+      --enable-expert-parallel: true
+      --trust-remote-code: true
+      # Think Max needs at least 384K tokens of context.
+      --max-model-len: 393216
+      --gpu-memory-utilization: 0.92
+      --kv-cache-dtype: fp8
+      --block-size: 256
+      --enable-chunked-prefill: true
+      --tokenizer-mode: deepseek_v4
+      --reasoning-parser: deepseek_v4
+      --enable-auto-tool-choice: true
+      --tool-call-parser: deepseek_v4
+      # Use the MTP layers embedded in the target checkpoint. Two draft tokens
+      # matches the upstream DeepSeek V4 serving recipe.
+      --speculative-config: '{"method":"mtp","num_speculative_tokens":2}'
+      --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
+
   Kimi-K2.5:
     model_family: Kimi
     model_variant: K2.5

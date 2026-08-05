@@ -208,6 +208,45 @@ def test_load_config_mn5_profile_includes_lightweight_model(
     assert config_map["Llama-3.2-3B-Instruct"].num_nodes == 1
 
 
+def test_load_config_mn5_profile_includes_deepseek_v4_flash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 profile should expose the DeepSeek V4 Flash serving preset."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    config_map = {model.model_name: model for model in configs}
+    deepseek = config_map["DeepSeek-V4-Flash"]
+    assert deepseek.model_family == "DeepSeek-V4"
+    assert deepseek.model_variant == "Flash"
+    assert deepseek.model_type == "LLM"
+    assert deepseek.vocab_size == 129280
+    assert deepseek.gpus_per_node == 4
+    assert deepseek.num_nodes == 1
+    assert deepseek.vllm_args.get("--tensor-parallel-size") == 4
+    assert deepseek.vllm_args.get("--enable-expert-parallel") is True
+    assert deepseek.vllm_args.get("--max-model-len") == 393216
+    assert deepseek.vllm_args.get("--kv-cache-dtype") == "fp8"
+    assert deepseek.vllm_args.get("--block-size") == 256
+    assert deepseek.vllm_args.get("--tokenizer-mode") == "deepseek_v4"
+    assert deepseek.vllm_args.get("--reasoning-parser") == "deepseek_v4"
+    assert deepseek.vllm_args.get("--tool-call-parser") == "deepseek_v4"
+    spec_config = deepseek.vllm_args.get("--speculative-config", "")
+    assert spec_config == '{"method":"mtp","num_speculative_tokens":2}'
+    assert "DRAFT_MODEL" not in deepseek.env
+    assert "DeepSeek-V4-Flash-speculator.dflash" not in deepseek.bind
+    assert (
+        deepseek.image_path
+        == "/gpfs/projects/bsc70/hpai/storage/data/heka/"
+        "singularity/vllm/vllm_0260_cu13.sif"
+    )
+
+
 def test_load_config_mn5_profile_uses_gpt_oss_weights_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
