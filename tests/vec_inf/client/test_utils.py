@@ -237,7 +237,15 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
     assert deepseek.vllm_args.get("--reasoning-parser") == "deepseek_v4"
     assert deepseek.vllm_args.get("--tool-call-parser") == "deepseek_v4"
     spec_config = deepseek.vllm_args.get("--speculative-config", "")
-    assert spec_config == '{"method":"mtp","num_speculative_tokens":2}'
+    # Hopper recipe specifies num_speculative_tokens: 1 for H100.
+    assert spec_config == '{"method":"mtp","num_speculative_tokens":1}'
+    # Low-concurrency tuning for 1-5 users on 4xH100 64GB.
+    assert deepseek.vllm_args.get("--max-num-seqs") == 64
+    assert deepseek.vllm_args.get("--max-num-batched-tokens") == 8192
+    assert deepseek.vllm_args.get("--enable-prefix-caching") is True
+    # V1 engine handles preemption via recompute; no --preemption-mode flag.
+    # V1 unified scheduler is optimal at this concurrency; no
+    # --scheduling-backend flag.
     assert "DRAFT_MODEL" not in deepseek.env
     assert "DeepSeek-V4-Flash-speculator.dflash" not in deepseek.bind
     assert (

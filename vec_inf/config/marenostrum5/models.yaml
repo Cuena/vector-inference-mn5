@@ -54,6 +54,10 @@ models:
       --enable-expert-parallel: true
       --trust-remote-code: true
       # Think Max needs at least 384K tokens of context.
+      #
+      # 4xH100 64GB = 256 GB total. FP4+FP8 weights ~160 GB, leaving
+      # ~24 GB/GPU for KV cache + activations. 384K at FP8 block-size 256
+      # is tight — reduce --max-model-len or switch to fp8_e5m2 if OOM.
       --max-model-len: 393216
       --gpu-memory-utilization: 0.92
       --kv-cache-dtype: fp8
@@ -63,9 +67,16 @@ models:
       --reasoning-parser: deepseek_v4
       --enable-auto-tool-choice: true
       --tool-call-parser: deepseek_v4
-      # Use the MTP layers embedded in the target checkpoint. Two draft tokens
-      # matches the upstream DeepSeek V4 serving recipe.
-      --speculative-config: '{"method":"mtp","num_speculative_tokens":2}'
+      # One speculative token — the official vLLM recipe specifies
+      # num_speculative_tokens: 1 on Hopper (hardware_overrides.hopper).
+      # Two don't pay off on H100 with 1-5 users: KV memory overhead
+      # exceeds the marginal acceptance-rate benefit.
+      --speculative-config: '{"method":"mtp","num_speculative_tokens":1}'
+      # Batch limits for 1-5 concurrent users. No need for 256+ slots.
+      --max-num-seqs: 64
+      --max-num-batched-tokens: 8192
+      # Shared system/reasoning prefixes skip prefill on cache hit.
+      --enable-prefix-caching: true
       --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
 
   Kimi-K2.5:
@@ -198,7 +209,7 @@ models:
     partition: acc
     account: bsc70
     venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
+    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
     cuda_compat_shim: false
     bind: "/home/bsc/$USER,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
     env:
