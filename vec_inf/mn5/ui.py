@@ -14,6 +14,7 @@ from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
+from textual.theme import Theme
 from textual.widgets import Button, DataTable, Footer, Header, Input, Static
 from textual.worker import get_current_worker
 
@@ -26,14 +27,14 @@ LaunchMode = Literal["tunnel", "only"]
 
 
 PHASE_STYLES = {
-    "PREPARING": "bold yellow",
-    "SUBMITTED": "bold cyan",
-    "QUEUED": "bold yellow",
-    "STARTING": "bold yellow",
-    "READY": "bold green",
-    "OPENING TUNNEL": "bold cyan",
-    "TUNNEL ACTIVE": "bold green",
-    "FAILED": "bold red",
+    "PREPARING": "#996600",
+    "SUBMITTED": "#005588",
+    "QUEUED": "#996600",
+    "STARTING": "#996600",
+    "READY": "#1a7a3a",
+    "OPENING TUNNEL": "#005588",
+    "TUNNEL ACTIVE": "#1a7a3a",
+    "FAILED": "#b32d2d",
 }
 
 
@@ -73,7 +74,7 @@ def resolve_effective_model(model: dict[str, Any], config: MN5Config) -> Effecti
 
 def _section(title: str, rows: list[tuple[str, object]]) -> Table:
     table = Table(title=title, box=None, show_header=False, padding=(0, 1))
-    table.add_column(style="bold cyan", no_wrap=True)
+    table.add_column(style="#555566", no_wrap=True)
     table.add_column(overflow="fold")
     for label, value in rows:
         table.add_row(label, str(value) if value not in (None, "") else "-")
@@ -82,9 +83,9 @@ def _section(title: str, rows: list[tuple[str, object]]) -> Table:
 
 def _overview(rows: list[tuple[str, object, str, object]]) -> Table:
     table = Table(title="Effective launch", box=None, show_header=False, padding=(0, 1))
-    table.add_column(style="bold cyan", no_wrap=True)
+    table.add_column(style="#555566", no_wrap=True)
     table.add_column(overflow="fold")
-    table.add_column(style="bold cyan", no_wrap=True)
+    table.add_column(style="#555566", no_wrap=True)
     table.add_column(overflow="fold")
     for left_label, left_value, right_label, right_value in rows:
         table.add_row(
@@ -100,7 +101,7 @@ def build_model_details(model: dict[str, Any], config: MN5Config) -> Group:
     """Build the full selected-model configuration shown in the details pane."""
     effective = resolve_effective_model(model, config)
     values = effective.values
-    heading = Text(str(model["model_name"]), style="bold white")
+    heading = Text(str(model["model_name"]), style="bold")
     heading.append(
         "\n"
         f"{model.get('model_family', '-')} · "
@@ -177,15 +178,15 @@ def build_launch_status(
 ) -> Group:
     """Build the persistent, high-visibility launch state shown below the catalog."""
     heading = Text()
-    heading.append(f"● {phase}", style=PHASE_STYLES.get(phase, "bold"))
+    heading.append(f"● {phase}", style=PHASE_STYLES.get(phase, ""))
     if model_name:
-        heading.append(f"  {model_name}", style="bold white")
+        heading.append(f"  {model_name}", style="bold")
     if job_id:
-        heading.append(f"  ·  Job {job_id}", style="white")
+        heading.append(f"  ·  Job {job_id}", style="bold")
 
     lines: list[Text] = [heading]
     if detail:
-        lines.append(Text(detail, style="white"))
+        lines.append(Text(detail, style=""))
     if job_id and phase in {
         "SUBMITTED",
         "QUEUED",
@@ -215,7 +216,7 @@ def build_launch_status(
             Text(
                 "Safe to close the UI; the tunnel is detached. "
                 f"Endpoint: http://127.0.0.1:{endpoint_port}/v1",
-                style="bold green",
+                style="bold",
             )
         )
     return Group(*lines)
@@ -243,15 +244,10 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
     ]
 
     CSS = """
-    ConfirmLaunch {
-        align: center middle;
-    }
-
     #confirm-dialog {
         width: 72;
         height: auto;
-        padding: 1 2;
-        border: round $primary;
+        padding: 2 3;
         background: $surface;
     }
 
@@ -332,8 +328,6 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
 class MN5App(App[None]):
     """Browse resolved model profiles and launch the selected one quickly."""
 
-    TITLE = "Vector Inference for MareNostrum 5"
-    SUB_TITLE = "Catalog configuration and launch"
     BINDINGS = [
         ("q", "quit", "Quit"),
         ("/", "focus_filter", "Filter"),
@@ -356,8 +350,9 @@ class MN5App(App[None]):
         min-width: 54;
         max-width: 78;
         margin-right: 1;
-        border: round $panel;
         padding: 0 1;
+        background: $boost;
+        border-left: none;
     }
 
     #catalog-toolbar {
@@ -381,24 +376,35 @@ class MN5App(App[None]):
     #models {
         height: 1fr;
         margin: 0;
-        scrollbar-size: 0 0;
-        scrollbar-color: transparent;
-        scrollbar-background: transparent;
-        scrollbar-color-hover: transparent;
-        scrollbar-background-hover: transparent;
-        scrollbar-color-active: transparent;
-        scrollbar-background-active: transparent;
+        scrollbar-size-vertical: 1;
     }
 
-    #models ScrollBar,
-    #models ScrollBarCorner {
-        display: none;
+    #models DataTable {
+        border: none;
+    }
+
+    DataTable:focus .datatable--cursor {
+        background: $secondary 30%;
+        color: $text;
+    }
+
+    DataTable .datatable--header {
+        text-style: bold;
+        padding: 0 1;
+    }
+
+    DataTable .datatable--row {
+        padding: 0 1;
+    }
+
+    DataTable .datatable--row:hover {
+        background: $secondary 15%;
     }
 
     #details-pane {
         width: 1fr;
-        border: round $panel;
         padding: 0 2;
+        background: $surface;
     }
 
     #details {
@@ -410,14 +416,34 @@ class MN5App(App[None]):
         height: auto;
         min-height: 5;
         margin: 0 1;
-        padding: 0 2;
-        border: round $primary;
-        background: $surface;
+        padding: 1 2;
+        border-top: solid $primary 30%;
     }
     """
 
     def __init__(self, service: MN5Service) -> None:
         super().__init__()
+        self.register_theme(
+            Theme(
+                name="vecinf-light",
+                primary="#004578",
+                secondary="#0178D4",
+                accent="#ffa62b",
+                warning="#ffa62b",
+                error="#ba3c5b",
+                success="#4EBF71",
+                foreground="#1a1a1a",
+                background="#f0f0f0",
+                surface="#e8e8e8",
+                panel="#e0e0e0",
+                boost="#ececec",
+                dark=False,
+                variables={
+                    "footer-key-foreground": "#0178D4",
+                },
+            )
+        )
+        self.theme = "vecinf-light"
         self.service = service
         self._all_models: list[dict[str, Any]] = []
         self._visible_models: list[dict[str, Any]] = []
@@ -437,7 +463,7 @@ class MN5App(App[None]):
                     ),
                     id="catalog-toolbar",
                 ),
-                DataTable(id="models", cursor_type="row", zebra_stripes=True),
+                DataTable(id="models", cursor_type="row"),
                 id="catalog-pane",
             ),
             VerticalScroll(Static("Select a model.", id="details"), id="details-pane"),
