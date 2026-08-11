@@ -79,6 +79,52 @@ models:
       --enable-prefix-caching: true
       --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
 
+  DeepSeek-V4-Flash-0731:
+    model_family: DeepSeek-V4
+    model_variant: Flash-0731
+    model_type: LLM
+    gpus_per_node: 4
+    num_nodes: 1
+    vocab_size: 129280
+    venv: "singularity"
+    # Stock vLLM 0.26.0 plus the Python-only upstream fix de6ec294ef07.
+    # DeepSeek V4 enables breakable piecewise CUDA graphs automatically; the
+    # backport prevents request-count padding from creating empty FlashMLA
+    # prefill chunks (vLLM #49922).
+    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/cudagraph_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/model_states/default.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_states/default.py"
+    env:
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --tensor-parallel-size: 4
+      --enable-expert-parallel: true
+      --trust-remote-code: true
+      # DSpark draft KV cache adds ~3 extra layers. Start at 128K to
+      # stay within 4xH100 64GB budget; bump after confirming margin.
+      --max-model-len: 131072
+      --gpu-memory-utilization: 0.9
+      --kv-cache-dtype: fp8
+      --block-size: 256
+      --enable-chunked-prefill: true
+      --tokenizer-mode: deepseek_v4
+      --reasoning-parser: deepseek_v4
+      --enable-auto-tool-choice: true
+      --tool-call-parser: deepseek_v4
+      # DSpark speculative decoding — the 0731 checkpoint has the draft
+      # module built in (same structure as Flash-DSpark). Seven speculative
+      # tokens is the official recipe.
+      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
+      # Limit concurrent requests; long prefills need memory headroom.
+      --max-num-seqs: 16
+      # Shared system/reasoning prefixes skip prefill on cache hit.
+      --enable-prefix-caching: true
+
   Kimi-K2.5:
     model_family: Kimi
     model_variant: K2.5

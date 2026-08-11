@@ -254,6 +254,26 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
         "singularity/vllm/vllm_0260_cu13.sif"
     )
 
+    deepseek_0731 = config_map["DeepSeek-V4-Flash-0731"]
+    assert deepseek_0731.model_variant == "Flash-0731"
+    assert deepseek_0731.vllm_args.get("--enable-chunked-prefill") is True
+    assert deepseek_0731.vllm_args.get("--speculative-config") == (
+        '{"method":"dspark","num_speculative_tokens":7,'
+        '"draft_sample_method":"greedy"}'
+    )
+    assert (
+        "$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/"
+        "vllm/v1/worker/gpu/cudagraph_utils.py:"
+        "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/"
+        "cudagraph_utils.py"
+    ) in deepseek_0731.bind
+    assert (
+        "$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/"
+        "vllm/v1/worker/gpu/model_states/default.py:"
+        "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/"
+        "model_states/default.py"
+    ) in deepseek_0731.bind
+
 
 def test_load_config_mn5_profile_uses_gpt_oss_weights_override(
     monkeypatch: pytest.MonkeyPatch,
