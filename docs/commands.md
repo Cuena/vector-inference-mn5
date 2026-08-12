@@ -45,20 +45,24 @@ than a log-message match.
 ## Tunnels
 
 ```bash
+vec-inf-mn5 recent
 vec-inf-mn5 attach JOB_ID [--no-wait] [--port PORT] [--foreground]
 vec-inf-mn5 tunnels
 vec-inf-mn5 close-tunnel [JOB_ID]
 ```
 
-`attach` waits for readiness and opens a background tunnel by default. It is
-idempotent for the current healthy job. Attaching a different ready job replaces
-the previous managed tunnel; a failed readiness check leaves the working tunnel
-alone. Unless `--port` is explicit, the first free port starting at `local_port`
-is selected and printed.
+`recent` lists the launches persisted by this application, their job IDs, local
+endpoints, and the next attach or close command. It reads local state only and
+does not duplicate `slurm-launcher jobs`.
 
-`tunnels` clears stale process records, probes the local health endpoint, and
-prints the one authoritative local API URL. `close-tunnel` needs no job ID for
-the normal single-tunnel case. These commands never cancel a Slurm job.
+`attach` waits for readiness and opens a background tunnel by default. It is
+idempotent for an already healthy job. Each job keeps an independent tunnel;
+unless `--port` is explicit, the first free port starting at `local_port` is
+selected and printed.
+
+`tunnels` clears stale process records, probes every local health endpoint, and
+prints each API URL. `close-tunnel JOB_ID` closes one tunnel; omit the job ID to
+close all managed tunnels. These commands never cancel Slurm jobs.
 
 ## Slurm operations
 
@@ -91,5 +95,12 @@ The launch panel keeps the current phase, model, and Slurm job ID visible. For
 readiness, and tunnel attachment. After submission, quitting the TUI stops only
 the local readiness wait: the Slurm job continues, and the panel provides the
 `attach JOB_ID` command to use later. Once the panel says
-**TUNNEL ACTIVE**, the detached tunnel also survives closing the TUI. The TUI
-does not provide generic Slurm status, logs, or cancellation panels.
+**TUNNEL ACTIVE**, the detached tunnel also survives closing the TUI.
+
+The **Recent app launches** table lists the inference jobs tracked by this app,
+not every cluster job. Select a row and press Enter or **Attach** (`a`) to wait
+for readiness and connect it locally. **Close tunnel** (`c`) stops only the
+managed SSH tunnel. Local endpoint health and the active API URL remain visible.
+Scheduler details and logs continue to use the displayed
+`slurm-launcher job-show JOB_ID` and `slurm-launcher job-log JOB_ID` commands;
+the TUI does not duplicate generic Slurm inspection, logs, or cancellation.

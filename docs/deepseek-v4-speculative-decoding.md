@@ -114,6 +114,48 @@ investigation. Before another full launch, verify the candidate image's source
 or run a lightweight draft-load check; otherwise each attempt spends several
 minutes loading the target before reaching the same assertion.
 
+## DeepSeek-V4-Flash-0731 on vLLM 0.27.1
+
+The `DeepSeek-V4-Flash-0731` profile uses the checkpoint's built-in DSpark
+draft model:
+
+```json
+{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}
+```
+
+On 2026-08-12, the stock vLLM 0.27.1 CUDA 13.0 image loaded the target and
+DSpark weights on 4xH100 but failed during warmup:
+
+```text
+deep_gemm_fp8_o_proj
+fp8_einsum
+CUDA_ERROR_ILLEGAL_ADDRESS
+```
+
+The working vLLM 0.26.0 image bundled DeepGEMM 2.5.0 with PyTorch 2.11.0. The
+new image bundles DeepGEMM 2.6.1 with PyTorch 2.13.0. Reverting vLLM's
+CompressedTensors scale-selection change and opting out of breakable CUDA
+graphs both reproduced the failure, so neither model-weight conversion nor a
+CUDA-graph mode flag fixes it.
+
+The validated compatibility configuration keeps vLLM 0.27.1 and prepends an
+external DeepGEMM 2.5.0 build to `PYTHONPATH`. The wheel was built from
+DeepGEMM revision `891d57b` against the new image's exact PyTorch 2.13/CUDA 13
+ABI. Copying the old image's compiled extension is not valid because PyTorch
+minor versions have incompatible C++ symbols.
+
+The current profile expects the rebuilt package at:
+
+```text
+$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13
+```
+
+With that pin, job `44516170` started with DSpark, custom all-reduce, and
+breakable CUDA graphs enabled. Two health checks and 17 chat completions
+returned HTTP 200, speculative-acceptance metrics were emitted, and no illegal
+memory access followed. Bake this package into a replacement SIF before
+removing the `PYTHONPATH` compatibility pin.
+
 ## References
 
 - [Red Hat DeepSeek V4 Flash DFlash model card](https://huggingface.co/RedHatAI/DeepSeek-V4-Flash-speculator.dflash)

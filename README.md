@@ -44,15 +44,17 @@ cancels the Slurm job.
 Attach to an existing inference job and inspect locally managed tunnels:
 
 ```bash
+uv run vec-inf-mn5 recent
 uv run vec-inf-mn5 attach JOB_ID
 uv run vec-inf-mn5 tunnels
-uv run vec-inf-mn5 close-tunnel
+uv run vec-inf-mn5 close-tunnel JOB_ID
 ```
 
-Only one application-managed tunnel is kept active. Attaching a ready new job
-replaces the previous tunnel, while a failed or still-starting job leaves the
-working tunnel unchanged. The preferred local port is selected automatically;
-if another process owns it, the command chooses and prints the next free port.
+Each job can have its own managed tunnel. Automatic ports start at `5678` and
+advance to the next free port, so two models can remain available at `5678` and
+`5679`. Attach is idempotent for an already healthy job. `close-tunnel JOB_ID`
+closes one local connection; omitting the ID closes all managed tunnels. Neither
+operation cancels a Slurm job.
 
 Generic Slurm inspection, logs, and cancellation intentionally stay outside
 this project. Use `slurm-launcher jobs`, `slurm-launcher job-show JOB_ID`,
@@ -68,12 +70,18 @@ uv run vec-inf-mn5 ui
 Filter and select a model, inspect its effective MN5 resources, runtime paths,
 environment, and engine arguments, then confirm **Launch + tunnel** or
 **Launch only**. The normal keyboard flow is Enter to select and Enter to
-confirm launch with a tunnel. A persistent launch panel shows preparation,
-submission, queueing, server startup, readiness, and tunnel state together with
-the Slurm job ID. Once submitted, it also shows the exact command for attaching
-later. Quitting while it waits stops only the local wait; the submitted Slurm
-job keeps running. The TUI uses the same automatic source synchronization as
-the CLI and does not duplicate generic Slurm inspection or log management.
+confirm launch with a tunnel.
+
+The **Recent app launches** panel keeps locally tracked inference jobs available
+after restarting the UI. Select one and use **Attach** to wait for readiness and
+open the managed tunnel, or **Close tunnel** to stop only the local connection.
+The panel shows the local API URL and health, while the launch status keeps the
+current phase and Slurm job ID visible. Quitting while it waits stops only the
+local wait; the submitted Slurm job keeps running.
+
+The TUI uses the same automatic source synchronization as the CLI. It links to
+the relevant `slurm-launcher job-show` and `job-log` commands instead of
+duplicating cluster-wide job inspection or log management.
 
 Before submission, `launch` compares the local and deployed source fingerprints
 and automatically synchronizes when they differ. An explicit `vec-inf-mn5 sync`

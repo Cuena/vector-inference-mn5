@@ -54,7 +54,7 @@ class Doctor:
     def _launch_environment_checks(self, model_name: str | None) -> list[Check]:
         """Validate all user-specific launch paths in one SSH session."""
         default_image, weights = self._site_paths()
-        image = self._model_image(model_name, default_image)
+        image, model_weights_dir_name = self._model_paths(model_name, default_image)
         image_check_name = (
             f"remote:image:{model_name}" if model_name else "remote:default-image"
         )
@@ -65,9 +65,13 @@ class Doctor:
             (image_check_name, "-e", image),
             ("remote:weights-root", "-e", weights),
         ]
-        if model_name:
+        if model_name and model_weights_dir_name:
             path_checks.append(
-                (f"remote:model:{model_name}", "-e", f"{weights}/{model_name}")
+                (
+                    f"remote:model:{model_name}",
+                    "-e",
+                    f"{weights}/{model_weights_dir_name}",
+                )
             )
         script = """set -u
 account="$1"
@@ -129,13 +133,17 @@ done
         return image, weights
 
     @staticmethod
-    def _model_image(model_name: str | None, default_image: str) -> str:
-        """Resolve a selected model's image override or the site default."""
+    def _model_paths(
+        model_name: str | None, default_image: str
+    ) -> tuple[str, str | None]:
+        """Resolve a selected model's image and weights-directory overrides."""
         if not model_name:
-            return default_image
+            return default_image, None
         payload = yaml.safe_load(MODEL_CONFIG_PATH.read_text(encoding="utf-8")) or {}
         model = payload.get("models", {}).get(model_name, {})
-        return str(model.get("image_path") or default_image)
+        image = str(model.get("image_path") or default_image)
+        weights_dir_name = str(model.get("model_weights_dir_name") or model_name)
+        return image, weights_dir_name
 
     def run(self, model_name: str | None = None) -> list[Check]:
         """Execute all diagnostics, optionally validating one model's weights."""

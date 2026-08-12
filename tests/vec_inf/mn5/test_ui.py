@@ -9,6 +9,9 @@ from rich.console import Console
 from textual.widgets import Button, DataTable, Input, Static
 
 from vec_inf.mn5.config import MN5Config
+from vec_inf.mn5.jobs import JobStatus
+from vec_inf.mn5.state import JobRecord
+from vec_inf.mn5.tunnel import TunnelAttachment, TunnelStatus
 from vec_inf.mn5.ui import (
     ConfirmLaunch,
     MN5App,
@@ -21,6 +24,16 @@ class FakeService:
     """Minimal service used to render the launcher without remote work."""
 
     config = MN5Config(remote_user="alice", default_model="Qwen-VL")
+
+    def __init__(self) -> None:
+        self.job = JobRecord(
+            job_id="44057238",
+            model_name="Qwen-VL",
+            remote_host=self.config.launch_target,
+        )
+        self.tunnel_active = False
+        self.attached_job_id: str | None = None
+        self.closed_job_id: str | None = None
 
     def models(self):
         """Return two representative model entries."""
@@ -43,6 +56,62 @@ class FakeService:
                 "vllm_args": {"--max-model-len": 65536},
             },
         ]
+
+    def list_jobs(self):
+        """Return one locally tracked inference launch."""
+        return [self.job]
+
+    def list_tunnels(self):
+        """Return the managed tunnel when the test attached it."""
+        if not self.tunnel_active:
+            return []
+        return [
+            TunnelStatus(
+                job_id=self.job.job_id,
+                model_name=self.job.model_name,
+                local_port=5678,
+                pid=4321,
+                healthy=True,
+                served_models=(self.job.model_name,),
+            )
+        ]
+
+    def wait(self, job_id, *, progress=None, cancel_event=None):
+        """Report an immediately ready inference server."""
+        status = JobStatus(
+            job_id=job_id,
+            model_name=self.job.model_name,
+            slurm_state="RUNNING",
+            server_state="READY",
+            base_url="http://nid001:8000/v1",
+        )
+        if progress:
+            progress(status)
+        return status
+
+    def attach(self, job_id, *, background=False):
+        """Create a representative background tunnel."""
+        self.attached_job_id = job_id
+        self.tunnel_active = True
+        return TunnelAttachment(
+            job_id=job_id,
+            model_name=self.job.model_name,
+            local_port=5678,
+            pid=4321,
+        )
+
+    def close_tunnel(self, job_id=None):
+        """Close the representative tunnel without touching the job."""
+        self.closed_job_id = job_id
+        self.tunnel_active = False
+        return [job_id]
+
+
+def _rendered_text(widget: Static) -> str:
+    """Render a Static's Rich content to plain text."""
+    stream = StringIO()
+    Console(file=stream, width=180, color_system=None).print(widget.content)
+    return stream.getvalue()
 
 
 def test_details_show_effective_runtime_and_engine_configuration() -> None:
@@ -133,3 +202,35 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
         await pilot.press("enter")
         assert isinstance(app.screen, ConfirmLaunch)
         assert app.screen.query_one("#confirm-tunnel", Button).has_focus
+
+
+@pytest.mark.asyncio
+async def test_ui_attaches_and_closes_recent_local_launches() -> None:
+    """Recent launches can be connected locally without a generic job manager."""
+    service = FakeService()
+    app = MN5App(service)  # type: ignore[arg-type]
+
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        jobs = app.query_one("#jobs", DataTable)
+        assert jobs.row_count == 1
+        assert "slurm-launcher job-show 44057238" in str(
+            app.query_one("#session-help", Static).render()
+        )
+
+        await pilot.click("#attach-selected")
+        await pilot.pause(0.1)
+        assert service.attached_job_id == "44057238"
+        assert "TUNNEL ACTIVE" in _rendered_text(
+            app.query_one("#launch-status", Static)
+        )
+        assert "http://127.0.0.1:5678/v1" in str(
+            app.query_one("#session-help", Static).render()
+        )
+
+        await pilot.click("#close-tunnel")
+        await pilot.pause(0.1)
+        assert service.closed_job_id == "44057238"
+        launch_status = _rendered_text(app.query_one("#launch-status", Static))
+        assert "TUNNEL CLOSED" in launch_status
+        assert "Slurm job was not cancelled" in launch_status

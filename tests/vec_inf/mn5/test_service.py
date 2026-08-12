@@ -37,6 +37,19 @@ def test_launch_skips_rsync_when_source_matches() -> None:
     service.jobs.launch.assert_called_once_with("Model", require_sync=False)
 
 
+def test_list_jobs_returns_only_local_launch_history() -> None:
+    """The UI gets app-owned records without querying the cluster scheduler."""
+    service = object.__new__(MN5Service)
+    tracked = [Mock()]
+    service.state = Mock()
+    service.state.list.return_value = tracked
+
+    records = service.list_jobs()
+
+    assert records == tracked
+    service.state.list.assert_called_once_with()
+
+
 def test_list_tunnels_is_local_and_returns_only_live_records() -> None:
     """Tunnel discovery delegates to local process and endpoint inspection."""
     service = object.__new__(MN5Service)

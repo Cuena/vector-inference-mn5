@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, is_dataclass
+from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
 from typing import Any, Callable, ParamSpec, TypeVar, cast
@@ -299,9 +300,7 @@ def launch(
         if not app.json_output:
             CONSOLE.print(f"[green]Ready[/green] {status.base_url}")
     if tunnel:
-        attachment = app.service.attach(
-            record.job_id, port=port, background=background
-        )
+        attachment = app.service.attach(record.job_id, port=port, background=background)
         if not app.json_output and background:
             CONSOLE.print(
                 f"[green]Connected[/green] {attachment.base_url} "
@@ -346,11 +345,6 @@ def attach(
             f"[green]{action}[/green] {attachment.base_url} "
             f"(job {job_id}, PID {attachment.pid})"
         )
-        if attachment.replaced_job_ids:
-            CONSOLE.print(
-                "Replaced tunnel for job(s): "
-                + ", ".join(attachment.replaced_job_ids)
-            )
 
 
 @cli.command("close-tunnel")
@@ -358,7 +352,7 @@ def attach(
 @click.pass_obj
 @command_errors
 def close_tunnel(app: AppContext, job_id: str | None) -> None:
-    """Close the active managed tunnel without cancelling any Slurm job."""
+    """Close one or all managed tunnels without cancelling Slurm jobs."""
     closed = app.service.close_tunnel(job_id)
     if app.json_output:
         emit_json({"closed_job_ids": closed, "jobs": "unchanged"})
@@ -370,6 +364,54 @@ def close_tunnel(app: AppContext, job_id: str | None) -> None:
             + ", ".join(closed)
             + "; Slurm jobs are unchanged."
         )
+
+
+def _submitted_label(value: str) -> str:
+    """Format a persisted UTC timestamp compactly for terminal tables."""
+    try:
+        submitted = datetime.fromisoformat(value).astimezone(timezone.utc)
+    except ValueError:
+        return value
+    return submitted.strftime("%m-%d %H:%M")
+
+
+@cli.command()
+@click.pass_obj
+@command_errors
+def recent(app: AppContext) -> None:
+    """List this application's locally tracked inference launches."""
+    jobs = app.service.list_jobs()
+    tunnels = app.service.list_tunnels()
+    if app.json_output:
+        emit_json({"jobs": jobs, "tunnels": tunnels})
+        return
+    if not jobs:
+        CONSOLE.print("No locally tracked inference launches.")
+        CONSOLE.print("Use slurm-launcher jobs for cluster-wide job history.")
+        return
+
+    tunnels_by_job = {tunnel.job_id: tunnel for tunnel in tunnels}
+    table = Table(box=None, padding=(0, 1))
+    table.add_column("Job", no_wrap=True)
+    table.add_column("Model", overflow="fold")
+    table.add_column("Submitted", no_wrap=True)
+    table.add_column("Local endpoint", no_wrap=True)
+    table.add_column("Next", no_wrap=True)
+    for job in jobs:
+        tunnel = tunnels_by_job.get(job.job_id)
+        endpoint = tunnel.base_url if tunnel else "-"
+        next_action = f"close-tunnel {job.job_id}" if tunnel else f"attach {job.job_id}"
+        table.add_row(
+            job.job_id,
+            job.model_name,
+            _submitted_label(job.submitted_at),
+            endpoint,
+            next_action,
+        )
+    CONSOLE.print(table)
+    CONSOLE.print(
+        "Local history only. Use slurm-launcher job-show JOB_ID for scheduler state."
+    )
 
 
 @cli.command()
@@ -397,9 +439,8 @@ def tunnels(app: AppContext) -> None:
             ", ".join(tunnel.served_models) or "-",
         )
     CONSOLE.print(table)
-    if len(records) == 1:
-        CONSOLE.print(f"Active endpoint: [bold]{records[0].base_url}[/bold]")
-        CONSOLE.print("Close it with: uv run vec-inf-mn5 close-tunnel")
+    CONSOLE.print("Close one: uv run vec-inf-mn5 close-tunnel JOB_ID")
+    CONSOLE.print("Close all: uv run vec-inf-mn5 close-tunnel")
 
 
 @cli.command()

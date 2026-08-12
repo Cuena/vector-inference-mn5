@@ -8,13 +8,16 @@ from click.testing import CliRunner
 
 from vec_inf.mn5.cli import cli
 from vec_inf.mn5.config import MN5Config
+from vec_inf.mn5.state import JobRecord
 from vec_inf.mn5.tunnel import TunnelAttachment, TunnelStatus
 
 
 def test_cli_exposes_only_inference_specific_operations() -> None:
-    """Generic Slurm and TUI commands are not duplicated here."""
+    """Generic Slurm operations stay separate from local inference history."""
     assert {"status", "logs", "stop"}.isdisjoint(cli.commands)
-    assert {"launch", "attach", "tunnels", "close-tunnel", "ui"} <= set(cli.commands)
+    assert {"launch", "attach", "recent", "tunnels", "close-tunnel", "ui"} <= set(
+        cli.commands
+    )
 
 
 def test_setup_writes_new_config_without_legacy_environment(tmp_path: Path) -> None:
@@ -132,7 +135,7 @@ def test_tunnels_prints_health_and_authoritative_endpoint(tmp_path: Path) -> Non
     assert result.exit_code == 0, result.output
     assert "HEALTHY" in result.output
     assert "http://127.0.0.1:5679/v1" in result.output
-    assert "uv run vec-inf-mn5 close-tunnel" in result.output
+    assert "close-tunnel JOB_ID" in result.output
 
 
 def test_close_tunnel_needs_no_job_id(tmp_path: Path) -> None:
@@ -152,6 +155,51 @@ def test_close_tunnel_needs_no_job_id(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     service.close_tunnel.assert_called_once_with(None)
     assert "123" in result.output
+
+
+def test_recent_lists_local_jobs_and_tunnel_endpoints(tmp_path: Path) -> None:
+    """Recent provides job IDs and attach actions without querying Slurm."""
+    config = MN5Config(remote_user="alice")
+    jobs = [
+        JobRecord(
+            job_id="123",
+            model_name="Model A",
+            submitted_at="2026-08-12T10:15:00+00:00",
+            remote_host=config.launch_target,
+        ),
+        JobRecord(
+            job_id="456",
+            model_name="Model B",
+            submitted_at="2026-08-12T10:20:00+00:00",
+            remote_host=config.launch_target,
+        ),
+    ]
+    tunnel = TunnelStatus(
+        job_id="123",
+        model_name="Model A",
+        local_port=5678,
+        pid=4321,
+        healthy=True,
+        served_models=("Model A",),
+    )
+    with (
+        patch("vec_inf.mn5.cli.load_config", return_value=config),
+        patch("vec_inf.mn5.cli.MN5Service") as service_type,
+    ):
+        service = service_type.return_value
+        service.config = config
+        service.list_jobs.return_value = jobs
+        service.list_tunnels.return_value = [tunnel]
+        result = CliRunner().invoke(
+            cli, ["--config", str(tmp_path / "config.yaml"), "recent"]
+        )
+
+    assert result.exit_code == 0, result.output
+    assert "123" in result.output
+    assert "456" in result.output
+    assert "http://127.0.0.1:5678/v1" in result.output
+    assert "attach 456" in result.output
+    assert "slurm-launcher job-show JOB_ID" in result.output
 
 
 def test_setup_json_is_one_document(tmp_path: Path) -> None:

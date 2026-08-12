@@ -22,14 +22,13 @@ from vec_inf.mn5.state import JobRecord, StateStore
 
 @dataclass(frozen=True)
 class TunnelAttachment:
-    """Result of opening or reusing the single managed tunnel."""
+    """Result of opening or reusing a managed tunnel."""
 
     job_id: str
     model_name: str
     local_port: int
     pid: int
     reused: bool = False
-    replaced_job_ids: tuple[str, ...] = ()
 
     @property
     def base_url(self) -> str:
@@ -140,54 +139,42 @@ class TunnelManager:
         for candidate in range(first, last + 1):
             if self.port_available(candidate):
                 return candidate
-        raise CommandError(
-            f"No free local port found in the range {first}-{last}."
-        )
+        raise CommandError(f"No free local port found in the range {first}-{last}.")
 
     def _active_records(self) -> list[JobRecord]:
         """Reconcile and return every live application-owned tunnel record."""
         for record in self.state.list():
             self.reconcile(record.job_id)
-        return [
-            record for record in self.state.list() if record.tunnel_pid is not None
-        ]
+        return [record for record in self.state.list() if record.tunnel_pid is not None]
 
     def attach(
         self, job_id: str, port: int | None = None, background: bool = False
     ) -> TunnelAttachment:
-        """Open or reuse the sole managed tunnel for a ready job."""
+        """Open or reuse this job's managed tunnel without affecting other jobs."""
         record = self.state.load(job_id)
         active = self._active_records()
+        current = next((item for item in active if item.job_id == job_id), None)
 
-        for current in active:
-            if (
-                current.job_id == job_id
-                and current.local_port is not None
-                and current.tunnel_pid is not None
-                and (port is None or port == current.local_port)
-            ):
-                healthy, _ = self.probe_local(job_id)
-                if healthy:
-                    reused_replacements = []
-                    for other in active:
-                        if other.job_id != job_id:
-                            self.close(other.job_id)
-                            reused_replacements.append(other.job_id)
-                    return TunnelAttachment(
-                        job_id=job_id,
-                        model_name=current.model_name,
-                        local_port=current.local_port,
-                        pid=current.tunnel_pid,
-                        reused=True,
-                        replaced_job_ids=tuple(reused_replacements),
-                    )
+        if (
+            current is not None
+            and current.local_port is not None
+            and current.tunnel_pid is not None
+            and (port is None or port == current.local_port)
+        ):
+            healthy, _ = self.probe_local(job_id)
+            if healthy:
+                return TunnelAttachment(
+                    job_id=job_id,
+                    model_name=current.model_name,
+                    local_port=current.local_port,
+                    pid=current.tunnel_pid,
+                    reused=True,
+                )
 
-        # Resolve readiness before disturbing the existing working tunnel.
+        # Resolve readiness before replacing an unhealthy tunnel for this job.
         remote_host, remote_port = self._resolve_endpoint(job_id)
-        replaced: list[str] = []
-        for current in active:
-            self.close(current.job_id)
-            replaced.append(current.job_id)
+        if current is not None:
+            self.close(job_id)
 
         local_port = self._available_port(port)
         command = [
@@ -218,7 +205,6 @@ class TunnelManager:
                 model_name=record.model_name,
                 local_port=local_port,
                 pid=process.pid,
-                replaced_job_ids=tuple(replaced),
             )
         try:
             process.wait()
@@ -236,7 +222,6 @@ class TunnelManager:
             model_name=record.model_name,
             local_port=local_port,
             pid=process.pid,
-            replaced_job_ids=tuple(replaced),
         )
 
     def close(self, job_id: str) -> bool:
@@ -252,9 +237,8 @@ class TunnelManager:
                 os.kill(record.tunnel_pid, signal.SIGTERM)
                 if record.local_port is not None:
                     deadline = time.monotonic() + 2
-                    while (
-                        time.monotonic() < deadline
-                        and not self.port_available(record.local_port)
+                    while time.monotonic() < deadline and not self.port_available(
+                        record.local_port
                     ):
                         time.sleep(0.05)
         except ProcessLookupError:

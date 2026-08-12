@@ -99,6 +99,10 @@ class MN5Service:
             return self.tunnels.close_all()
         return [job_id] if self.tunnels.close(job_id) else []
 
+    def list_jobs(self) -> list[JobRecord]:
+        """Return locally tracked inference launches, newest first."""
+        return self.state.list()
+
     def list_tunnels(self) -> list[TunnelStatus]:
         """Return managed tunnel process and endpoint health without contacting MN5."""
         return self.tunnels.statuses()

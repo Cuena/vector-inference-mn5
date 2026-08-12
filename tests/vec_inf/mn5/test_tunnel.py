@@ -50,8 +50,8 @@ def test_close_only_signals_an_owned_ssh_tunnel(tmp_path: Path) -> None:
     assert state.load("123").local_port is None
 
 
-def test_attach_replaces_the_previous_managed_tunnel(tmp_path: Path) -> None:
-    """A ready new job becomes the sole managed tunnel."""
+def test_attach_keeps_previous_managed_tunnel(tmp_path: Path) -> None:
+    """Different ready jobs receive independent local tunnel endpoints."""
     config = MN5Config(remote_user="alice")
     state = StateStore(tmp_path)
     _record(state)
@@ -62,24 +62,28 @@ def test_attach_replaces_the_previous_managed_tunnel(tmp_path: Path) -> None:
             remote_host=config.launch_target,
         )
     )
-    manager = TunnelManager(config, FakeJobs(config, state), state=state)  # type: ignore[arg-type]
+    manager = TunnelManager(
+        config,
+        FakeJobs(config, state),
+        state=state,  # type: ignore[arg-type]
+    )
     process = MagicMock(pid=9876)
 
     with (
         patch.object(manager, "_resolve_endpoint", return_value=("10.0.0.2", 8000)),
         patch.object(manager, "_owns_tunnel", return_value=True),
-        patch.object(manager, "port_available", return_value=True),
+        patch.object(manager, "port_available", side_effect=lambda port: port != 5678),
         patch.object(manager, "_wait_until_bound"),
         patch("vec_inf.mn5.tunnel.subprocess.Popen", return_value=process),
         patch("vec_inf.mn5.tunnel.os.kill") as kill,
     ):
         attachment = manager.attach("456", background=True)
 
-    kill.assert_called_once()
+    kill.assert_not_called()
     assert attachment.job_id == "456"
-    assert attachment.local_port == 5678
-    assert attachment.replaced_job_ids == ("123",)
-    assert state.load("123").tunnel_pid is None
+    assert attachment.local_port == 5679
+    assert state.load("123").tunnel_pid == 4321
+    assert state.load("123").local_port == 5678
     assert state.load("456").tunnel_pid == 9876
 
 
@@ -120,9 +124,7 @@ def test_attach_automatically_chooses_the_next_free_port(tmp_path: Path) -> None
 
     with (
         patch.object(manager, "_resolve_endpoint", return_value=("10.0.0.2", 8000)),
-        patch.object(
-            manager, "port_available", side_effect=lambda port: port != 5678
-        ),
+        patch.object(manager, "port_available", side_effect=lambda port: port != 5678),
         patch.object(manager, "_wait_until_bound"),
         patch("vec_inf.mn5.tunnel.subprocess.Popen", return_value=process),
     ):

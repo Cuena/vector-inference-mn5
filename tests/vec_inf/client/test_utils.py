@@ -261,18 +261,33 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
         '{"method":"dspark","num_speculative_tokens":7,'
         '"draft_sample_method":"greedy"}'
     )
-    assert (
-        "$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/"
-        "vllm/v1/worker/gpu/cudagraph_utils.py:"
-        "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/"
-        "cudagraph_utils.py"
-    ) in deepseek_0731.bind
-    assert (
-        "$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/"
-        "vllm/v1/worker/gpu/model_states/default.py:"
-        "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/"
-        "model_states/default.py"
-    ) in deepseek_0731.bind
+    assert deepseek_0731.env.get("PYTHONPATH") == (
+        "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
+    )
+    # 0.27.1 ships the de6ec294ef07 fix upstream; the profile no longer binds a
+    # patch overlay.
+    assert deepseek_0731.bind == "/home/bsc/$USER"
+    assert "de6ec294" not in deepseek_0731.bind
+    assert deepseek_0731.image_path == (
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+    )
+
+    deepseek_0731_v0260 = config_map["DeepSeek-V4-Flash-0731-v0260-patched"]
+    assert deepseek_0731_v0260.model_variant == "Flash-0731"
+    assert deepseek_0731_v0260.model_weights_dir_name == "DeepSeek-V4-Flash-0731"
+    assert deepseek_0731_v0260.image_path == (
+        "/gpfs/projects/bsc70/hpai/storage/data/heka/"
+        "singularity/vllm/vllm_0260_cu13.sif"
+    )
+    assert "patches/vllm-0.26.0/de6ec294" in deepseek_0731_v0260.bind
+    assert "cudagraph_utils.py:/usr/local/lib/python3.12/dist-packages/" in (
+        deepseek_0731_v0260.bind
+    )
+    assert "model_states/default.py:/usr/local/lib/python3.12/dist-packages/" in (
+        deepseek_0731_v0260.bind
+    )
+    assert "PYTHONPATH" not in deepseek_0731_v0260.env
+    assert deepseek_0731_v0260.vllm_args == deepseek_0731.vllm_args
 
 
 def test_load_config_mn5_profile_uses_gpt_oss_weights_override(
