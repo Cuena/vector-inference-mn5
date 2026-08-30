@@ -6,7 +6,6 @@ import json
 from dataclasses import dataclass
 from typing import Any, Literal
 
-import yaml  # type: ignore[import-untyped]
 from rich.console import Group
 from rich.table import Table
 from rich.text import Text
@@ -18,9 +17,9 @@ from textual.theme import Theme
 from textual.widgets import Button, DataTable, Footer, Header, Input, Static
 from textual.worker import get_current_worker
 
-from vec_inf.mn5.config import ENVIRONMENT_CONFIG_PATH, MN5Config
+from vec_inf.mn5.config import MN5Config
 from vec_inf.mn5.jobs import JobStatus, WaitCancelledError
-from vec_inf.mn5.service import MN5Service
+from vec_inf.mn5.service import MN5Service, resolve_model_profile
 from vec_inf.mn5.state import JobRecord
 from vec_inf.mn5.tunnel import TunnelStatus
 
@@ -46,7 +45,6 @@ PHASE_STYLES = {
 class EffectiveModel:
     """Catalog entry combined with site and user defaults for display."""
 
-    raw: dict[str, Any]
     values: dict[str, Any]
     image: str
     weights: str
@@ -54,26 +52,12 @@ class EffectiveModel:
 
 def resolve_effective_model(model: dict[str, Any], config: MN5Config) -> EffectiveModel:
     """Resolve the configuration values that the remote launcher will receive."""
-    environment = (
-        yaml.safe_load(ENVIRONMENT_CONFIG_PATH.read_text(encoding="utf-8")) or {}
+    values = resolve_model_profile(model, config)
+    return EffectiveModel(
+        values=values,
+        image=str(values["image_path"]),
+        weights=str(values["model_weights_path"]),
     )
-    defaults = dict(environment.get("default_args", {}))
-    paths = environment.get("paths", {})
-    values = {**defaults, **model}
-    values["account"] = config.account
-    values["work_dir"] = config.work_dir
-    image = str(
-        model.get("image_path")
-        or paths.get("vllm_image_path")
-        or paths.get("image_path")
-        or "-"
-    )
-    weights_parent = str(defaults.get("model_weights_parent_dir", ""))
-    weights_name = str(
-        model.get("model_weights_dir_name") or model.get("model_name", "")
-    )
-    weights = f"{weights_parent.rstrip('/')}/{weights_name}" if weights_parent else "-"
-    return EffectiveModel(raw=model, values=values, image=image, weights=weights)
 
 
 def _section(title: str, rows: list[tuple[str, object]]) -> Table:
@@ -549,14 +533,28 @@ class MN5App(App[None]):
         self._all_models = self.service.models()
         self._populate_models(self.query_one("#filter", Input).value, preferred)
 
+    @staticmethod
+    def _matches_model_query(model: dict[str, Any], query: str) -> bool:
+        """Match model searches while ignoring spaces and punctuation."""
+        needle = "".join(
+            character for character in query.casefold() if character.isalnum()
+        )
+        haystack = "".join(
+            character
+            for character in (
+                f"{model['model_name']} {model.get('model_family', '')}".casefold()
+            )
+            if character.isalnum()
+        )
+        return needle in haystack
+
     def _populate_models(self, query: str, preferred: str | None = None) -> None:
         table = self.query_one("#models", DataTable)
-        normalized = query.strip().casefold()
+        normalized = query.strip()
         self._visible_models = [
             model
             for model in self._all_models
-            if normalized in str(model["model_name"]).casefold()
-            or normalized in str(model.get("model_family", "")).casefold()
+            if self._matches_model_query(model, normalized)
         ]
         table.clear(columns=False)
         selected_row = 0
@@ -592,21 +590,24 @@ class MN5App(App[None]):
         """Refresh local launch history and tunnel health off the UI thread."""
         self._refresh_sessions_worker()
 
+    def _session_snapshot(self) -> tuple[list[JobRecord], list[TunnelStatus]]:
+        """Read the small local session view rendered by the TUI."""
+        return self.service.list_jobs()[:8], self.service.list_tunnels()
+
     @work(thread=True, group="sessions", exclusive=True, exit_on_error=False)
     def _refresh_sessions_worker(self) -> None:
         worker = get_current_worker()
         try:
-            jobs = self.service.list_jobs()[:8]
-            tunnels = self.service.list_tunnels()
+            jobs, tunnels = self._session_snapshot()
         except Exception as exc:
             if not worker.is_cancelled:
-                self.call_from_thread(
-                    self.query_one("#session-help", Static).update,
+                self.call_later(
+                    self._show_session_error,
                     f"Could not inspect local sessions: {exc}",
                 )
             return
         if not worker.is_cancelled:
-            self.call_from_thread(self._show_sessions, jobs, tunnels)
+            self.call_later(self._show_sessions, jobs, tunnels)
 
     def _show_sessions(
         self, jobs: list[JobRecord], tunnels: list[TunnelStatus]
@@ -637,6 +638,10 @@ class MN5App(App[None]):
                 "No local launches yet. Use slurm-launcher jobs for cluster-wide jobs."
             )
         self._sync_action_buttons()
+
+    def _show_session_error(self, detail: str) -> None:
+        """Show a local session inspection error on the UI thread."""
+        self.query_one("#session-help", Static).update(detail)
 
     def _show_session_help(self, index: int) -> None:
         if not 0 <= index < len(self._visible_jobs):
@@ -675,9 +680,35 @@ class MN5App(App[None]):
         self._busy = busy
         self._sync_action_buttons()
 
-    def _finish_operation(self) -> None:
+    def _finish_operation(
+        self,
+        jobs: list[JobRecord] | None,
+        tunnels: list[TunnelStatus] | None,
+        error: str | None,
+    ) -> None:
+        """Unlock the UI and render the snapshot read by the operation worker."""
         self._set_busy(False)
-        self._refresh_sessions()
+        if error is not None:
+            self.query_one("#session-help", Static).update(error)
+        elif jobs is not None and tunnels is not None:
+            self._show_sessions(jobs, tunnels)
+
+    def _complete_operation(self) -> None:
+        """Finish an operation without starting a second background worker."""
+        worker = get_current_worker()
+        if worker.is_cancelled:
+            return
+        try:
+            jobs, tunnels = self._session_snapshot()
+        except Exception as exc:
+            self.call_later(
+                self._finish_operation,
+                None,
+                None,
+                f"Could not inspect local sessions: {exc}",
+            )
+        else:
+            self.call_later(self._finish_operation, jobs, tunnels, None)
 
     def _show_details(self, index: int) -> None:
         if 0 <= index < len(self._visible_models):
@@ -816,7 +847,7 @@ class MN5App(App[None]):
             if worker.is_cancelled:
                 return
             phase, detail = _phase_for_status(status)
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 phase,
                 model_name=job.model_name,
@@ -825,7 +856,7 @@ class MN5App(App[None]):
             )
 
         try:
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "STARTING",
                 model_name=job.model_name,
@@ -837,7 +868,7 @@ class MN5App(App[None]):
                 progress=report_remote,
                 cancel_event=worker.cancelled_event,
             )
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "OPENING TUNNEL",
                 model_name=job.model_name,
@@ -845,7 +876,7 @@ class MN5App(App[None]):
                 detail="The server is ready; opening the local SSH tunnel…",
             )
             attachment = self.service.attach(job.job_id, background=True)
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "TUNNEL ACTIVE",
                 model_name=job.model_name,
@@ -860,7 +891,7 @@ class MN5App(App[None]):
             return
         except Exception as exc:
             if not worker.is_cancelled:
-                self.call_from_thread(
+                self.call_later(
                     self._set_launch_status,
                     "FAILED",
                     model_name=job.model_name,
@@ -868,8 +899,7 @@ class MN5App(App[None]):
                     detail=str(exc),
                 )
         finally:
-            if not worker.is_cancelled:
-                self.call_from_thread(self._finish_operation)
+            self._complete_operation()
 
     @work(thread=True, group="operation", exclusive=True, exit_on_error=False)
     def _close_tunnel_worker(self, tunnel: TunnelStatus) -> None:
@@ -882,7 +912,7 @@ class MN5App(App[None]):
                 if closed
                 else "The tunnel was already closed. The Slurm job was not changed."
             )
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "TUNNEL CLOSED",
                 model_name=tunnel.model_name,
@@ -891,7 +921,7 @@ class MN5App(App[None]):
             )
         except Exception as exc:
             if not worker.is_cancelled:
-                self.call_from_thread(
+                self.call_later(
                     self._set_launch_status,
                     "TUNNEL ERROR",
                     model_name=tunnel.model_name,
@@ -899,8 +929,7 @@ class MN5App(App[None]):
                     detail=str(exc),
                 )
         finally:
-            if not worker.is_cancelled:
-                self.call_from_thread(self._finish_operation)
+            self._complete_operation()
 
     @work(thread=True, group="operation", exclusive=True, exit_on_error=False)
     def _launch_worker(self, model_name: str, open_tunnel: bool) -> None:
@@ -910,7 +939,7 @@ class MN5App(App[None]):
 
         def report_preparation(message: str) -> None:
             if not worker.is_cancelled:
-                self.call_from_thread(
+                self.call_later(
                     self._set_launch_status,
                     "PREPARING",
                     model_name=model_name,
@@ -921,7 +950,7 @@ class MN5App(App[None]):
             if worker.is_cancelled:
                 return
             phase, detail = _phase_for_status(status)
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 phase,
                 model_name=model_name,
@@ -933,7 +962,7 @@ class MN5App(App[None]):
             report_preparation("Checking the remote checkout and submitting to Slurm…")
             record = self.service.launch(model_name, progress=report_preparation)
             job_id = record.job_id
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "SUBMITTED",
                 model_name=model_name,
@@ -947,7 +976,7 @@ class MN5App(App[None]):
                 progress=report_remote,
                 cancel_event=worker.cancelled_event,
             )
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "OPENING TUNNEL",
                 model_name=model_name,
@@ -955,7 +984,7 @@ class MN5App(App[None]):
                 detail="The server is ready; opening the local SSH tunnel…",
             )
             attachment = self.service.attach(job_id, background=True)
-            self.call_from_thread(
+            self.call_later(
                 self._set_launch_status,
                 "TUNNEL ACTIVE",
                 model_name=model_name,
@@ -970,7 +999,7 @@ class MN5App(App[None]):
             return
         except Exception as exc:
             if not worker.is_cancelled:
-                self.call_from_thread(
+                self.call_later(
                     self._set_launch_status,
                     "FAILED",
                     model_name=model_name,
@@ -978,8 +1007,7 @@ class MN5App(App[None]):
                     detail=str(exc),
                 )
         finally:
-            if not worker.is_cancelled:
-                self.call_from_thread(self._finish_operation)
+            self._complete_operation()
 
 
 def run_ui(service: MN5Service) -> None:

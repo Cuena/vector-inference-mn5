@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+import pytest
+
 from vec_inf.mn5.config import MN5Config
-from vec_inf.mn5.remote import CommandResult
+from vec_inf.mn5.remote import CommandError, CommandResult
 from vec_inf.mn5.sync import RepositorySync, environment_fingerprint
 
 
@@ -85,3 +87,23 @@ def test_sync_skips_internet_host_when_dependencies_are_current(monkeypatch) -> 
     assert not remote.internet_commands
     assert not result.environment_updated
     assert "skipping alogin4.bsc.es" in progress[2]
+
+
+def test_sync_rejects_source_changes_during_upload(monkeypatch) -> None:
+    """A changing checkout is never recorded as the version deployed to MN5."""
+    config = MN5Config(remote_user="alice")
+    remote = FakeRemote()
+    root = Path(__file__).resolve().parents[3]
+    repository = RepositorySync(config, remote=remote, repo_root=root)  # type: ignore[arg-type]
+    fingerprints = iter(["before", "after"])
+
+    monkeypatch.setattr(repository, "local_fingerprint", lambda: next(fingerprints))
+    monkeypatch.setattr(
+        "vec_inf.mn5.sync.run_local",
+        lambda args, **kwargs: CommandResult(tuple(args), 0, "", ""),
+    )
+
+    with pytest.raises(CommandError, match="Local source changed"):
+        repository.sync()
+
+    assert not remote.internet_commands

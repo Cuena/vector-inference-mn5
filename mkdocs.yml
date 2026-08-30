@@ -35,6 +35,9 @@ nav:
   - Configuration: configuration.md
   - Commands: commands.md
   - Troubleshooting: troubleshooting.md
+  - DeepSeek V4:
+      - Speculative decoding: deepseek-v4-speculative-decoding.md
+      - Flash-0731 tool calling: deepseek-v4-flash-0731-tool-calling.md
   - Contributing: contributing.md
 
 plugins:

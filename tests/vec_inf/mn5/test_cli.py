@@ -8,6 +8,7 @@ from click.testing import CliRunner
 
 from vec_inf.mn5.cli import cli
 from vec_inf.mn5.config import MN5Config
+from vec_inf.mn5.jobs import JobStatus
 from vec_inf.mn5.state import JobRecord
 from vec_inf.mn5.tunnel import TunnelAttachment, TunnelStatus
 
@@ -105,9 +106,48 @@ def test_attach_waits_and_backgrounds_by_default(tmp_path: Path) -> None:
         )
 
     assert result.exit_code == 0, result.output
-    service.wait.assert_called_once_with("123")
+    service.wait.assert_called_once()
+    wait_args, wait_kwargs = service.wait.call_args
+    assert wait_args == ("123",)
+    assert callable(wait_kwargs["progress"])
     service.attach.assert_called_once_with("123", port=None, background=True)
     assert "http://127.0.0.1:5678/v1" in result.output
+
+
+def test_attach_prints_only_wait_state_changes(tmp_path: Path) -> None:
+    """Long MN5 waits remain visible without printing the same poll repeatedly."""
+    config = MN5Config(remote_user="alice")
+    attachment = TunnelAttachment(
+        job_id="123",
+        model_name="Model",
+        local_port=5678,
+        pid=4321,
+    )
+
+    def wait(job_id, *, progress):
+        pending = JobStatus(job_id, "Model", "PENDING", "PENDING", reason="Priority")
+        ready = JobStatus(job_id, "Model", "RUNNING", "READY")
+        progress(pending)
+        progress(pending)
+        progress(ready)
+        return ready
+
+    with (
+        patch("vec_inf.mn5.cli.load_config", return_value=config),
+        patch("vec_inf.mn5.cli.MN5Service") as service_type,
+    ):
+        service = service_type.return_value
+        service.config = config
+        service.wait.side_effect = wait
+        service.attach.return_value = attachment
+        result = CliRunner().invoke(
+            cli, ["--config", str(tmp_path / "config.yaml"), "attach", "123"]
+        )
+
+    assert result.exit_code == 0, result.output
+    assert result.output.count("Slurm PENDING, server PENDING") == 1
+    assert "Priority" in result.output
+    assert "Slurm RUNNING, server READY" in result.output
 
 
 def test_tunnels_prints_health_and_authoritative_endpoint(tmp_path: Path) -> None:

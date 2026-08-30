@@ -55,6 +55,13 @@ class FakeService:
                 "env": {"TMPDIR": "/tmp"},
                 "vllm_args": {"--max-model-len": 65536},
             },
+            {
+                "model_name": "Qwen3.8-27B",
+                "model_family": "Qwen3.8",
+                "model_type": "LLM",
+                "num_nodes": 1,
+                "gpus_per_node": 4,
+            },
         ]
 
     def list_jobs(self):
@@ -183,7 +190,7 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
 
     async with app.run_test() as pilot:
         table = app.query_one("#models", DataTable)
-        assert table.row_count == 2
+        assert table.row_count == 3
         assert app._selected_model()["model_name"] == "Qwen-VL"  # type: ignore[index]
         assert app.query_one("#launch-selected", Button).label.plain == "Launch…"
         assert "No launch in progress" in str(
@@ -191,13 +198,15 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
         )
 
         filter_input = app.query_one("#filter", Input)
+        filter_input.value = "qwen 3.8"
+        await pilot.pause()
+        assert table.row_count == 1
+        assert app._selected_model()["model_name"] == "Qwen3.8-27B"  # type: ignore[index]
+
         filter_input.value = "small"
         await pilot.pause()
         assert table.row_count == 1
         assert app._selected_model()["model_name"] == "Small-LLM"  # type: ignore[index]
-
-        filter_input.value = ""
-        await pilot.pause()
         table.focus()
         await pilot.press("enter")
         assert isinstance(app.screen, ConfirmLaunch)
@@ -219,6 +228,7 @@ async def test_ui_attaches_and_closes_recent_local_launches() -> None:
         )
 
         await pilot.click("#attach-selected")
+        await app.workers.wait_for_complete()
         await pilot.pause(0.1)
         assert service.attached_job_id == "44057238"
         assert "TUNNEL ACTIVE" in _rendered_text(
@@ -229,6 +239,7 @@ async def test_ui_attaches_and_closes_recent_local_launches() -> None:
         )
 
         await pilot.click("#close-tunnel")
+        await app.workers.wait_for_complete()
         await pilot.pause(0.1)
         assert service.closed_job_id == "44057238"
         launch_status = _rendered_text(app.query_one("#launch-status", Static))

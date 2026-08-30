@@ -313,10 +313,14 @@ class TunnelManager:
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
         try:
-            with request.urlopen(
-                request.Request(f"{base}/health"), timeout=3
-            ) as response:
+            with request.urlopen(f"{base}/health", timeout=3) as response:
                 healthy = response.status == 200
+        except Exception:
+            return False, []
+        if not healthy:
+            return False, []
+
+        try:
             with request.urlopen(
                 request.Request(f"{base}/v1/models", headers=headers), timeout=3
             ) as response:
@@ -324,6 +328,8 @@ class TunnelManager:
             names = [
                 str(item["id"]) for item in payload.get("data", []) if item.get("id")
             ]
-            return healthy, names
+            return True, names
         except Exception:
-            return False, []
+            # Authentication may be unavailable in this shell even though the
+            # tunnel and server are healthy. Model discovery is optional here.
+            return True, []

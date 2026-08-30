@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from vec_inf.mn5.config import MN5Config, find_repo_root
-from vec_inf.mn5.remote import RemoteRunner, run_local
+from vec_inf.mn5.remote import CommandError, RemoteRunner, run_local
 
 
 CHECKOUT_MARKER = ".vec-inf-mn5-checkout"
@@ -110,6 +110,16 @@ cat "$checkout/{ENVIRONMENT_FINGERPRINT_FILE}"
     def sync(self, progress: Callable[[str], None] | None = None) -> SyncResult:
         """Deploy source safely and run the locked remote environment sync."""
         report = progress or (lambda _message: None)
+        fingerprint = self.local_fingerprint()
+        dependency_fingerprint = environment_fingerprint(self.repo_root)
+
+        def ensure_source_unchanged() -> None:
+            if self.local_fingerprint() != fingerprint:
+                raise CommandError(
+                    "Local source changed during synchronization. Rerun "
+                    "`vec-inf-mn5 sync` so MN5 receives one consistent version."
+                )
+
         report(
             f"Checking remote checkout ownership on {self.config.remote_transfer_host}"
         )
@@ -151,8 +161,8 @@ touch "$marker"
             ]
         )
         rsync.require_success("Repository synchronization failed")
+        ensure_source_unchanged()
 
-        dependency_fingerprint = environment_fingerprint(self.repo_root)
         environment_updated = not self._environment_is_current(dependency_fingerprint)
         if environment_updated:
             report(
@@ -181,7 +191,7 @@ touch "$marker"
                 f"{self.config.remote_internet_host}"
             )
 
-        fingerprint = self.local_fingerprint()
+        ensure_source_unchanged()
         report(
             "Recording the source fingerprint and preparing the Slurm work directory"
         )

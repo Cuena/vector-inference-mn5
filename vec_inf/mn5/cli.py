@@ -21,6 +21,7 @@ from vec_inf.mn5.config import (
     write_config,
 )
 from vec_inf.mn5.doctor import checks_ok
+from vec_inf.mn5.jobs import JobStatus
 from vec_inf.mn5.remote import CommandError
 from vec_inf.mn5.service import MN5Service
 from vec_inf.mn5.ui import run_ui
@@ -67,6 +68,29 @@ def progress_callback(app: AppContext) -> Callable[[str], None] | None:
     if app.json_output:
         return None
     return lambda message: CONSOLE.print(f"[cyan]→[/cyan] {message}")
+
+
+def wait_progress_callback(
+    app: AppContext,
+) -> Callable[[JobStatus], None] | None:
+    """Print lifecycle transitions without repeating every poll."""
+    if app.json_output:
+        return None
+    previous: tuple[str, str, str | None] | None = None
+
+    def report(status: JobStatus) -> None:
+        nonlocal previous
+        current = (status.slurm_state, status.server_state, status.reason)
+        if current == previous:
+            return
+        previous = current
+        detail = f" — {status.reason}" if status.reason else ""
+        CONSOLE.print(
+            f"[cyan]→[/cyan] Job {status.job_id}: "
+            f"Slurm {status.slurm_state}, server {status.server_state}{detail}"
+        )
+
+    return report
 
 
 def command_errors(function: Callable[P, R]) -> Callable[P, R]:
@@ -242,14 +266,13 @@ def sync(app: AppContext) -> None:
 @command_errors
 def models(app: AppContext, model_name: str | None) -> None:
     """List MN5 models or show one resolved model definition."""
-    entries = app.service.models()
     if model_name:
-        model = app.service.model(model_name)
-        if app.json_output:
-            emit_json(model)
-        else:
-            emit_json(model)
+        emit_json(app.service.resolved_model(model_name))
         return
+    entries = [
+        app.service.resolved_model(str(model["model_name"]))
+        for model in app.service.models()
+    ]
     if app.json_output:
         emit_json(entries)
         return
@@ -296,7 +319,10 @@ def launch(
     status = None
     attachment = None
     if wait_for_ready or tunnel:
-        status = app.service.wait(record.job_id)
+        status = app.service.wait(
+            record.job_id,
+            progress=wait_progress_callback(app),
+        )
         if not app.json_output:
             CONSOLE.print(f"[green]Ready[/green] {status.base_url}")
     if tunnel:
@@ -335,7 +361,7 @@ def attach(
 ) -> None:
     """Attach a managed local tunnel to an existing job."""
     if wait_for_ready:
-        app.service.wait(job_id)
+        app.service.wait(job_id, progress=wait_progress_callback(app))
     attachment = app.service.attach(job_id, port=port, background=background)
     if app.json_output:
         emit_json(attachment)

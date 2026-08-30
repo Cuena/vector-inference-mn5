@@ -129,6 +129,7 @@ extra_checks = true
 
 [tool.ruff]
 include = ["*.py", "pyproject.toml", "*.ipynb"]
+extend-exclude = ["patches"]
 line-length = 88
 
 [tool.ruff.format]

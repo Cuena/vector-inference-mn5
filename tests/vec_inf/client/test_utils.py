@@ -208,6 +208,77 @@ def test_load_config_mn5_profile_includes_lightweight_model(
     assert config_map["Llama-3.2-3B-Instruct"].num_nodes == 1
 
 
+def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 Qwen3.8 profile should use the safe text-throughput recipe."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    qwen = {model.model_name: model for model in configs}["Qwen3.8-27B"]
+    assert qwen.model_family == "Qwen3.8"
+    assert qwen.model_variant == "27B"
+    assert qwen.model_type == "LLM"
+    assert qwen.model_weights_dir_name == "Qwen3.8-27B"
+    assert qwen.vocab_size == 248320
+    assert qwen.gpus_per_node == 4
+    assert qwen.num_nodes == 1
+    assert qwen.image_path == (
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+    )
+    assert qwen.vllm_args.get("--tensor-parallel-size") == 4
+    assert qwen.vllm_args.get("--max-model-len") == 262144
+    assert qwen.vllm_args.get("--kv-cache-dtype") == "fp8_e4m3"
+    assert qwen.vllm_args.get("--language-model-only") is True
+    assert qwen.vllm_args.get("--reasoning-parser") == "qwen3"
+    assert qwen.vllm_args.get("--tool-call-parser") == "qwen3_coder"
+    assert "--speculative-config" not in qwen.vllm_args
+    assert qwen.vllm_args.get("--config", "").endswith(
+        "compilation_configs/qwen_multi_seq.yaml"
+    )
+
+    latency = {model.model_name: model for model in configs}[
+        "Qwen3.8-27B-Latency"
+    ]
+    assert latency.model_weights_dir_name == "Qwen3.8-27B"
+    assert latency.gpus_per_node == 4
+    assert latency.image_path == qwen.image_path
+    assert "patches/vllm-0.27.1/37e0aa83" in latency.bind
+    assert (
+        "qwen_gdn_linear_attn.py:/usr/local/lib/python3.12/dist-packages/vllm/"
+        "model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py"
+    ) in latency.bind
+    assert latency.vllm_args.get("--performance-mode") == "interactivity"
+    assert latency.vllm_args.get("--speculative-config") == (
+        '{"method":"mtp","num_speculative_tokens":1}'
+    )
+    assert latency.vllm_args.get("--enable-prefix-caching") is True
+
+    patch_path = (
+        Path(__file__).resolve().parents[3]
+        / "patches"
+        / "vllm-0.27.1"
+        / "37e0aa83"
+        / "vllm"
+        / "model_executor"
+        / "layers"
+        / "mamba"
+        / "gdn"
+        / "qwen_gdn_linear_attn.py"
+    )
+    patch_source = patch_path.read_text(encoding="utf-8")
+    compile(patch_source, str(patch_path), "exec")
+    assert "a_spec = a.index_select(0, spec_token_indx)" in patch_source
+    assert "b_spec = b.index_select(0, spec_token_indx)" in patch_source
+    assert "a=a_spec" in patch_source
+    assert "b=b_spec" in patch_source
+
+
 def test_load_config_mn5_profile_includes_deepseek_v4_flash(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -254,6 +325,7 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
         "singularity/vllm/vllm_0260_cu13.sif"
     )
 
+
     deepseek_0731 = config_map["DeepSeek-V4-Flash-0731"]
     assert deepseek_0731.model_variant == "Flash-0731"
     assert deepseek_0731.vllm_args.get("--enable-chunked-prefill") is True
@@ -288,6 +360,48 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
     )
     assert "PYTHONPATH" not in deepseek_0731_v0260.env
     assert deepseek_0731_v0260.vllm_args == deepseek_0731.vllm_args
+
+
+def test_load_config_mn5_profile_includes_deepseek_v4_flash_dspark(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The DSpark profile should use the downloaded checkpoint and draft module."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    dspark = {model.model_name: model for model in configs}[
+        "DeepSeek-V4-Flash-DSpark"
+    ]
+    assert dspark.model_variant == "Flash-DSpark"
+    assert str(dspark.model_weights_parent_dir) == (
+        "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models"
+    )
+    assert dspark.model_weights_dir_name == "DeepSeek-V4-Flash-DSpark"
+    assert dspark.gpus_per_node == 4
+    assert dspark.num_nodes == 1
+    assert dspark.image_path == (
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+    )
+    assert dspark.env.get("PYTHONPATH") == (
+        "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
+    )
+    assert dspark.vllm_args.get("--tensor-parallel-size") == 4
+    assert dspark.vllm_args.get("--enable-expert-parallel") is True
+    assert dspark.vllm_args.get("--max-model-len") == 131072
+    assert dspark.vllm_args.get("--moe-backend") == "deep_gemm_mega_moe"
+    assert dspark.vllm_args.get("--attention-config") == (
+        '{"use_fp4_indexer_cache":true}'
+    )
+    assert dspark.vllm_args.get("--speculative-config") == (
+        '{"method":"dspark","num_speculative_tokens":7,'
+        '"draft_sample_method":"greedy"}'
+    )
+    assert dspark.vllm_args.get("--enable-prefix-caching") is True
 
 
 def test_load_config_mn5_profile_uses_gpt_oss_weights_override(

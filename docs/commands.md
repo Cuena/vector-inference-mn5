@@ -39,8 +39,9 @@ vec-inf-mn5 launch [MODEL] --tunnel [--port PORT] [--foreground]
 `launch` compares source fingerprints and automatically synchronizes pending
 repository changes before submission. Submission records the Slurm job
 immediately. Queue and server-start timeouts only stop local waiting; they never
-cancel the job. Readiness is determined by the server health endpoint rather
-than a log-message match.
+cancel the job. While waiting, the CLI prints only lifecycle changes rather than
+repeating every poll. Readiness is determined by the server health endpoint
+rather than a log-message match.
 
 ## Tunnels
 

@@ -153,6 +153,25 @@ def test_statuses_report_local_endpoint_health(tmp_path: Path) -> None:
     assert statuses[0].served_models == ("model",)
 
 
+def test_probe_reports_health_when_model_discovery_needs_auth(tmp_path: Path) -> None:
+    """A missing API key hides model IDs without making a live tunnel unhealthy."""
+    config = MN5Config(remote_user="alice")
+    state = StateStore(tmp_path)
+    _record(state)
+    manager = TunnelManager(config, FakeJobs(config, state), state=state)  # type: ignore[arg-type]
+    health_response = MagicMock()
+    health_response.__enter__.return_value.status = 200
+
+    with patch(
+        "vec_inf.mn5.tunnel.request.urlopen",
+        side_effect=[health_response, OSError("authentication required")],
+    ):
+        healthy, models = manager.probe_local("123")
+
+    assert healthy
+    assert models == []
+
+
 def test_reconcile_clears_reused_process_id_without_signalling(tmp_path: Path) -> None:
     """Stale state is removed when its PID belongs to another process."""
     config = MN5Config(remote_user="alice")

@@ -8,13 +8,40 @@ from typing import Any, Callable
 
 import yaml  # type: ignore[import-untyped]
 
-from vec_inf.mn5.config import MODEL_CONFIG_PATH, MN5Config
+from vec_inf.mn5.config import ENVIRONMENT_CONFIG_PATH, MODEL_CONFIG_PATH, MN5Config
 from vec_inf.mn5.doctor import Check, Doctor
 from vec_inf.mn5.jobs import JobManager, JobStatus
 from vec_inf.mn5.remote import RemoteRunner
 from vec_inf.mn5.state import JobRecord, StateStore
 from vec_inf.mn5.sync import RepositorySync, SyncResult
 from vec_inf.mn5.tunnel import TunnelAttachment, TunnelManager, TunnelStatus
+
+
+def resolve_model_profile(model: dict[str, Any], config: MN5Config) -> dict[str, Any]:
+    """Merge one catalog entry with the MN5 site and user defaults."""
+    environment = (
+        yaml.safe_load(ENVIRONMENT_CONFIG_PATH.read_text(encoding="utf-8")) or {}
+    )
+    values = {**environment.get("default_args", {}), **model}
+    values["account"] = config.account
+    values["work_dir"] = config.work_dir
+
+    paths = environment.get("paths", {})
+    image_key = "sglang_image_path" if model.get("sglang_args") else "vllm_image_path"
+    values["image_path"] = str(
+        model.get("image_path")
+        or paths.get(image_key)
+        or paths.get("image_path")
+        or "-"
+    )
+    weights_parent = str(values.get("model_weights_parent_dir", ""))
+    weights_name = str(
+        model.get("model_weights_dir_name") or model.get("model_name", "")
+    )
+    values["model_weights_path"] = (
+        f"{weights_parent.rstrip('/')}/{weights_name}" if weights_parent else "-"
+    )
+    return values
 
 
 class MN5Service:
@@ -51,6 +78,10 @@ class MN5Service:
             )
         except StopIteration as exc:
             raise ValueError(f"Unknown MN5 model: {model_name}") from exc
+
+    def resolved_model(self, model_name: str) -> dict[str, Any]:
+        """Return the effective profile submitted after site defaults."""
+        return resolve_model_profile(self.model(model_name), self.config)
 
     def sync(self, progress: Callable[[str], None] | None = None) -> SyncResult:
         """Synchronize source and the locked remote environment."""
