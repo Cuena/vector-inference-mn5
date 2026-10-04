@@ -208,6 +208,31 @@ def test_load_config_mn5_profile_includes_lightweight_model(
     assert config_map["Llama-3.2-3B-Instruct"].num_nodes == 1
 
 
+def test_load_config_mn5_v030_profiles_use_stock_image(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The profiles promoted to v0.30 should share the unpatched CUDA 13 SIF."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    config_map = {model.model_name: model for model in configs}
+    expected_image = "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+    for model_name in (
+        "DeepSeek-V4-Flash-0731",
+        "DeepSeek-V4.1-Flash",
+        "NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+        "Qwen3.8-27B",
+        "Qwen3.8-27B-Latency",
+    ):
+        assert config_map[model_name].image_path == expected_image
+        assert "patches/" not in config_map[model_name].bind
+
+
 def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -229,7 +254,7 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     assert qwen.gpus_per_node == 4
     assert qwen.num_nodes == 1
     assert qwen.image_path == (
-        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
     )
     assert qwen.vllm_args.get("--tensor-parallel-size") == 4
     assert qwen.vllm_args.get("--max-model-len") == 262144
@@ -239,7 +264,7 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     assert qwen.vllm_args.get("--tool-call-parser") == "qwen3_coder"
     assert "--speculative-config" not in qwen.vllm_args
     assert qwen.vllm_args.get("--config", "").endswith(
-        "compilation_configs/qwen_multi_seq.yaml"
+        "compilation_configs/hybrid_multi_seq_v030.yaml"
     )
 
     latency = {model.model_name: model for model in configs}[
@@ -248,35 +273,13 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     assert latency.model_weights_dir_name == "Qwen3.8-27B"
     assert latency.gpus_per_node == 4
     assert latency.image_path == qwen.image_path
-    assert "patches/vllm-0.27.1/37e0aa83" in latency.bind
-    assert (
-        "qwen_gdn_linear_attn.py:/usr/local/lib/python3.12/dist-packages/vllm/"
-        "model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py"
-    ) in latency.bind
+    assert latency.bind == "/home/bsc/$USER"
+    assert "patches/" not in latency.bind
     assert latency.vllm_args.get("--performance-mode") == "interactivity"
     assert latency.vllm_args.get("--speculative-config") == (
         '{"method":"mtp","num_speculative_tokens":1}'
     )
     assert latency.vllm_args.get("--enable-prefix-caching") is True
-
-    patch_path = (
-        Path(__file__).resolve().parents[3]
-        / "patches"
-        / "vllm-0.27.1"
-        / "37e0aa83"
-        / "vllm"
-        / "model_executor"
-        / "layers"
-        / "mamba"
-        / "gdn"
-        / "qwen_gdn_linear_attn.py"
-    )
-    patch_source = patch_path.read_text(encoding="utf-8")
-    compile(patch_source, str(patch_path), "exec")
-    assert "a_spec = a.index_select(0, spec_token_indx)" in patch_source
-    assert "b_spec = b.index_select(0, spec_token_indx)" in patch_source
-    assert "a=a_spec" in patch_source
-    assert "b=b_spec" in patch_source
 
 
 def test_load_config_mn5_profile_includes_deepseek_v4_flash(
@@ -326,23 +329,58 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
     )
 
 
-    deepseek_0731 = config_map["DeepSeek-V4-Flash-0731"]
-    assert deepseek_0731.model_variant == "Flash-0731"
-    assert deepseek_0731.vllm_args.get("--enable-chunked-prefill") is True
-    assert deepseek_0731.vllm_args.get("--speculative-config") == (
+def test_load_config_mn5_profile_includes_deepseek_v4_flash_0731(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 catalog should keep current and rollback 0731 profiles."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    config_map = {model.model_name: model for model in configs}
+    deepseek_0731_v0271 = config_map["DeepSeek-V4-Flash-0731-v0271"]
+    assert deepseek_0731_v0271.model_variant == "Flash-0731"
+    assert deepseek_0731_v0271.model_weights_dir_name == "DeepSeek-V4-Flash-0731"
+    assert deepseek_0731_v0271.vllm_args.get("--enable-chunked-prefill") is True
+    assert deepseek_0731_v0271.vllm_args.get("--speculative-config") == (
         '{"method":"dspark","num_speculative_tokens":7,'
         '"draft_sample_method":"greedy"}'
     )
-    assert deepseek_0731.env.get("PYTHONPATH") == (
+    assert deepseek_0731_v0271.env.get("PYTHONPATH") == (
         "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
     )
     # 0.27.1 ships the de6ec294ef07 fix upstream; the profile no longer binds a
     # patch overlay.
-    assert deepseek_0731.bind == "/home/bsc/$USER"
-    assert "de6ec294" not in deepseek_0731.bind
-    assert deepseek_0731.image_path == (
+    assert deepseek_0731_v0271.bind == "/home/bsc/$USER"
+    assert "de6ec294" not in deepseek_0731_v0271.bind
+    assert deepseek_0731_v0271.image_path == (
         "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
     )
+
+    deepseek_0731 = config_map["DeepSeek-V4-Flash-0731"]
+    assert deepseek_0731.model_variant == "Flash-0731-v0.30.0"
+    assert deepseek_0731.model_weights_dir_name == "DeepSeek-V4-Flash-0731"
+    assert deepseek_0731.gpus_per_node == 4
+    assert deepseek_0731.num_nodes == 1
+    assert deepseek_0731.qos == "acc_debug"
+    assert deepseek_0731.time == "02:00:00"
+    assert deepseek_0731.image_path == (
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+    )
+    assert deepseek_0731.bind == "/home/bsc/$USER"
+    assert "PYTHONPATH" not in deepseek_0731.env
+    assert "patches/" not in deepseek_0731.bind
+    assert deepseek_0731.vllm_args.get("--speculative-config") == (
+        '{"method":"dspark","num_speculative_tokens":7,'
+        '"draft_sample_method":"greedy"}'
+    )
+    assert deepseek_0731.vllm_args.get("--max-model-len") == 196608
+    assert deepseek_0731.vllm_args.get("--max-num-batched-tokens") == 8192
+    assert deepseek_0731.vllm_args.get("--max-num-seqs") == 16
 
     deepseek_0731_v0260 = config_map["DeepSeek-V4-Flash-0731-v0260-patched"]
     assert deepseek_0731_v0260.model_variant == "Flash-0731"
@@ -359,7 +397,46 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
         deepseek_0731_v0260.bind
     )
     assert "PYTHONPATH" not in deepseek_0731_v0260.env
-    assert deepseek_0731_v0260.vllm_args == deepseek_0731.vllm_args
+    assert deepseek_0731_v0260.vllm_args == deepseek_0731_v0271.vllm_args
+
+
+def test_load_config_mn5_profile_includes_deepseek_v41_flash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The MN5 catalog should expose the safe V4.1 text bring-up profile."""
+    mn5_config_dir = (
+        Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
+    )
+
+    with monkeypatch.context() as m:
+        m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
+        configs = load_config()
+
+    deepseek_v41 = {model.model_name: model for model in configs}[
+        "DeepSeek-V4.1-Flash"
+    ]
+    assert deepseek_v41.model_family == "DeepSeek-V4.1"
+    assert deepseek_v41.model_variant == "Flash-Text-v0.30.0"
+    assert deepseek_v41.model_type == "LLM"
+    assert deepseek_v41.model_weights_dir_name == "DeepSeek-V4.1-Flash"
+    assert deepseek_v41.vocab_size == 129280
+    assert deepseek_v41.gpus_per_node == 4
+    assert deepseek_v41.num_nodes == 4
+    assert deepseek_v41.image_path == (
+        "/gpfs/scratch/bsc70/singularity/"
+        "vllm_openai_0.30.0-cu130.sif"
+    )
+    assert deepseek_v41.env.get("VLLM_ENGINE_READY_TIMEOUT_S") == "3600"
+    assert deepseek_v41.env.get("VLLM_USE_RUST_FRONTEND") == "1"
+    assert deepseek_v41.vllm_args.get("--distributed-executor-backend") == "ray"
+    assert deepseek_v41.vllm_args.get("--tensor-parallel-size") == 16
+    assert deepseek_v41.vllm_args.get("--enable-expert-parallel") is True
+    assert deepseek_v41.vllm_args.get("--language-model-only") is True
+    assert deepseek_v41.vllm_args.get("--max-model-len") == 262144
+    assert deepseek_v41.vllm_args.get("--tokenizer-mode") == "deepseek_v41"
+    assert deepseek_v41.vllm_args.get("--reasoning-parser") == "deepseek_v41"
+    assert deepseek_v41.vllm_args.get("--tool-call-parser") == "deepseek_v41"
+    assert "--speculative-config" not in deepseek_v41.vllm_args
 
 
 def test_load_config_mn5_profile_includes_deepseek_v4_flash_dspark(

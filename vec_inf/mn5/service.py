@@ -11,7 +11,7 @@ import yaml  # type: ignore[import-untyped]
 from vec_inf.mn5.config import ENVIRONMENT_CONFIG_PATH, MODEL_CONFIG_PATH, MN5Config
 from vec_inf.mn5.doctor import Check, Doctor
 from vec_inf.mn5.jobs import JobManager, JobStatus
-from vec_inf.mn5.remote import RemoteRunner
+from vec_inf.mn5.remote import CommandError, RemoteRunner
 from vec_inf.mn5.state import JobRecord, StateStore
 from vec_inf.mn5.sync import RepositorySync, SyncResult
 from vec_inf.mn5.tunnel import TunnelAttachment, TunnelManager, TunnelStatus
@@ -133,6 +133,26 @@ class MN5Service:
     def list_jobs(self) -> list[JobRecord]:
         """Return locally tracked inference launches, newest first."""
         return self.state.list()
+
+    def list_sessions(
+        self, limit: int | None = 8
+    ) -> tuple[list[JobRecord], list[TunnelStatus]]:
+        """Return active tracked jobs and every locally managed tunnel."""
+        records = self.state.list()
+        tunnels = self.tunnels.statuses()
+        tunnel_ids = {tunnel.job_id for tunnel in tunnels}
+        untunneled_ids = [
+            record.job_id for record in records if record.job_id not in tunnel_ids
+        ]
+        try:
+            active_ids = self.jobs.active_job_ids(untunneled_ids)
+        except CommandError:
+            if not tunnel_ids:
+                raise
+            active_ids = set()
+        visible_ids = active_ids | tunnel_ids
+        sessions = [record for record in records if record.job_id in visible_ids]
+        return sessions[:limit], tunnels
 
     def list_tunnels(self) -> list[TunnelStatus]:
         """Return managed tunnel process and endpoint health without contacting MN5."""

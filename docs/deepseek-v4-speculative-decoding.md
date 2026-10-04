@@ -1,20 +1,24 @@
 # DeepSeek V4 Flash speculative decoding on MN5
 
-This note records the MN5 investigation performed on 2026-08-03. The active
-`DeepSeek-V4-Flash` profile currently uses the model's built-in MTP layers.
-DFlash should only be re-enabled after a compatible vLLM image is available.
+This note records the original MN5 investigation performed on 2026-08-03 and
+the version-specific 0.27.1 workaround below. The unversioned
+`DeepSeek-V4-Flash-0731` profile now selects stock vLLM 0.30.0 with seven-token
+DSpark and no patch/DeepGEMM overlay. See the
+[0.30 migration decisions](configuration.md#vllm-0300-migration-2026-09-22).
+The older `DeepSeek-V4-Flash` profile remains on 0.26.0 with built-in MTP;
+this upgrade does not enable an external DFlash checkpoint.
 
 ## Current configuration
 
-The MN5 model profile uses vLLM 0.26.0 with two native MTP draft tokens:
+The older `DeepSeek-V4-Flash` profile uses vLLM 0.26.0 with one native MTP token:
 
 ```json
-{"method":"mtp","num_speculative_tokens":2}
+{"method":"mtp","num_speculative_tokens":1}
 ```
 
-MTP does not require a separate draft checkpoint or bind mount. This is the
-fallback recommended by the upstream DeepSeek V4 recipe. It is configured and
-covered by the local test suite, but still needs an MN5 launch test.
+MTP does not require a separate draft checkpoint or bind mount. It remains
+the fallback for this older profile; the local configuration is not evidence
+of a successful GPU launch.
 
 ## DFlash checkpoints found
 
@@ -116,7 +120,7 @@ minutes loading the target before reaching the same assertion.
 
 ## DeepSeek-V4-Flash-0731 on vLLM 0.27.1
 
-The `DeepSeek-V4-Flash-0731` profile uses the checkpoint's built-in DSpark
+The `DeepSeek-V4-Flash-0731-v0271` profile uses the checkpoint's built-in DSpark
 draft model:
 
 ```json
@@ -144,7 +148,7 @@ DeepGEMM revision `891d57b` against the new image's exact PyTorch 2.13/CUDA 13
 ABI. Copying the old image's compiled extension is not valid because PyTorch
 minor versions have incompatible C++ symbols.
 
-The current profile expects the rebuilt package at:
+The pinned 0.27.1 profiles expect the rebuilt package at:
 
 ```text
 $HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13
@@ -153,8 +157,9 @@ $HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13
 With that pin, job `44516170` started with DSpark, custom all-reduce, and
 breakable CUDA graphs enabled. Two health checks and 17 chat completions
 returned HTTP 200, speculative-acceptance metrics were emitted, and no illegal
-memory access followed. Bake this package into a replacement SIF before
-removing the `PYTHONPATH` compatibility pin.
+memory access followed. This workaround belongs to the 0.27.1 image only.
+Do not inject that ABI-specific package into 0.30, which bundles its own
+DeepGEMM 2.8.0; keep the overlay only on profiles still pinned to 0.27.1.
 
 ## References
 
@@ -162,4 +167,3 @@ removing the `PYTHONPATH` compatibility pin.
 - [Alternative 50k DFlash checkpoint](https://huggingface.co/inference-optimization/dflash-DeepSeek-V4-Flash-all-swa-muon-speculators-50k)
 - [vLLM MTP documentation](https://docs.vllm.ai/en/latest/features/speculative_decoding/mtp/)
 - [vLLM DeepSeek V4 recipe](https://github.com/vllm-project/recipes/blob/main/models/deepseek-ai/DeepSeek-V4-Pro.yaml)
-

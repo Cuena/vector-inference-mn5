@@ -72,12 +72,17 @@ environment, and engine arguments, then confirm **Launch + tunnel** or
 **Launch only**. The normal keyboard flow is Enter to select and Enter to
 confirm launch with a tunnel.
 
-The **Recent app launches** panel keeps locally tracked inference jobs available
-after restarting the UI. Select one and use **Attach** to wait for readiness and
-open the managed tunnel, or **Close tunnel** to stop only the local connection.
-The panel shows the local API URL and health, while the launch status keeps the
-current phase and Slurm job ID visible. Quitting while it waits stops only the
-local wait; the submitted Slurm job keeps running.
+The **Sessions & tunnels** tab (`t`) gives connections their own workspace.
+Select a session and press Enter or **Open tunnel** to wait for readiness and
+connect. Enter on a healthy connection leaves it open. Use **Reconnect** for an
+unresponsive tunnel, **Copy endpoint** for its local API URL (requires terminal
+clipboard support), and **Disconnect** to close only that local connection.
+**Refresh sessions** (`r`) checks current health and preserves the selection.
+All active tracked sessions are shown, including every managed tunnel.
+
+Return to **Models** with `m`, or press `/` to search. The status area keeps the
+current operation and Slurm job ID visible across tabs. Quitting while it waits
+stops only the local wait; submitted jobs and detached tunnels keep running.
 
 The TUI uses the same automatic source synchronization as the CLI. It links to
 the relevant `slurm-launcher job-show` and `job-log` commands instead of
@@ -104,6 +109,10 @@ curl -H "Authorization: Bearer $VEC_INF_API_KEY" http://127.0.0.1:5678/v1/models
 
 See the [documentation](docs/index.md) for configuration, command semantics,
 and troubleshooting.
+
+For the upgraded DeepSeek, Qwen3.8, and Nemotron Super profiles, see the
+[vLLM 0.30 migration notes](docs/configuration.md#vllm-0300-migration-2026-09-22)
+for the required Singularity image, model settings, and MN5 validation steps.
 
 ## Development
 

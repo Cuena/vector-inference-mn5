@@ -1,6 +1,6 @@
 # DeepSeek V4 Flash-0731 tool-call formatting failures
 
-Status: active investigation, last updated 2026-08-15.
+Status: historical 0.27.1 investigation; release review updated 2026-09-22.
 
 ## Executive conclusion
 
@@ -13,6 +13,29 @@ This is not currently attributable to an incorrect parser selection in the MN5
 model profile. The configured tokenizer, reasoning parser, and tool parser are
 the correct DeepSeek V4 implementations. The failure matches an open upstream
 issue for DeepSeek-V4-Flash-0731 on vLLM 0.27.1 with DSpark enabled.
+
+## vLLM 0.30 release update
+
+The unversioned `DeepSeek-V4-Flash-0731` catalog profile now selects stock
+vLLM 0.30.0, keeping the same `deepseek_v4` parsers and seven-token DSpark.
+The `-v0271` profile remains pinned for the historical setup below.
+
+The [0.30 release](https://github.com/vllm-project/vllm/releases/tag/v0.30.0)
+includes DSML recovery for missing outer wrappers
+([#55954](https://github.com/vllm-project/vllm/pull/55954)), misspelled
+wrappers ([#56141](https://github.com/vllm-project/vllm/pull/56141)), and
+implicit parameter closes
+([#54838](https://github.com/vllm-project/vllm/pull/54838)). These are upstream
+parser fixes, not new model flags or local patches. The
+[tagged V4 parser](https://github.com/vllm-project/vllm/blob/v0.30.0/vllm/parser/deepseek_v4.py)
+contains those recovery paths.
+
+This does **not** establish that every missing quote, composite function name,
+or malformed parameter observed in August is fixed. The local traces below
+have not been replayed against a live 0.30 server. Keep client-side tool-name
+validation and repeat the streaming/multi-turn soak before declaring the
+incident resolved. The issue-status table below is dated historical evidence,
+not a current list of unmerged fixes.
 
 ## Tool-call pipeline
 
@@ -28,7 +51,7 @@ The expected model output is:
 </｜DSML｜tool_calls>
 ```
 
-The relevant MN5 profile is `DeepSeek-V4-Flash-0731` in
+The relevant vLLM 0.27.1 MN5 profile is `DeepSeek-V4-Flash-0731-v0271` in
 `vec_inf/config/marenostrum5/models.yaml`. Its protocol settings are:
 
 ```yaml
@@ -41,7 +64,7 @@ The relevant MN5 profile is `DeepSeek-V4-Flash-0731` in
 These settings are correct for this checkpoint. Do not switch this profile to
 a DeepSeek V3 parser as a workaround.
 
-The profile currently runs vLLM 0.27.1 and enables DSpark:
+That historical profile runs vLLM 0.27.1 and enables DSpark:
 
 ```yaml
 --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
@@ -189,7 +212,7 @@ has not yet been tested against the same workload.
 | [vLLM #48089](https://github.com/vllm-project/vllm/issues/48089) | Open | Unbalanced reasoning/tool tags and DSML leakage under concurrent DeepSeek V4 workloads. |
 | [vLLM PR #49117](https://github.com/vllm-project/vllm/pull/49117) | Open, needs rebase | Proposed recovery for missing DSML start wrappers with declared-tool-name validation. It does not necessarily cover every missing-quote or malformed-parameter variant observed locally. |
 | [DeepSeek V4 encoding documentation](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/resolve/main/encoding/README.md) | Model documentation | Explicitly states that the reference parser handles well-formed output only and does not recover malformed model output. |
-| [vLLM 0.27.1 DeepSeek V4 parser](https://github.com/vllm-project/vllm/blob/v0.27.1/vllm/parser/deepseek_v4.py) | Current deployed parser source | Defines the exact DSML terminals and state transitions used by the MN5 server. |
+| [vLLM 0.27.1 DeepSeek V4 parser](https://github.com/vllm-project/vllm/blob/v0.27.1/vllm/parser/deepseek_v4.py) | Historical deployed parser source | Defines the DSML terminals and state transitions used during the investigation. |
 
 ## Operational mitigation
 

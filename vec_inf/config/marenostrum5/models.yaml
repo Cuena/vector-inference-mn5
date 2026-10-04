@@ -123,10 +123,11 @@ models:
       --max-num-seqs: 16
       --enable-prefix-caching: true
 
-  DeepSeek-V4-Flash-0731:
+  DeepSeek-V4-Flash-0731-v0271:
     model_family: DeepSeek-V4
     model_variant: Flash-0731
     model_type: LLM
+    model_weights_dir_name: DeepSeek-V4-Flash-0731
     gpus_per_node: 4
     num_nodes: 1
     vocab_size: 129280
@@ -169,6 +170,53 @@ models:
       # Shared system/reasoning prefixes skip prefill on cache hit.
       --enable-prefix-caching: true
 
+  DeepSeek-V4-Flash-0731:
+    model_family: DeepSeek-V4
+    model_variant: Flash-0731-v0.30.0
+    model_type: LLM
+    model_weights_dir_name: DeepSeek-V4-Flash-0731
+    gpus_per_node: 4
+    num_nodes: 1
+    vocab_size: 129280
+    qos: acc_debug
+    time: "02:00:00"
+    partition: acc
+    account: bsc70
+    venv: "singularity"
+    # Stock vLLM 0.30.0 retains the upstream sparse-MLA/DSpark fixes and
+    # bundles DeepGEMM 2.8.0. Do not bind old Python patches or prepend the
+    # ABI-specific DeepGEMM 2.5.0 overlay to this image.
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER"
+    env:
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --tensor-parallel-size: 4
+      --enable-expert-parallel: true
+      --trust-remote-code: true
+      # v0.28 measured capacity for 230,314 KV tokens. Keep the 192K serving
+      # limit; v0.30 must re-profile KV capacity and CUDA-graph memory.
+      --max-model-len: 196608
+      --gpu-memory-utilization: 0.9
+      --kv-cache-dtype: fp8
+      --block-size: 256
+      --enable-chunked-prefill: true
+      --tokenizer-mode: deepseek_v4
+      --reasoning-parser: deepseek_v4
+      --enable-auto-tool-choice: true
+      --tool-call-parser: deepseek_v4
+      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
+      # Preserve the serving limits when comparing engine versions.
+      --max-num-batched-tokens: 8192
+      --max-num-seqs: 16
+      --enable-prefix-caching: true
+
 
   DeepSeek-V4-Flash-0731-v0260-patched:
     model_family: DeepSeek-V4
@@ -180,7 +228,8 @@ models:
     vocab_size: 129280
     venv: "singularity"
     # Rollback profile: stock vLLM 0.26.0 plus the Python-only upstream fix
-    # de6ec294ef07 for empty FlashMLA prefill chunks (vLLM #49922).
+    # de6ec294ef07 for DSA crashes under breakable piecewise CUDA graphs
+    # (vLLM #49302).
     image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
     cuda_compat_shim: false
     bind: "/home/bsc/$USER,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/cudagraph_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/model_states/default.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_states/default.py"
@@ -231,7 +280,8 @@ models:
     # Official GA checkpoint (2026-08-13) — FP8 ~960 GB, fused DSpark draft,
     # needs vLLM >= 0.25.0. The 0.27.1 image qualifies, but its bundled
     # DeepGEMM 2.6.1 faults in fp8_einsum on MN5 H100s, so this profile
-    # carries the same DeepGEMM 2.5.0 overlay as DeepSeek-V4-Flash-0731.
+    # carries the same DeepGEMM 2.5.0 overlay as
+    # DeepSeek-V4-Flash-0731-v0271.
     #
     # Sizing: weights (~960 GB) shard across all GPUs (TP + EP), so the
     # 4xH100 64GB nodes must be many enough to leave KV headroom.
@@ -276,6 +326,60 @@ models:
       --max-num-seqs: 16
       --enable-prefix-caching: true
       --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
+
+  DeepSeek-V4.1-Flash:
+    model_family: DeepSeek-V4.1
+    model_variant: Flash-Text-v0.30.0
+    # The checkpoint is multimodal, but this first MN5 profile deliberately
+    # skips the vision tower to reduce VRAM use and bring-up surface area.
+    model_type: LLM
+    model_weights_dir_name: DeepSeek-V4.1-Flash
+    gpus_per_node: 4
+    num_nodes: 4
+    vocab_size: 129280
+    qos: acc_debug
+    time: "02:00:00"
+    partition: acc
+    account: bsc70
+    venv: "singularity"
+    # V4.1 is supported in the stock vLLM 0.30.0 release.
+    # Build this SIF from docker://vllm/vllm-openai:v0.30.0 (CUDA 13.0).
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+    cuda_compat_shim: false
+    bind: "/home/bsc/$USER"
+    env:
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
+      VLLM_USE_RUST_FRONTEND: "1"
+      XDG_CACHE_HOME: "/cache"
+      TMPDIR: "/tmp"
+      TMP: "/tmp"
+      TEMP: "/tmp"
+      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
+      TRITON_CACHE_DIR: "/cache/triton"
+    vllm_args:
+      --distributed-executor-backend: ray
+      --tensor-parallel-size: 16
+      --enable-expert-parallel: true
+      --trust-remote-code: true
+      --language-model-only: true
+      # Match the upstream Hopper recipe: keep Engram tables in host RAM.
+      --engram-config: '{"cpu_offload":true}'
+      # Leave attention/KV selection automatic. The all-MXFP8 V4.1 cache
+      # record is SM100-only; H100 uses the V4 packed FP8/BF16 record.
+      # The checkpoint needs about 614 GB including headroom. Four MN5 nodes
+      # provide 16x64 GB and make TP16 valid for 64 heads / 384 experts.
+      --max-model-len: 262144
+      --gpu-memory-utilization: 0.9
+      --enable-chunked-prefill: true
+      --max-num-batched-tokens: 8192
+      --max-num-seqs: 16
+      --tokenizer-mode: deepseek_v41
+      --reasoning-parser: deepseek_v41
+      --enable-auto-tool-choice: true
+      --tool-call-parser: deepseek_v41
+      # Keep DSpark off as the MN5 bring-up/control baseline. The #56443 fix
+      # (#56448) is merged on main, but absent from the v0.30.0 release tag.
+      # TP16 on MN5 remains unvalidated; V4.1's draft block is 5, not V4's 7.
 
   Kimi-K2.5:
     model_family: Kimi
@@ -517,6 +621,7 @@ models:
     num_nodes: 1
     vocab_size: 131072
     venv: "singularity"
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
     bind: "/home/bsc/$USER"
     env:
       XDG_CACHE_HOME: "/cache"
@@ -537,7 +642,7 @@ models:
       --reasoning-parser: nemotron_v3
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
-      --config: "@mn5/compilation_configs/nemotron_multi_seq.yaml"
+      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
 
   Qwen3.5-27B-v0.18.0:
     model_family: Qwen3.5
@@ -625,7 +730,7 @@ models:
     num_nodes: 1
     vocab_size: 248320
     venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
     cuda_compat_shim: false
     bind: "/home/bsc/$USER"
     env:
@@ -651,10 +756,9 @@ models:
       --reasoning-parser: qwen3
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
-      # The checkpoint has an MTP head, but stock vLLM 0.27.1 contains
-      # vLLM #51812: mixed speculative batches use mismatched GDN gates.
-      # Keep MTP off until the serving image includes that correctness fix.
-      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
+      # Keep MTP off in this profile as the throughput/control baseline. Stock
+      # vLLM 0.30 retains the mixed-batch GDN correctness fix from #51812.
+      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
 
   Qwen3.8-27B-Latency:
     model_family: Qwen3.8
@@ -665,10 +769,10 @@ models:
     num_nodes: 1
     vocab_size: 248320
     venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
+    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
     cuda_compat_shim: false
-    # Backport vLLM #51812 so speculative Qwen GDN rows use matching gates.
-    bind: "/home/bsc/$USER,$HOME/repos/vector-inference-mn5/patches/vllm-0.27.1/37e0aa83/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py:/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py"
+    # Stock vLLM 0.30.0 retains vLLM #51812; no source overlay is needed.
+    bind: "/home/bsc/$USER"
     env:
       XDG_CACHE_HOME: "/cache"
       TMPDIR: "/tmp"
@@ -684,6 +788,8 @@ models:
       --enable-chunked-prefill: true
       --language-model-only: true
       --performance-mode: interactivity
+      # Override the shared eight-token buffer for interactive streaming.
+      --stream-interval: 1
       --mamba-cache-mode: align
       --mamba-block-size: 8
       --enable-prefix-caching: true
@@ -691,7 +797,7 @@ models:
       --enable-auto-tool-choice: true
       --tool-call-parser: qwen3_coder
       --speculative-config: '{"method":"mtp","num_speculative_tokens":1}'
-      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
+      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
 
   gpt-oss-120b-0109:
     model_family: gpt-oss

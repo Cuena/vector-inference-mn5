@@ -1,0 +1,54 @@
+Bootstrap: docker
+# Official vLLM v0.30.0 CUDA 13 amd64 image for the MN5 R595 driver.
+# Adapted from the mn5-vllm-singularity 0.29.0-cu130 recipe.
+# Source tag is not digest-pinned; verify embedded versions after building.
+From: vllm/vllm-openai:v0.30.0
+
+%labels
+    Maintainer MN5-vLLM-Singularity-Skill
+    BaseImage vllm/vllm-openai:v0.30.0
+    RecipeVersion 0.30.0-cu130
+    VLLMVersion 0.30.0
+    CUDAVariant cu130
+    SourceDigestStatus unverified-at-recipe-preparation
+    TargetDriverBranch R595
+    Purpose "Official vLLM 0.30.0 image for MN5 H100 nodes with the R595 driver"
+
+%help
+    Local build from the project root (disk-backed temporary space):
+        mkdir -p build/apptainer-tmp build/apptainer-cache
+        APPTAINER_TMPDIR="$PWD/build/apptainer-tmp" APPTAINER_CACHEDIR="$PWD/build/apptainer-cache" apptainer build --arch amd64 --mksquashfs-args "-processors 4 -mem 1G" build/vllm_openai_0.30.0-cu130.sif containers/vllm_openai_0.30.0-cu130.def
+
+    MN5 destination after transfer:
+        /gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif
+
+    Recommended run pattern:
+        singularity exec --cleanenv --nv vllm_openai_0.30.0-cu130.sif vllm serve <MODEL_PATH> ...
+
+    This is the R595-native recipe:
+        - uses the official vLLM v0.30.0 image and its supported dependency set
+        - uses the official cu130 userspace with the host's R595 NVIDIA driver
+        - relies on Singularity --nv for host driver injection
+        - keeps CUDA compatibility mode disabled
+        - does not preload a CUDA compatibility PTX JIT library
+        - does not replace the image's Torch, Triton, FlashInfer, or DeepGEMM stack
+
+    Post-build GPU-node verification:
+        singularity exec --cleanenv --nv vllm_openai_0.30.0-cu130.sif bash --noprofile --norc -lc '
+          nvidia-smi
+          test "${VLLM_ENABLE_CUDA_COMPATIBILITY:-}" = 0
+          test -z "${VLLM_CUDA_COMPATIBILITY_PATH:-}"
+          test -z "${LD_PRELOAD:-}"
+          python3 -c "import torch, vllm; print(\"vllm\", vllm.__version__); print(\"torch\", torch.__version__); print(\"torch_cuda\", torch.version.cuda); print(\"cuda_available\", torch.cuda.is_available()); print(\"device\", torch.cuda.get_device_name(0))"
+        '
+
+%environment
+    # R595 natively supports the CUDA 13 userspace in this image. Compatibility
+    # mode and compat-library preloading were workarounds for the older driver.
+    export VLLM_ENABLE_CUDA_COMPATIBILITY=0
+    unset VLLM_CUDA_COMPATIBILITY_PATH
+    unset LD_PRELOAD
+    export PYTHONNOUSERSITE=1
+
+%runscript
+    exec vllm serve "$@"

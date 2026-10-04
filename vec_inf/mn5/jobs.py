@@ -143,6 +143,37 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
                     return normalized, reason.strip().strip("|") or None
         return "UNKNOWN", None
 
+    def active_job_ids(self, job_ids: list[str]) -> set[str]:
+        """Return locally tracked job IDs that are still active in Slurm."""
+        if not job_ids:
+            return set()
+        for job_id in job_ids:
+            if not JOB_ID_PATTERN.fullmatch(job_id):
+                raise ValueError(f"Invalid Slurm job ID: {job_id}")
+        result = self.remote.launch(
+            [
+                "squeue",
+                "-h",
+                "-u",
+                self.config.remote_user,
+                "-o",
+                "%i|%T",
+            ],
+            timeout=20,
+        ).require_success("Could not refresh active Slurm jobs")
+        active: set[str] = set()
+        tracked = set(job_ids)
+        for line in result.stdout.splitlines():
+            reported_id, separator, state = line.strip().partition("|")
+            normalized_state = state.strip().upper()
+            if (
+                separator
+                and reported_id in tracked
+                and normalized_state in ACTIVE_STATES
+            ):
+                active.add(reported_id)
+        return active
+
     def _core_status(self, job_id: str) -> dict[str, object] | None:
         result = self.remote.script(
             self.config.launch_target,

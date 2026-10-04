@@ -14,7 +14,16 @@ from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.theme import Theme
-from textual.widgets import Button, DataTable, Footer, Header, Input, Static
+from textual.widgets import (
+    Button,
+    DataTable,
+    Footer,
+    Header,
+    Input,
+    Static,
+    TabbedContent,
+    TabPane,
+)
 from textual.worker import get_current_worker
 
 from vec_inf.mn5.config import MN5Config
@@ -233,9 +242,10 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
 
     CSS = """
     #confirm-dialog {
-        width: 72;
+        width: 90%;
+        max-width: 90;
         height: auto;
-        padding: 2 3;
+        padding: 1 2;
         background: $surface;
     }
 
@@ -313,21 +323,34 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
         self.dismiss(None)
 
 
+class DetailsScroll(VerticalScroll):
+    """Scrollable model details that do not interrupt keyboard navigation."""
+
+    can_focus = False
+
+
 class MN5App(App[None]):
     """Browse resolved model profiles and launch the selected one quickly."""
 
+    TITLE = "MN5 Inference"
+    SUB_TITLE = "Launch models and manage local tunnels"
+
     BINDINGS = [
         ("q", "quit", "Quit"),
-        ("/", "focus_filter", "Filter"),
+        ("/", "focus_filter", "Search"),
         ("l", "confirm_launch", "Launch"),
-        ("a", "attach_selected", "Attach"),
-        ("c", "close_tunnel", "Close tunnel"),
-        ("r", "reload_models", "Reload"),
+        ("t", "focus_sessions", "Sessions"),
+        ("m", "focus_models", "Models"),
+        ("r", "refresh_sessions", "Refresh"),
     ]
 
     CSS = """
     Screen {
         layout: vertical;
+    }
+
+    TabbedContent, TabPane {
+        height: 1fr;
     }
 
     #body {
@@ -336,9 +359,9 @@ class MN5App(App[None]):
     }
 
     #catalog-pane {
-        width: 48%;
-        min-width: 54;
-        max-width: 78;
+        width: 42%;
+        min-width: 30;
+        max-width: 72;
         margin-right: 1;
         padding: 0 1;
         background: $boost;
@@ -346,7 +369,8 @@ class MN5App(App[None]):
     }
 
     #catalog-toolbar {
-        height: 3;
+        layout: vertical;
+        height: 6;
         margin: 0;
     }
 
@@ -357,10 +381,10 @@ class MN5App(App[None]):
     }
 
     #launch-selected {
-        width: 19;
+        width: 1fr;
         min-width: 19;
         height: 3;
-        margin: 0 0 0 1;
+        margin: 0;
     }
 
     #models {
@@ -395,6 +419,7 @@ class MN5App(App[None]):
         width: 1fr;
         padding: 0 2;
         background: $surface;
+        border-left: solid $primary 20%;
     }
 
     #details {
@@ -403,44 +428,66 @@ class MN5App(App[None]):
     }
 
     #session-pane {
-        height: 12;
+        height: 1fr;
         margin: 0 1;
         padding: 0 1;
         background: $boost;
         border-top: solid $primary 30%;
     }
 
-    #session-header {
-        height: 3;
-        align-vertical: middle;
-    }
-
     #session-title {
-        width: 1fr;
-        height: 3;
+        height: 2;
         content-align: left middle;
         text-style: bold;
     }
 
-    #session-header Button {
-        width: 16;
-        height: 3;
-        margin-left: 1;
+    #session-main {
+        layout: vertical;
+        height: 1fr;
     }
 
     #jobs {
+        width: 1fr;
         height: 1fr;
         scrollbar-size-vertical: 1;
     }
 
+    #session-actions {
+        width: 1fr;
+        height: auto;
+        margin-left: 0;
+        padding: 0 1;
+        background: $surface;
+    }
+
+    #connection-summary {
+        height: auto;
+        max-height: 5;
+        padding: 0 1;
+        content-align: left middle;
+    }
+
+    #session-actions Button {
+        width: 1fr;
+        min-width: 12;
+        height: 3;
+        margin: 0;
+    }
+
+    #connection-actions {
+        height: 3;
+    }
+
     #session-help {
-        height: 2;
+        height: auto;
+        min-height: 2;
         color: $text-muted;
+        padding: 0 1;
     }
 
     #launch-status {
         height: auto;
-        min-height: 5;
+        min-height: 4;
         margin: 0 1;
         padding: 1 2;
         border-top: solid $primary 30%;
@@ -480,40 +527,66 @@ class MN5App(App[None]):
     def compose(self) -> ComposeResult:
         """Build the searchable catalog and configuration details view."""
         yield Header()
-        yield Horizontal(
-            Vertical(
-                Horizontal(
-                    Input(placeholder="Filter models…", id="filter"),
-                    Button(
-                        "Launch…",
-                        id="launch-selected",
-                        variant="success",
+        with TabbedContent(initial="models-tab"):
+            with TabPane("Models", id="models-tab"):
+                yield Horizontal(
+                    Vertical(
+                        Horizontal(
+                            Input(placeholder="Search models…  (press /)", id="filter"),
+                            Button(
+                                "Launch model…",
+                                id="launch-selected",
+                                variant="success",
+                            ),
+                            id="catalog-toolbar",
+                        ),
+                        DataTable(id="models", cursor_type="row"),
+                        id="catalog-pane",
                     ),
-                    id="catalog-toolbar",
-                ),
-                DataTable(id="models", cursor_type="row"),
-                id="catalog-pane",
-            ),
-            VerticalScroll(Static("Select a model.", id="details"), id="details-pane"),
-            id="body",
-        )
-        yield Vertical(
-            Horizontal(
-                Static("Recent app launches", id="session-title"),
-                Button(
-                    "Attach", id="attach-selected", variant="primary", disabled=True
-                ),
-                Button("Close tunnel", id="close-tunnel", disabled=True),
-                Button("Refresh", id="refresh-sessions"),
-                id="session-header",
-            ),
-            DataTable(id="jobs", cursor_type="row"),
-            Static(
-                "Local launch history only; use slurm-launcher for cluster-wide jobs.",
-                id="session-help",
-            ),
-            id="session-pane",
-        )
+                    DetailsScroll(
+                        Static("Select a model.", id="details"), id="details-pane"
+                    ),
+                    id="body",
+                )
+            with TabPane("Sessions & tunnels", id="sessions-tab"):
+                yield Vertical(
+                    Static("Sessions · checking connections…", id="session-title"),
+                    Horizontal(
+                        DataTable(id="jobs", cursor_type="row"),
+                        Vertical(
+                            Static(
+                                "Select a session to manage its local tunnel.",
+                                id="connection-summary",
+                            ),
+                            Horizontal(
+                                Button(
+                                    "Open tunnel",
+                                    id="tunnel-action",
+                                    variant="primary",
+                                    disabled=True,
+                                ),
+                                Button(
+                                    "Disconnect",
+                                    id="disconnect-tunnel",
+                                    variant="warning",
+                                    disabled=True,
+                                ),
+                                Button(
+                                    "Copy endpoint", id="copy-endpoint", disabled=True
+                                ),
+                                Button("Refresh sessions", id="refresh-sessions"),
+                                id="connection-actions",
+                            ),
+                            id="session-actions",
+                        ),
+                        id="session-main",
+                    ),
+                    Static(
+                        "Enter connects · Disconnect closes only the local tunnel.",
+                        id="session-help",
+                    ),
+                    id="session-pane",
+                )
         yield Static(
             "No launch in progress. Select a model and press Enter.",
             id="launch-status",
@@ -525,7 +598,7 @@ class MN5App(App[None]):
         models = self.query_one("#models", DataTable)
         models.add_columns("Model", "Profile")
         jobs = self.query_one("#jobs", DataTable)
-        jobs.add_columns("Job", "Model", "Local connection")
+        jobs.add_columns("Job", "Model", "Connection", "Local endpoint")
         self._load_models(self.service.config.default_model)
         self._refresh_sessions()
 
@@ -567,9 +640,13 @@ class MN5App(App[None]):
                 f"{model.get('model_type', '-')} · "
                 f"{model.get('num_nodes', 1)}×{model.get('gpus_per_node', '-')} GPU",
             )
+        self.query_one("#launch-selected", Button).disabled = (
+            self._busy or not self._visible_models
+        )
         if self._visible_models:
             table.move_cursor(row=selected_row, column=0)
-            table.focus()
+            if not self.query_one("#filter", Input).has_focus:
+                table.focus()
             self._show_details(selected_row)
         else:
             self.query_one("#details", Static).update("No matching models.")
@@ -591,8 +668,8 @@ class MN5App(App[None]):
         self._refresh_sessions_worker()
 
     def _session_snapshot(self) -> tuple[list[JobRecord], list[TunnelStatus]]:
-        """Read the small local session view rendered by the TUI."""
-        return self.service.list_jobs()[:8], self.service.list_tunnels()
+        """Read active jobs and local tunnels rendered by the TUI."""
+        return self.service.list_sessions(limit=None)
 
     @work(thread=True, group="sessions", exclusive=True, exit_on_error=False)
     def _refresh_sessions_worker(self) -> None:
@@ -624,18 +701,35 @@ class MN5App(App[None]):
             if job.job_id == selected_job_id:
                 selected_row = index
             tunnel = self._tunnels_by_job.get(job.job_id)
-            connection = (
-                f"{tunnel.state.title()} · {tunnel.base_url}"
-                if tunnel
-                else "Not connected"
+            if tunnel:
+                connection = Text(
+                    "● Connected" if tunnel.healthy else "● Not responding",
+                    style="green" if tunnel.healthy else "red",
+                )
+            else:
+                connection = Text("○ No local tunnel", style="dim")
+            table.add_row(
+                job.job_id,
+                job.model_name,
+                connection,
+                tunnel.base_url if tunnel else "—",
+                key=job.job_id,
             )
-            table.add_row(job.job_id, job.model_name, connection)
+        healthy = sum(tunnel.healthy for tunnel in tunnels)
+        self.query_one("#session-title", Static).update(
+            f"{len(jobs)} sessions · {healthy} connected · "
+            f"{len(tunnels) - healthy} not responding"
+        )
         if jobs:
             table.move_cursor(row=selected_row, column=0)
             self._show_session_help(selected_row)
         else:
+            self.query_one("#connection-summary", Static).update(
+                "No recent sessions.\nLaunch a model to get started."
+            )
             self.query_one("#session-help", Static).update(
-                "No local launches yet. Use slurm-launcher jobs for cluster-wide jobs."
+                "No active sessions. Past launches remain available with: "
+                "vec-inf-mn5 recent"
             )
         self._sync_action_buttons()
 
@@ -650,30 +744,50 @@ class MN5App(App[None]):
         tunnel = self._tunnels_by_job.get(job.job_id)
         if tunnel:
             health = "healthy" if tunnel.healthy else "not responding"
+            summary = Text()
+            summary.append(
+                f"● Tunnel {health}\n",
+                style="green" if tunnel.healthy else "red",
+            )
+            summary.append(f"{job.model_name} · Job {job.job_id}\n")
+            summary.append(tunnel.base_url, style="bold")
+            if tunnel.served_models:
+                summary.append("\nServing: " + ", ".join(tunnel.served_models))
             detail = (
-                f"Local API {tunnel.base_url} is {health}. "
-                "Closing the tunnel never cancels the Slurm job."
+                "Use Disconnect to close the local tunnel. "
+                "The Slurm job will keep running."
             )
         else:
+            summary = Text()
+            summary.append("○ Tunnel closed\n", style="dim")
+            summary.append(f"{job.model_name} · Job {job.job_id}\n")
+            summary.append("Press Enter to connect", style="bold")
             detail = (
-                f"Attach here when ready. Scheduler details: slurm-launcher "
+                f"The app will wait until the server is ready. Details: slurm-launcher "
                 f"job-show {job.job_id} · logs: slurm-launcher job-log {job.job_id}"
             )
+        self.query_one("#connection-summary", Static).update(summary)
         self.query_one("#session-help", Static).update(detail)
         self._sync_action_buttons()
 
     def _sync_action_buttons(self) -> None:
         selected_job = self._selected_job()
-        selected_has_tunnel = (
-            selected_job is not None and selected_job.job_id in self._tunnels_by_job
+        tunnel = self._tunnels_by_job.get(selected_job.job_id) if selected_job else None
+        tunnel_action = self.query_one("#tunnel-action", Button)
+        self.query_one("#launch-selected", Button).disabled = (
+            self._busy or self._selected_model() is None
         )
-        self.query_one("#launch-selected", Button).disabled = self._busy
-        self.query_one("#attach-selected", Button).disabled = (
-            self._busy or not self._visible_jobs
+        tunnel_action.disabled = (
+            self._busy
+            or selected_job is None
+            or (tunnel is not None and tunnel.healthy)
         )
-        self.query_one("#close-tunnel", Button).disabled = (
-            self._busy or not selected_has_tunnel
+        tunnel_action.label = "Reconnect" if tunnel else "Open tunnel"
+        tunnel_action.variant = "primary"
+        self.query_one("#disconnect-tunnel", Button).disabled = (
+            self._busy or tunnel is None
         )
+        self.query_one("#copy-endpoint", Button).disabled = tunnel is None
         self.query_one("#refresh-sessions", Button).disabled = self._busy
 
     def _set_busy(self, busy: bool) -> None:
@@ -763,18 +877,13 @@ class MN5App(App[None]):
 
     @on(DataTable.RowSelected, "#jobs")
     def select_job(self) -> None:
-        """Attach to the selected locally tracked launch."""
+        """Connect to the selected session; Enter never disconnects."""
         self.action_attach_selected()
 
-    @on(Button.Pressed, "#attach-selected")
-    def attach_button(self) -> None:
-        """Attach to the selected launch."""
+    @on(Button.Pressed, "#tunnel-action")
+    def tunnel_action_button(self) -> None:
+        """Connect to the selected session; Enter never disconnects."""
         self.action_attach_selected()
-
-    @on(Button.Pressed, "#close-tunnel")
-    def close_tunnel_button(self) -> None:
-        """Close the active local tunnel."""
-        self.action_close_tunnel()
 
     @on(Button.Pressed, "#refresh-sessions")
     def refresh_sessions_button(self) -> None:
@@ -783,6 +892,7 @@ class MN5App(App[None]):
 
     def action_focus_filter(self) -> None:
         """Focus and select the model filter."""
+        self.query_one(TabbedContent).active = "models-tab"
         filter_input = self.query_one("#filter", Input)
         filter_input.focus()
         filter_input.select_all()
@@ -792,6 +902,13 @@ class MN5App(App[None]):
         selected = self._selected_model()
         self._load_models(str(selected["model_name"]) if selected else None)
         self.notify(f"Loaded {len(self._all_models)} models.")
+
+    def action_refresh_sessions(self) -> None:
+        """Refresh local session and tunnel state."""
+        if self._busy:
+            self.notify("Another local operation is in progress.", severity="warning")
+            return
+        self._refresh_sessions()
 
     def action_confirm_launch(self) -> None:
         """Show final resource confirmation for the selected model."""
@@ -813,6 +930,30 @@ class MN5App(App[None]):
         self._set_busy(True)
         self._launch_worker(str(model["model_name"]), mode == "tunnel")
 
+    def action_focus_sessions(self) -> None:
+        """Open the tunnel workspace without changing a connection."""
+        self.query_one(TabbedContent).active = "sessions-tab"
+        self.query_one("#jobs", DataTable).focus()
+
+    def action_focus_models(self) -> None:
+        """Open the model catalog."""
+        self.query_one(TabbedContent).active = "models-tab"
+        self.query_one("#models", DataTable).focus()
+
+    @on(Button.Pressed, "#disconnect-tunnel")
+    def disconnect_button(self) -> None:
+        """Disconnect only the selected session."""
+        self.action_close_tunnel()
+
+    @on(Button.Pressed, "#copy-endpoint")
+    def copy_endpoint(self) -> None:
+        """Copy the selected session's OpenAI-compatible base URL."""
+        job = self._selected_job()
+        tunnel = self._tunnels_by_job.get(job.job_id) if job else None
+        if tunnel:
+            self.copy_to_clipboard(tunnel.base_url)
+            self.notify("Endpoint copied (requires terminal clipboard support).")
+
     def action_attach_selected(self) -> None:
         """Wait for and attach to a locally tracked inference job."""
         if self._busy:
@@ -821,6 +962,10 @@ class MN5App(App[None]):
         job = self._selected_job()
         if job is None:
             self.notify("Select a recent launch first.", severity="warning")
+            return
+        tunnel = self._tunnels_by_job.get(job.job_id)
+        if tunnel and tunnel.healthy:
+            self.notify(f"Already connected: {tunnel.base_url}")
             return
         self._set_busy(True)
         self._attach_worker(job)

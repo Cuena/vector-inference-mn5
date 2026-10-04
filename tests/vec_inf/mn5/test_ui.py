@@ -83,6 +83,10 @@ class FakeService:
             )
         ]
 
+    def list_sessions(self, limit=None):
+        """Return the active launch and its optional managed tunnel."""
+        return self.list_jobs(), self.list_tunnels()
+
     def wait(self, job_id, *, progress=None, cancel_event=None):
         """Report an immediately ready inference server."""
         status = JobStatus(
@@ -192,7 +196,9 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
         table = app.query_one("#models", DataTable)
         assert table.row_count == 3
         assert app._selected_model()["model_name"] == "Qwen-VL"  # type: ignore[index]
-        assert app.query_one("#launch-selected", Button).label.plain == "Launch…"
+        assert app.query_one("#launch-selected", Button).label.plain == (
+            "Launch model…"
+        )
         assert "No launch in progress" in str(
             app.query_one("#launch-status", Static).render()
         )
@@ -214,8 +220,8 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
 
 
 @pytest.mark.asyncio
-async def test_ui_attaches_and_closes_recent_local_launches() -> None:
-    """Recent launches can be connected locally without a generic job manager."""
+async def test_ui_connects_without_accidentally_disconnecting() -> None:
+    """Sessions have explicit disconnect; repeated Enter preserves the connection."""
     service = FakeService()
     app = MN5App(service)  # type: ignore[arg-type]
 
@@ -223,11 +229,15 @@ async def test_ui_attaches_and_closes_recent_local_launches() -> None:
         await pilot.pause(0.1)
         jobs = app.query_one("#jobs", DataTable)
         assert jobs.row_count == 1
+        assert app.query_one("#models", DataTable).has_focus
         assert "slurm-launcher job-show 44057238" in str(
             app.query_one("#session-help", Static).render()
         )
+        assert app.query_one("#tunnel-action", Button).label.plain == "Open tunnel"
 
-        await pilot.click("#attach-selected")
+        await pilot.press("t")
+        assert jobs.has_focus
+        await pilot.press("enter")
         await app.workers.wait_for_complete()
         await pilot.pause(0.1)
         assert service.attached_job_id == "44057238"
@@ -235,13 +245,64 @@ async def test_ui_attaches_and_closes_recent_local_launches() -> None:
             app.query_one("#launch-status", Static)
         )
         assert "http://127.0.0.1:5678/v1" in str(
-            app.query_one("#session-help", Static).render()
+            app.query_one("#connection-summary", Static).render()
         )
+        assert app.query_one("#tunnel-action", Button).disabled
 
-        await pilot.click("#close-tunnel")
+        await pilot.press("enter")
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.1)
+        assert service.closed_job_id is None
+        await pilot.click("#disconnect-tunnel")
         await app.workers.wait_for_complete()
         await pilot.pause(0.1)
         assert service.closed_job_id == "44057238"
         launch_status = _rendered_text(app.query_one("#launch-status", Static))
         assert "TUNNEL CLOSED" in launch_status
         assert "Slurm job was not cancelled" in launch_status
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("size", [(80, 24), (120, 40)])
+async def test_session_layout_search_and_reconnect(size, monkeypatch) -> None:
+    """Small terminals retain usable controls and search keeps keyboard focus."""
+    service = FakeService()
+    app = MN5App(service)  # type: ignore[arg-type]
+    copied = []
+    monkeypatch.setattr(app, "copy_to_clipboard", copied.append)
+    async with app.run_test(size=size) as pilot:
+        await pilot.press("/")
+        await pilot.press("q", "w", "e", "n")
+        assert app.query_one("#filter", Input).has_focus
+        assert app.query_one("#filter", Input).value == "qwen"
+        assert app.query_one("#models", DataTable).row_count == 2
+        await pilot.press("t")
+        # Search fields own letters; leave the field before using global shortcuts.
+        app.action_focus_sessions()
+        await pilot.pause()
+        unhealthy = TunnelStatus(
+            job_id=service.job.job_id,
+            model_name=service.job.model_name,
+            local_port=5678,
+            pid=4321,
+            healthy=False,
+            served_models=(),
+        )
+        app._show_sessions([service.job], [unhealthy])
+        await pilot.pause()
+        assert app.query_one("#tunnel-action", Button).label.plain == "Reconnect"
+        assert not app.query_one("#disconnect-tunnel", Button).disabled
+        await pilot.click("#copy-endpoint")
+        assert copied == ["http://127.0.0.1:5678/v1"]
+        for selector in (
+            "#tunnel-action",
+            "#disconnect-tunnel",
+            "#copy-endpoint",
+            "#refresh-sessions",
+        ):
+            button = app.query_one(selector, Button)
+            assert button.region.bottom <= size[1] - 1
+            assert button.region.right <= size[0]
+        app._show_sessions([], [])
+        assert app.query_one("#tunnel-action", Button).disabled
+        assert app.query_one("#copy-endpoint", Button).disabled
