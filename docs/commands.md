@@ -65,6 +65,18 @@ selected and printed.
 prints each API URL. `close-tunnel JOB_ID` closes one tunnel; omit the job ID to
 close all managed tunnels. These commands never cancel Slurm jobs.
 
+To share an existing job, run this from the checkout:
+
+```bash
+./scripts/print_tunnel_cmd.py JOB_ID [LOCAL_PORT] [--user BSC_USER]
+```
+
+The script uses the tracked job's live MN5 metadata and prints an SSH command
+without opening a tunnel. If omitted, `LOCAL_PORT` comes from `mn5.local.yaml`
+and `BSC_USER` is printed as `YOUR_BSC_USER` for the recipient to replace. The
+recipient runs the command with their own BSC account and uses
+`http://127.0.0.1:LOCAL_PORT/v1` once the server is ready.
+
 ## Slurm operations
 
 This CLI deliberately does not duplicate generic job listing, log reading, or
