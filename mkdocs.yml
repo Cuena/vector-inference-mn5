@@ -3,6 +3,14 @@ site_description: Launch and manage inference servers on BSC MareNostrum 5
 repo_url: https://github.com/Cuena/vector-inference-mn5
 repo_name: Cuena/vector-inference-mn5
 site_url: https://cuena.github.io/vector-inference-mn5/
+exclude_docs: |
+  internal/
+  hooks.py
+hooks:
+  - docs/hooks.py
+validation:
+  links:
+    anchors: warn
 
 theme:
   name: material
@@ -32,10 +40,22 @@ theme:
 
 nav:
   - Home: index.md
+  - Onboarding: onboarding.md
   - Configuration: configuration.md
   - Commands: commands.md
+  - Benchmarking: benchmarking.md
+  - Benchmark results: benchmark-results.md
   - Troubleshooting: troubleshooting.md
-  - DeepSeek V4:
+  - Model notes:
+      - DeepSeek V4.1: deepseek-v4.1-notes.md
+      - Llama 3.2 3B: llama-3.2-3b-notes.md
+      - Kimi K2.6: kimi-k2.6-notes.md
+      - GPT OSS 120B: gpt-oss-120b-notes.md
+      - GLM 5.3: glm-5.3-notes.md
+      - GLM 5.3 Flash: glm-5.3-flash-notes.md
+      - Nemotron Super: nemotron-super-notes.md
+  - Experiment history:
+      - Serving and images: experiment-history.md
       - Speculative decoding: deepseek-v4-speculative-decoding.md
       - Flash-0731 tool calling: deepseek-v4-flash-0731-tool-calling.md
   - Contributing: contributing.md

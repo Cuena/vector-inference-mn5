@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 from dataclasses import dataclass
 from json import JSONDecodeError
@@ -91,7 +92,13 @@ class RemoteRunner:
         """Execute an argv-style command remotely via ``bash -s``."""
         script = 'exec "$@"\n'
         return run_local(
-            ["ssh", "-o", "BatchMode=yes", target, "bash", "-s", "--", *command],
+            [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                target,
+                shlex.join(["bash", "-s", "--", *command]),
+            ],
             input_text=script,
             timeout=timeout,
         )
@@ -106,7 +113,13 @@ class RemoteRunner:
     ) -> CommandResult:
         """Execute a fixed application-owned Bash program remotely."""
         return run_local(
-            ["ssh", "-o", "BatchMode=yes", target, "bash", "-s", "--", *(args or [])],
+            [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                target,
+                shlex.join(["bash", "-s", "--", *(args or [])]),
+            ],
             input_text=script,
             timeout=timeout,
         )

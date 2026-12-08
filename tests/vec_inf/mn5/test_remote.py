@@ -2,7 +2,13 @@
 
 import pytest
 
-from vec_inf.mn5.remote import CommandResult, extract_json_object
+from vec_inf.mn5.config import MN5Config
+from vec_inf.mn5.remote import (
+    CommandResult,
+    RemoteRunner,
+    extract_json_object,
+    run_local,
+)
 
 
 def test_extract_json_ignores_shell_startup_noise() -> None:
@@ -34,3 +40,31 @@ def test_command_result_reports_context() -> None:
 
     with pytest.raises(RuntimeError, match="Connecting: permission denied"):
         result.require_success("Connecting")
+
+
+@pytest.mark.parametrize("script_mode", [False, True])
+def test_ssh_arguments_survive_remote_shell_parsing(tmp_path, monkeypatch, script_mode):
+    """Slurm pipes, spaces, quotes, and shell syntax stay literal SSH arguments."""
+    sentinel = tmp_path / "must-not-exist"
+    values = ["%i|%T", "path with spaces", "it's quoted", f"$(touch {sentinel})", ""]
+
+    def emulate_ssh(args, *, input_text=None, timeout=None):
+        # SSH joins command arguments with spaces before the remote shell parses them.
+        return run_local(
+            ["bash", "-c", " ".join(args[4:])],
+            input_text=input_text,
+            timeout=timeout,
+        )
+
+    monkeypatch.setattr("vec_inf.mn5.remote.run_local", emulate_ssh)
+    runner = RemoteRunner(MN5Config(remote_user="alice"))
+    if script_mode:
+        result = runner.script(
+            runner.config.launch_target, 'printf "%s\\n" "$@"\n', values
+        )
+    else:
+        result = runner.launch(["printf", "%s\\n", *values])
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == values
+    assert not sentinel.exists()

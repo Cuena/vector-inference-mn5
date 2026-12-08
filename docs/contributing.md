@@ -3,7 +3,7 @@
 Use Python 3.10 or newer and uv:
 
 ```bash
-git clone git@github.com:Cuena/vector-inference-mn5.git
+git clone https://github.com/Cuena/vector-inference-mn5.git
 cd vector-inference-mn5
 uv sync --frozen --group dev --group docs
 ```
@@ -16,6 +16,22 @@ uv run ruff check .
 uv run mypy vec_inf/mn5
 uv run pytest
 uv run mkdocs build --strict
+```
+
+Use `uv run mkdocs serve` to preview the documentation. MkDocs is the sole docs
+build system. Keep onboarding and the command reference aligned with Click help
+and `site.yaml`; document the current catalog separately from dated experiment
+records. The build includes linked benchmark JSON files and fails if referenced
+evidence is missing. Ignored `docs/internal/` notes are excluded from the site.
+
+Before model experiments, read the relevant notes and [AGENTS.md](https://github.com/Cuena/vector-inference-mn5/blob/main/AGENTS.md).
+Run inference only in Slurm compute allocations, within the authorized budget.
+Record changes, job IDs, results/failures, evidence paths, limitations and the
+decision in the model notes. Keep trial overrides outside the verified serving
+catalog. After archiving results or a new submission, run:
+
+```bash
+uv run python scripts/summarize_benchmarks.py
 ```
 
 Changes to orchestration should include unit tests with fake remote runners. Do

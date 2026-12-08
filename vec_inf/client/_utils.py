@@ -12,8 +12,8 @@ import warnings
 from pathlib import Path
 from typing import Any, Optional, Union, cast
 
-import requests
-import yaml
+import requests  # type: ignore[import-untyped]
+import yaml  # type: ignore[import-untyped]
 
 from vec_inf.client._client_vars import MODEL_READY_SIGNATURE
 from vec_inf.client._exceptions import MissingRequiredFieldsError
@@ -255,7 +255,9 @@ def model_health_check(
         return (ModelStatus.FAILED, str(e))
 
 
-def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
+def load_config(
+    config_path: Optional[str] = None, *, include_experimental: bool = False
+) -> list[ModelConfig]:
     """Load the model configuration.
 
     Loads configuration from explicit and environment-derived paths.
@@ -264,6 +266,8 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
     ----------
     config_path : Optional[str]
         Path to the configuration file
+    include_experimental : bool
+        Explicitly include sibling experimental recipes for inspection/testing.
 
     Returns
     -------
@@ -295,17 +299,23 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
             for name, model_data in config.get("models", {}).items()
         ]
 
+    def load_catalog(path: Path) -> list[ModelConfig]:
+        result = process_config(load_yaml_config(path))
+        experimental = path.with_name("experimental-models.yaml")
+        if include_experimental and experimental.exists() and path != experimental:
+            result += process_config(load_yaml_config(experimental))
+        return result
+
     # 1. If config_path is given, use only that
     if config_path:
-        config = load_yaml_config(Path(config_path))
-        return process_config(config)
+        return load_catalog(Path(config_path))
 
     # 2. The MN5 orchestration layer points the remote process at its deployed config.
     env_config_dir = os.getenv("VEC_INF_CONFIG_DIR")
     if env_config_dir:
         env_dir_model_path = Path(env_config_dir, "models.yaml")
         if env_dir_model_path.exists():
-            return process_config(load_yaml_config(env_dir_model_path))
+            return load_catalog(env_dir_model_path)
         warnings.warn(
             f"WARNING: Could not find user config: {str(env_dir_model_path)}. Falling back to default config.",
             UserWarning,
@@ -319,7 +329,7 @@ def load_config(config_path: Optional[str] = None) -> list[ModelConfig]:
         / "marenostrum5"
         / "models.yaml"
     )
-    return process_config(load_yaml_config(default_path))
+    return load_catalog(default_path)
 
 
 def parse_launch_output(output: str) -> tuple[str, dict[str, str]]:

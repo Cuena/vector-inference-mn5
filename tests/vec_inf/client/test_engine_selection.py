@@ -54,6 +54,7 @@ class TestEngineSelection:
             model_weights_parent_dir=Path("/path/to/models"),
             log_dir=tmp_path / "vec-inf-logs",
             engine="sglang",
+            image_path="/path/to/sglang.sif",
             vllm_args={},
             sglang_args={"--context-length": "8192"},
         )
@@ -70,6 +71,7 @@ class TestEngineSelection:
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
             log_dir=tmp_path / "vec-inf-logs",
+            image_path="/path/to/image.sif",
             vllm_args={},
             sglang_args={},
         )
@@ -202,6 +204,7 @@ class TestEngineArgsProcessing:
             vocab_size=32000,
             model_weights_parent_dir=Path("/path/to/models"),
             log_dir=tmp_path / "vec-inf-logs",
+            image_path="/path/to/image.sif",
             vllm_args={},
             sglang_args={},
         )

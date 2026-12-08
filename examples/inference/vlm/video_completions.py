@@ -1,4 +1,4 @@
-"""Send a video-understanding request to a Qwen3-VL MN5 endpoint."""
+"""Send a video-understanding request to a video-capable MN5 endpoint."""
 
 import os
 
@@ -7,9 +7,10 @@ from openai import OpenAI
 
 # The local endpoint is shown by `vec-inf-mn5 attach`.
 client = OpenAI(
-    base_url=os.getenv("VEC_INF_BASE_URL", "http://gpuXXX:XXXX/v1"),
+    base_url=os.getenv("VEC_INF_BASE_URL", "http://127.0.0.1:5678/v1"),
     api_key=os.getenv("VEC_INF_API_KEY", "EMPTY"),
 )
+model_name = os.getenv("VEC_INF_MODEL") or client.models.list().data[0].id
 
 # The server fetches the video, so its compute node must be able to reach this URL.
 video_url = os.getenv(
@@ -19,7 +20,7 @@ video_url = os.getenv(
 )
 
 completion = client.chat.completions.create(
-    model=os.getenv("VEC_INF_MODEL", "Qwen3-VL-30B-A3B-Instruct"),
+    model=model_name,
     messages=[
         {
             "role": "user",

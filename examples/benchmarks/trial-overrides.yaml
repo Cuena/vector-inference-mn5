@@ -1,0 +1,8 @@
+# One explicit candidate; this does not edit the catalog or change weights.
+vllm_args:
+  --max-num-batched-tokens: 8192
+  --max-num-seqs: 16
+# Use null to remove an inherited flag; negative Boolean flags must be explicit.
+# --speculative-config can be a complete JSON string or a YAML mapping.
+env:
+  VLLM_MARLIN_USE_ATOMIC_ADD: "1"

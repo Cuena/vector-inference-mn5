@@ -1,8 +1,9 @@
-# Copy to mn5.local.yaml or run `vec-inf-mn5 setup`.
+# Create mn5.local.yaml with `uv run vec-inf-mn5 setup --sync`.
+# If copying this example, set remote_user and then run sync and doctor.
 remote_user: bscXXXXXX
 account: bsc70
 local_port: 5678
 
-# Optional. These paths are derived from remote_user when omitted.
+# Optional. Paths are derived from remote_user and account when omitted.
 # remote_checkout: /home/bsc/bscXXXXXX/repos/vector-inference-mn5
 # remote_work_dir: /gpfs/scratch/<account>/users/bscXXXXXX/vec-inf-work

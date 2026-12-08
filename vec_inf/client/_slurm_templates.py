@@ -116,7 +116,7 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
         CONTAINER_LOAD_CMD,
     ],
     "imports": "source {src_dir}/find_port.sh",
-    "bind_path": f"export {CONTAINER_MODULE_NAME_UPPER}_BINDPATH=${CONTAINER_MODULE_NAME_UPPER}_BINDPATH{{cuda_compat_shim_bind}},/dev,/tmp,{{work_dir}},{{work_dir}}/.vec-inf-cache:$HOME/.cache,{{work_dir}}/.vec-inf-cache:/cache,{{model_weights_path}}{{additional_binds}}",
+    "bind_path": f"export {CONTAINER_MODULE_NAME_UPPER}_BINDPATH=${CONTAINER_MODULE_NAME_UPPER}_BINDPATH,/dev,/tmp,{{work_dir}},{{work_dir}}/.vec-inf-cache:$HOME/.cache,{{work_dir}}/.vec-inf-cache:/cache,{{model_weights_path}}{{additional_binds}}",
     "container_command": f"{CONTAINER_MODULE_NAME} exec --nv --cleanenv {{env_str}} --containall {{image_path}} \\",
     "activate_venv": "source {venv}/bin/activate",
     "server_setup": {

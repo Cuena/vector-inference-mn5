@@ -15,10 +15,31 @@ from vec_inf.mn5.remote import CommandError, RemoteRunner, run_local
 CHECKOUT_MARKER = ".vec-inf-mn5-checkout"
 FINGERPRINT_FILE = ".vec-inf-mn5-source"
 ENVIRONMENT_FINGERPRINT_FILE = ".vec-inf-mn5-environment"
+# Keep deployment and its fingerprint focused on files used on MN5. README.md
+# remains required by package metadata; research notes and results stay local.
+DEPLOYMENT_PATHS = (
+    "vec_inf/",
+    "patches/",
+    "compilation_configs/",
+    "containers/",
+    "scripts/",
+    "pyproject.toml",
+    "uv.lock",
+    "README.md",
+    ".gitignore",
+)
+
+
+def deployment_file(relative: str) -> bool:
+    """Return whether a repository path belongs to the remote deployment."""
+    return any(
+        relative.startswith(path) if path.endswith("/") else relative == path
+        for path in DEPLOYMENT_PATHS
+    )
 
 
 def source_fingerprint(repo_root: Path) -> str:
-    """Hash all tracked and unignored source files in a checkout."""
+    """Hash tracked and unignored deployment files, excluding research records."""
     completed = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
         cwd=repo_root,
@@ -30,7 +51,7 @@ def source_fingerprint(repo_root: Path) -> str:
         if not raw_name:
             continue
         relative = raw_name.decode("utf-8", errors="surrogateescape")
-        if relative == "mn5.local.yaml":
+        if not deployment_file(relative):
             continue
         path = repo_root / relative
         if not path.is_file():
@@ -156,6 +177,13 @@ touch "$marker"
                 f"--exclude={CHECKOUT_MARKER}",
                 f"--exclude={FINGERPRINT_FILE}",
                 f"--exclude={ENVIRONMENT_FINGERPRINT_FILE}",
+                *[
+                    f"--include=/{path}***"
+                    if path.endswith("/")
+                    else f"--include=/{path}"
+                    for path in DEPLOYMENT_PATHS
+                ],
+                "--exclude=/*",
                 f"{self.repo_root}/",
                 f"{self.config.transfer_target}:{self.config.checkout}/",
             ]

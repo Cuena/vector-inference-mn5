@@ -8,7 +8,12 @@ from typing import Iterable
 
 import yaml  # type: ignore[import-untyped]
 
-from vec_inf.mn5.config import ENVIRONMENT_CONFIG_PATH, MODEL_CONFIG_PATH, MN5Config
+from vec_inf.mn5.config import (
+    ENVIRONMENT_CONFIG_PATH,
+    EXPERIMENTAL_MODEL_CONFIG_PATH,
+    MODEL_CONFIG_PATH,
+    MN5Config,
+)
 from vec_inf.mn5.remote import CommandError, RemoteRunner
 from vec_inf.mn5.sync import RepositorySync
 
@@ -140,7 +145,12 @@ done
         if not model_name:
             return default_image, None
         payload = yaml.safe_load(MODEL_CONFIG_PATH.read_text(encoding="utf-8")) or {}
-        model = payload.get("models", {}).get(model_name, {})
+        model = payload.get("models", {}).get(model_name)
+        if model is None:
+            candidates = (
+                yaml.safe_load(EXPERIMENTAL_MODEL_CONFIG_PATH.read_text()) or {}
+            )
+            model = candidates.get("models", {}).get(model_name, {})
         image = str(model.get("image_path") or default_image)
         weights_dir_name = str(model.get("model_weights_dir_name") or model_name)
         return image, weights_dir_name

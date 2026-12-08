@@ -19,6 +19,7 @@ SITE_CONFIG_PATH = (
 MODEL_CONFIG_PATH = (
     Path(__file__).resolve().parents[1] / "config" / "marenostrum5" / "models.yaml"
 )
+EXPERIMENTAL_MODEL_CONFIG_PATH = MODEL_CONFIG_PATH.with_name("experimental-models.yaml")
 ENVIRONMENT_CONFIG_PATH = (
     Path(__file__).resolve().parents[1] / "config" / "marenostrum5" / "environment.yaml"
 )
@@ -37,7 +38,7 @@ class MN5Config(BaseModel):
     remote_checkout: str | None = None
     remote_work_dir: str | None = None
     local_port: int = Field(default=5678, ge=1, le=65535)
-    default_model: str = "Llama-3.2-3B-Instruct"
+    default_model: str | None = None
     job_start_timeout: int = Field(default=900, ge=0)
     server_ready_timeout: int = Field(default=2000, ge=0)
     poll_interval: int = Field(default=30, ge=1)

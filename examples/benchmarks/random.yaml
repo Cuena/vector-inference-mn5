@@ -1,0 +1,32 @@
+# Synthetic fixed-length workload; reasoning follows each model's defaults.
+# For reasoning models, set --extra-body explicitly as in deepseek.yaml.
+version: 1
+name: random-1024-512
+repeats: 3
+seed: 42
+ready_timeout_seconds: 3600
+case_timeout_seconds: 900
+run_timeout_seconds: 5400
+reset_prefix_cache: false
+args:
+  --dataset-name: random
+  --random-input-len: 1024
+  --random-output-len: 512
+  --random-range-ratio: 0
+  --random-prefix-len: 0
+  --temperature: 0
+  --ignore-eos: true
+  --request-rate: inf
+warmup:
+  name: warmup
+  args:
+    --num-prompts: 16
+    --max-concurrency: 16
+    --random-output-len: 128
+cases:
+  - name: c1
+    args: {--num-prompts: 16, --max-concurrency: 1}
+  - name: c4
+    args: {--num-prompts: 32, --max-concurrency: 4}
+  - name: c16
+    args: {--num-prompts: 64, --max-concurrency: 16}

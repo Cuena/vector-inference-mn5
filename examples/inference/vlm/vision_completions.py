@@ -1,14 +1,19 @@
 """Example of using the OpenAI API to generate completions for vision tasks."""
 
+import os
+
 from openai import OpenAI
 
 
 # The local URL is shown by `vec-inf-mn5 attach`.
-client = OpenAI(base_url="http://127.0.0.1:5678/v1", api_key="EMPTY")
+client = OpenAI(
+    base_url=os.getenv("VEC_INF_BASE_URL", "http://127.0.0.1:5678/v1"),
+    api_key=os.getenv("VEC_INF_API_KEY", "EMPTY"),
+)
+model_name = os.getenv("VEC_INF_MODEL") or client.models.list().data[0].id
 
-# Update the model path accordingly
 completion = client.chat.completions.create(
-    model="llava-1.5-13b-hf",
+    model=model_name,
     messages=[
         {
             "role": "user",

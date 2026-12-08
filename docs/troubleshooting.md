@@ -8,6 +8,13 @@ uv run vec-inf-mn5 doctor
 
 Add `--model MODEL` to check that model's weights directory.
 
+## Setup created YAML but did not finish
+
+Setup writes local configuration before it synchronizes or runs diagnostics.
+Keep that file, fix the reported problem, then run `uv run vec-inf-mn5 sync` and
+`uv run vec-inf-mn5 doctor`. To configure without network access, use
+`setup --no-sync --no-doctor`. See [onboarding](onboarding.md).
+
 ## SSH checks fail
 
 Verify that your BSC account and SSH setup can reach the launch and transfer
@@ -26,7 +33,8 @@ modules.
 
 ## Source fingerprint mismatch
 
-The local checkout has changed since the last deployment. Run:
+Runtime source has changed since the last deployment. Launch synchronizes it
+automatically; to deploy explicitly, run:
 
 ```bash
 uv run vec-inf-mn5 sync

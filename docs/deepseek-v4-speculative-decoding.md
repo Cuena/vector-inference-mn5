@@ -1,14 +1,15 @@
 # DeepSeek V4 Flash speculative decoding on MN5
 
 This note records the original MN5 investigation performed on 2026-08-03 and
-the version-specific 0.27.1 workaround below. The unversioned
-`DeepSeek-V4-Flash-0731` profile now selects stock vLLM 0.30.0 with seven-token
+the version-specific 0.27.1 workaround below. These profiles belong to the
+experimental catalog and require `--experimental`. The recorded
+`DeepSeek-V4-Flash-0731` profile selects stock vLLM 0.31.0 with seven-token
 DSpark and no patch/DeepGEMM overlay. See the
-[0.30 migration decisions](configuration.md#vllm-0300-migration-2026-09-22).
+[0.31 migration decisions](experiment-history.md#vllm-0310-migration-2026-10-07).
 The older `DeepSeek-V4-Flash` profile remains on 0.26.0 with built-in MTP;
 this upgrade does not enable an external DFlash checkpoint.
 
-## Current configuration
+## Recorded 0.26.0 configuration
 
 The older `DeepSeek-V4-Flash` profile uses vLLM 0.26.0 with one native MTP token:
 

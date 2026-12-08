@@ -1,375 +1,90 @@
-# Tested models (on the shared vllm_openai_0.18.0.sif):
-#   Kimi-K2.5, NVIDIA-Nemotron-3-Super-120B-A12B-FP8,
-#   Qwen3.5-27B-v0.18.0, gpt-oss-120b-0109
-#
-# Llama-3.2-3B-Instruct is kept as the lightweight smoke-test default.
-#
-# MN5 Singularity bind behavior:
-#   - `bind: "/home/bsc/$USER"` exposes that host path at the same path inside
-#     the container.
-#   - `XDG_CACHE_HOME=/cache` maps to `${work_dir}/.vec-inf-cache` on the host.
-#   - `TORCHINDUCTOR_CACHE_DIR=/cache/torchinductor` maps to
-#     `${work_dir}/.vec-inf-cache/torchinductor` on the host.
-#   - `TRITON_CACHE_DIR=/cache/triton` maps to
-#     `${work_dir}/.vec-inf-cache/triton` on the host.
-#   - `TMPDIR=/tmp`, `TMP=/tmp`, and `TEMP=/tmp` use the host `/tmp`.
-#
-# Untested / user-specific profiles are commented out at the bottom of
-# this file. Uncomment and review before using them.
-
+# Verified serving configurations. Evidence and rationale: model notes in docs/.
+# Experimental trial recipes: experimental-models.yaml (explicit opt-in).
 models:
-  Llama-3.2-3B-Instruct:
-    model_family: Llama-3.2
-    model_variant: 3B-Instruct
-    model_type: LLM
-    num_nodes: 1
-    gpus_per_node: 1
-    vocab_size: 128256
-    vllm_args:
-      --max-model-len: 16384
-      --tensor-parallel-size: 1
-      --gpu-memory-utilization: 0.7
-
-  DeepSeek-V4-Flash:
-    model_family: DeepSeek-V4
-    model_variant: Flash
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 129280
-    venv: "singularity"
-    # Stock vLLM 0.26 supports the checkpoint's built-in MTP draft layers.
-    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --enable-expert-parallel: true
-      --trust-remote-code: true
-      # Think Max needs at least 384K tokens of context.
-      #
-      # 4xH100 64GB = 256 GB total. FP4+FP8 weights ~160 GB, leaving
-      # ~24 GB/GPU for KV cache + activations. 384K at FP8 block-size 256
-      # is tight — reduce --max-model-len or switch to fp8_e5m2 if OOM.
-      --max-model-len: 393216
-      --gpu-memory-utilization: 0.92
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      # One speculative token — the official vLLM recipe specifies
-      # num_speculative_tokens: 1 on Hopper (hardware_overrides.hopper).
-      # Two don't pay off on H100 with 1-5 users: KV memory overhead
-      # exceeds the marginal acceptance-rate benefit.
-      --speculative-config: '{"method":"mtp","num_speculative_tokens":1}'
-      # Batch limits for 1-5 concurrent users. No need for 256+ slots.
-      --max-num-seqs: 64
-      --max-num-batched-tokens: 8192
-      # Shared system/reasoning prefixes skip prefill on cache hit.
-      --enable-prefix-caching: true
-      --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
-
-  DeepSeek-V4-Flash-DSpark:
-    model_family: DeepSeek-V4
-    model_variant: Flash-DSpark
-    model_type: LLM
-    model_weights_parent_dir: "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models"
-    model_weights_dir_name: DeepSeek-V4-Flash-DSpark
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 129280
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-      # DeepGEMM 2.6.1 faults in fp8_einsum on MN5 H100s. This 2.5.0 wheel
-      # was rebuilt against the image's PyTorch 2.13/CUDA 13 ABI.
-      PYTHONPATH: "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --enable-expert-parallel: true
-      --trust-remote-code: true
-      # DSpark adds three draft layers. Use the validated H100 starting point;
-      # raise this only after confirming memory headroom.
-      --max-model-len: 131072
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      --moe-backend: deep_gemm_mega_moe
-      --attention-config: '{"use_fp4_indexer_cache":true}'
-      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
-      --max-num-seqs: 16
-      --enable-prefix-caching: true
-
-  DeepSeek-V4-Flash-0731-v0271:
-    model_family: DeepSeek-V4
-    model_variant: Flash-0731
-    model_type: LLM
-    model_weights_dir_name: DeepSeek-V4-Flash-0731
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 129280
-    venv: "singularity"
-    # Stock vLLM 0.27.1 includes the de6ec294ef07 CUDA-graph fix upstream.
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-      # DeepGEMM 2.6.1 faults in fp8_einsum on MN5 H100s. This 2.5.0 wheel
-      # was rebuilt against the image's PyTorch 2.13/CUDA 13 ABI.
-      PYTHONPATH: "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --enable-expert-parallel: true
-      --trust-remote-code: true
-      # DSpark draft KV cache adds ~3 extra layers. Start at 128K to
-      # stay within 4xH100 64GB budget; bump after confirming margin.
-      --max-model-len: 131072
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      # DSpark speculative decoding — the 0731 checkpoint has the draft
-      # module built in (same structure as Flash-DSpark). Seven speculative
-      # tokens is the official recipe.
-      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
-      # Limit concurrent requests; long prefills need memory headroom.
-      --max-num-seqs: 16
-      # Shared system/reasoning prefixes skip prefill on cache hit.
-      --enable-prefix-caching: true
-
-  DeepSeek-V4-Flash-0731:
-    model_family: DeepSeek-V4
-    model_variant: Flash-0731-v0.30.0
-    model_type: LLM
-    model_weights_dir_name: DeepSeek-V4-Flash-0731
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 129280
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    # Stock vLLM 0.30.0 retains the upstream sparse-MLA/DSpark fixes and
-    # bundles DeepGEMM 2.8.0. Do not bind old Python patches or prepend the
-    # ABI-specific DeepGEMM 2.5.0 overlay to this image.
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --enable-expert-parallel: true
-      --trust-remote-code: true
-      # v0.28 measured capacity for 230,314 KV tokens. Keep the 192K serving
-      # limit; v0.30 must re-profile KV capacity and CUDA-graph memory.
-      --max-model-len: 196608
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
-      # Preserve the serving limits when comparing engine versions.
-      --max-num-batched-tokens: 8192
-      --max-num-seqs: 16
-      --enable-prefix-caching: true
-
-
-  DeepSeek-V4-Flash-0731-v0260-patched:
-    model_family: DeepSeek-V4
-    model_variant: Flash-0731
-    model_type: LLM
-    model_weights_dir_name: DeepSeek-V4-Flash-0731
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 129280
-    venv: "singularity"
-    # Rollback profile: stock vLLM 0.26.0 plus the Python-only upstream fix
-    # de6ec294ef07 for DSA crashes under breakable piecewise CUDA graphs
-    # (vLLM #49302).
-    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/cudagraph_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py,$HOME/repos/vector-inference-mn5/patches/vllm-0.26.0/de6ec294/vllm/v1/worker/gpu/model_states/default.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_states/default.py"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --enable-expert-parallel: true
-      --trust-remote-code: true
-      # DSpark draft KV cache adds ~3 extra layers. Start at 128K to
-      # stay within 4xH100 64GB budget; bump after confirming margin.
-      --max-model-len: 131072
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      # DSpark speculative decoding — the 0731 checkpoint has the draft
-      # module built in (same structure as Flash-DSpark). Seven speculative
-      # tokens is the official recipe.
-      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
-      # Limit concurrent requests; long prefills need memory headroom.
-      --max-num-seqs: 16
-      # Shared system/reasoning prefixes skip prefill on cache hit.
-      --enable-prefix-caching: true
-
-  DeepSeek-V4-Pro-0813:
-    model_family: DeepSeek-V4
-    model_variant: Pro-0813
-    model_type: LLM
-    model_weights_dir_name: DeepSeek-V4-Pro-0813
-    gpus_per_node: 4
-    num_nodes: 8
-    vocab_size: 129280
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    # Official GA checkpoint (2026-08-13) — FP8 ~960 GB, fused DSpark draft,
-    # needs vLLM >= 0.25.0. The 0.27.1 image qualifies, but its bundled
-    # DeepGEMM 2.6.1 faults in fp8_einsum on MN5 H100s, so this profile
-    # carries the same DeepGEMM 2.5.0 overlay as
-    # DeepSeek-V4-Flash-0731-v0271.
-    #
-    # Sizing: weights (~960 GB) shard across all GPUs (TP + EP), so the
-    # 4xH100 64GB nodes must be many enough to leave KV headroom.
-    #   - 4 nodes (16 GPUs): ~60 GB/GPU weights -> ~12 GB KV total, ~32K
-    #     context. Footprint-only, below the usable floor for agentic work.
-    #   - 8 nodes (32 GPUs): ~30 GB/GPU weights -> ~985 GB KV headroom.
-    #     128K context fits with large margin, incl. DSpark draft KV (~3 layers).
-    # 6 nodes also clears 128K; 8 is chosen for concurrency + draft headroom.
-    # The model's native 1M / 384K-for-Think-Max remains out of reach on MN5.
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-      # DeepGEMM 2.6.1 faults in fp8_einsum on MN5 H100s. This 2.5.0 wheel
-      # was rebuilt against the image's PyTorch 2.13/CUDA 13 ABI.
-      PYTHONPATH: "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      # 128K, matching the validated Flash-0731 context on these nodes. Long
-      # prefills + 7-token DSpark draft need the KV margin this allocation gives.
-      --max-model-len: 131072
-      --gpu-memory-utilization: 0.95
-      --tensor-parallel-size: 32
-      --enable-expert-parallel: true
-      --kv-cache-dtype: fp8
-      --block-size: 256
-      --enable-chunked-prefill: true
-      --tokenizer-mode: deepseek_v4
-      --reasoning-parser: deepseek_v4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: deepseek_v4
-      # DSpark speculative decoding — 7 tokens is the official recipe for the fused
-      # 0813 checkpoint.
-      --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
-      --max-num-seqs: 16
-      --enable-prefix-caching: true
-      --compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"]}'
-
   DeepSeek-V4.1-Flash:
     model_family: DeepSeek-V4.1
-    model_variant: Flash-Text-v0.30.0
-    # The checkpoint is multimodal, but this first MN5 profile deliberately
-    # skips the vision tower to reduce VRAM use and bring-up surface area.
+    model_variant: Flash-Text-v0.31.0-TP8-DSpark3-Atomic
     model_type: LLM
     model_weights_dir_name: DeepSeek-V4.1-Flash
     gpus_per_node: 4
-    num_nodes: 4
+    num_nodes: 2
     vocab_size: 129280
     qos: acc_debug
-    time: "02:00:00"
+    time: 02:00:00
     partition: acc
     account: bsc70
-    venv: "singularity"
-    # V4.1 is supported in the stock vLLM 0.30.0 release.
-    # Build this SIF from docker://vllm/vllm-openai:v0.30.0 (CUDA 13.0).
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
-      VLLM_USE_RUST_FRONTEND: "1"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
+    venv: singularity
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130-ray.sif
+    bind: /home/bsc/$USER,@mn5/patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/model_runner.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_runner.py:ro,@mn5/patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/cudagraph_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py:ro,@mn5/patches/vllm-0.31.0/pp-kv-cache-groups/vllm/v1/core/kv_cache_utils.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/core/kv_cache_utils.py:ro
+    env: &id001
+      VLLM_ENGINE_READY_TIMEOUT_S: '3600'
+      VLLM_USE_RUST_FRONTEND: '1'
+      VLLM_ALLREDUCE_USE_SYMM_MEM: '0'
+      VLLM_ALLREDUCE_USE_FLASHINFER: '0'
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TMP: /tmp
+      TEMP: /tmp
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      VLLM_MARLIN_USE_ATOMIC_ADD: '1'
+    vllm_args: &id002
       --distributed-executor-backend: ray
-      --tensor-parallel-size: 16
+      --tensor-parallel-size: 8
+      --pipeline-parallel-size: 1
       --enable-expert-parallel: true
+      --enable-ep-weight-filter: true
+      --safetensors-load-strategy: lazy
       --trust-remote-code: true
       --language-model-only: true
-      # Match the upstream Hopper recipe: keep Engram tables in host RAM.
       --engram-config: '{"cpu_offload":true}'
-      # Leave attention/KV selection automatic. The all-MXFP8 V4.1 cache
-      # record is SM100-only; H100 uses the V4 packed FP8/BF16 record.
-      # The checkpoint needs about 614 GB including headroom. Four MN5 nodes
-      # provide 16x64 GB and make TP16 valid for 64 heads / 384 experts.
       --max-model-len: 262144
       --gpu-memory-utilization: 0.9
+      --enable-chunked-prefill: true
+      --max-num-batched-tokens: 4096
+      --max-num-seqs: 16
+      --tokenizer-mode: deepseek_v41
+      --reasoning-parser: deepseek_v41
+      --enable-auto-tool-choice: true
+      --tool-call-parser: deepseek_v41
+      --speculative-config: '{"method":"dspark","num_speculative_tokens":3,"draft_sample_method":"greedy","enable_adaptive_verification":false}'
+  # Performance & serving validation: docs/deepseek-v4.1-notes.md, jobs 49494457/49829522/49834247 (vLLM 0.34.0).
+  DeepSeek-V4.1-Flash-1017:
+    model_family: DeepSeek-V4.1
+    model_variant: Flash-1017-Text-v0.34.0-TP8-DSpark3-Atomic-IB-Tree
+    model_type: LLM
+    model_weights_dir_name: DeepSeek-V4.1-Flash-1017
+    gpus_per_node: 4
+    num_nodes: 2
+    vocab_size: 129280
+    qos: acc_debug
+    time: 02:00:00
+    partition: acc
+    account: bsc70
+    venv: singularity
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+    bind: /home/bsc/$USER
+    env:
+      <<: *id001
+      HUMMING_CACHE_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID
+      HUMMING_TMP_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID-tmp
+      NCCL_IB_HCA: '^mlx5_2'
+      NCCL_IB_GID_INDEX: '0'
+      NCCL_ALGO: 'allreduce:Tree'
+      NCCL_IB_QPS_PER_CONNECTION: '2'
+      NCCL_IB_PCI_RELAXED_ORDERING: '1'
+      NCCL_DEBUG: WARN
+    vllm_args:
+      --distributed-executor-backend: ray
+      --tensor-parallel-size: 8
+      --pipeline-parallel-size: 1
+      --enable-expert-parallel: true
+      --enable-ep-weight-filter: true
+      --safetensors-load-strategy: lazy
+      --trust-remote-code: true
+      --language-model-only: true
+      --engram-config: '{"cpu_offload":true}'
+      --max-model-len: 262144
       --enable-chunked-prefill: true
       --max-num-batched-tokens: 8192
       --max-num-seqs: 16
@@ -377,855 +92,181 @@ models:
       --reasoning-parser: deepseek_v41
       --enable-auto-tool-choice: true
       --tool-call-parser: deepseek_v41
-      # Keep DSpark off as the MN5 bring-up/control baseline. The #56443 fix
-      # (#56448) is merged on main, but absent from the v0.30.0 release tag.
-      # TP16 on MN5 remains unvalidated; V4.1's draft block is 5, not V4's 7.
-
-  Kimi-K2.5:
-    model_family: Kimi
-    model_variant: K2.5
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.19.1.sif"
-    # The default 0.18.0 SIF bakes in CUDA forward-compat via its %environment
-    # (LD_LIBRARY_PATH, LD_PRELOAD, VLLM_ENABLE_CUDA_COMPATIBILITY). No
-    # host-side cuda_compat_shim is needed.
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 64000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --enable-auto-tool-choice: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      --config: "@mn5/compilation_configs/kimi_single.yaml"
-
-  Kimi-K2.6:
-    model_family: Kimi
-    model_variant: K2.6
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    # Experimental vLLM 0.26 image validated for Kimi-K2.6.
-    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
-    env:
-      DRAFT_MODEL: "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 120000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --enable-auto-tool-choice: true
-      --language-model-only: true
-      --safetensors-load-strategy: eager
-      --enable-ep-weight-filter: true
-      --enable-expert-parallel: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      --speculative-config: "{\"model\":\"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3}"
-      --config: "@mn5/compilation_configs/kimi_multi.yaml"
-
-  Kimi-K2.6-Video:
-    model_family: Kimi
-    model_variant: K2.6-Video
-    model_type: VLM
-    model_weights_dir_name: Kimi-K2.6
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    # The experimental vLLM 0.26 image handles Kimi K2.6 images and video chunks.
-    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      VLLM_VIDEO_FETCH_TIMEOUT: "120"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 120000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --enable-auto-tool-choice: true
-      --safetensors-load-strategy: eager
-      --enable-ep-weight-filter: true
-      --enable-expert-parallel: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      # Kimi uses vision_chunk internally, so do not add modality-specific
-      # --limit-mm-per-prompt settings. Video also requires keeping
-      # --language-model-only disabled.
-      --config: "@mn5/compilation_configs/kimi_multi.yaml"
-
-  Kimi-K2.7-Code:
-    model_family: Kimi
-    model_variant: K2.7-Code
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_0260_cu13.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
-    env:
-      DRAFT_MODEL: "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 120000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --enable-auto-tool-choice: true
-      --language-model-only: true
-      --safetensors-load-strategy: eager
-      --enable-ep-weight-filter: true
-      --enable-expert-parallel: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      --speculative-config: "{\"model\":\"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla\",\"method\":\"eagle3\",\"num_speculative_tokens\":3}"
-      --config: "@mn5/compilation_configs/kimi_multi.yaml"
-
-  Kimi-K2.7-Code-SingleUser:
-    model_family: Kimi
-    model_variant: K2.7-Code-SingleUser
-    model_type: LLM
-    model_weights_dir_name: Kimi-K2.7-Code
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "02:00:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 150000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --decode-context-parallel-size: 8
-      --dcp-comm-backend: a2a
-      --language-model-only: true
-      --enable-auto-tool-choice: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      --config: "@mn5/compilation_configs/kimi_single_user.yaml"
-
-  Kimi-K2.7-Code-Dummy:
-    model_family: Kimi
-    model_variant: K2.7-Code-Dummy
-    model_type: LLM
-    model_weights_dir_name: Kimi-K2.7-Code
-    gpus_per_node: 4
-    num_nodes: 4
-    vocab_size: 163840
-    qos: acc_debug
-    time: "00:30:00"
-    partition: acc
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --distributed-executor-backend: ray
-      --trust-remote-code: true
-      --max-model-len: 150000
-      --gpu-memory-utilization: 0.8
-      --tensor-parallel-size: 16
-      --decode-context-parallel-size: 8
-      --dcp-comm-backend: a2a
-      --language-model-only: true
-      --enable-auto-tool-choice: true
-      --tool-call-parser: kimi_k2
-      --reasoning-parser: kimi_k2
-      --load-format: dummy
-      --config: "@mn5/compilation_configs/kimi_single_user.yaml"
-
-  NVIDIA-Nemotron-3-Super-120B-A12B-FP8:
-    model_family: NVIDIA-Nemotron-3
-    model_variant: Super-120B-A12B-FP8
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 131072
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --trust-remote-code: true
-      --max-model-len: 262144
-      --kv-cache-dtype: fp8
-      --gpu-memory-utilization: 0.9
-      --attention-backend: TRITON_ATTN
-      --enable-chunked-prefill: true
+      --speculative-config: '{"method":"dspark","num_speculative_tokens":3,"draft_sample_method":"greedy","enable_adaptive_verification":false}'
+      --moe-backend: marlin
       --enable-prefix-caching: true
-      --reasoning-parser: nemotron_v3
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
+      --stream-interval: 8
 
-  Qwen3.5-27B-v0.18.0:
-    model_family: Qwen3.5
-    model_variant: 27B
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 248320
-    model_weights_dir_name: Qwen3.5-27B
-    venv: "singularity"
-    bind: "/home/bsc/$USER"
-    # # The image preloads the CUDA compat PTX JIT internally.
-    # cuda_compat_shim: false
-    # env:
-    #   VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "1"
-    #   # /cache is a short in-container bind to ${work_dir}/.vec-inf-cache on
-    #   # scratch. Keep temp on /tmp so vLLM's local IPC sockets stay short.
-    #   XDG_CACHE_HOME: "/cache"
-    #   TMPDIR: "/tmp"
-    #   TMP: "/tmp"
-    #   TEMP: "/tmp"
-    #   TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-    #   TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      # Agent-oriented profile: trade excess context headroom for faster batching
-      # and higher usable concurrency on a 4xH100 node.
-      --max-model-len: 55000
-      --attention-backend: TRITON_ATTN
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8_e4m3
-      --enable-chunked-prefill: true
-      --performance-mode: interactivity
-      --mamba-cache-mode: align
-      --mamba-block-size: 8
-      --speculative-config.method: mtp
-      --speculative-config.num_speculative_tokens: 1
-      --enable-prefix-caching: true
-      --reasoning-parser: qwen3
-      --language-model-only: true
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
-
-
-  Qwen3.6-27B:
-    model_family: Qwen3.6
-    model_variant: 27B
-    model_type: LLM
-    gpus_per_node: 2
-    num_nodes: 1
-    vocab_size: 248320
-    model_weights_dir_name: Qwen3.6-27B
-    venv: "singularity"
-    bind: "/home/bsc/$USER"
-    vllm_args:
-      --tensor-parallel-size: 2
-      # Agent-oriented profile: trade excess context headroom for faster batching
-      # and higher usable concurrency on a 4xH100 node.
-      --max-model-len: 65000
-      # --attention-backend: TRITON_ATTN
-      # --gpu-memory-utilization: 0.9
-      # --kv-cache-dtype: fp8_e4m3
-      # --enable-chunked-prefill: true
-      # --performance-mode: interactivity
-      # --mamba-cache-mode: align
-      # --mamba-block-size: 8
-      # --speculative-config.method: mtp
-      # --speculative-config.num_speculative_tokens: 1
-      --enable-prefix-caching: true
-      --reasoning-parser: qwen3
-      # --language-model-only: true
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      --config: "@mn5/compilation_configs/qwen_multi_seq.yaml"
-
-  Qwen3.8-27B:
-    model_family: Qwen3.8
-    model_variant: 27B
-    # The checkpoint is multimodal, but this throughput profile intentionally
-    # omits the vision tower.
-    model_type: LLM
-    model_weights_dir_name: Qwen3.8-27B
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 248320
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      # TP4 is the largest valid tensor-parallel degree on one MN5 node:
-      # 24 attention heads, 4 KV heads, and 16/48 linear-attention heads are
-      # all divisible by four.
-      --tensor-parallel-size: 4
-      --max-model-len: 262144
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8_e4m3
-      --enable-chunked-prefill: true
-      --language-model-only: true
-      --mamba-cache-mode: align
-      --mamba-block-size: 8
-      --enable-prefix-caching: true
-      --reasoning-parser: qwen3
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      # Keep MTP off in this profile as the throughput/control baseline. Stock
-      # vLLM 0.30 retains the mixed-batch GDN correctness fix from #51812.
-      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
-
-  Qwen3.8-27B-Latency:
-    model_family: Qwen3.8
-    model_variant: 27B-Latency
-    model_type: LLM
-    model_weights_dir_name: Qwen3.8-27B
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 248320
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
-    cuda_compat_shim: false
-    # Stock vLLM 0.30.0 retains vLLM #51812; no source overlay is needed.
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --max-model-len: 262144
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8_e4m3
-      --enable-chunked-prefill: true
-      --language-model-only: true
-      --performance-mode: interactivity
-      # Override the shared eight-token buffer for interactive streaming.
-      --stream-interval: 1
-      --mamba-cache-mode: align
-      --mamba-block-size: 8
-      --enable-prefix-caching: true
-      --reasoning-parser: qwen3
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      --speculative-config: '{"method":"mtp","num_speculative_tokens":1}'
-      --config: "@mn5/compilation_configs/hybrid_multi_seq_v030.yaml"
-
+  # Validation: docs/gpt-oss-120b-notes.md, job 48870020 (vLLM 0.33.0).
   gpt-oss-120b-0109:
     model_family: gpt-oss
-    model_variant: 120b
+    model_variant: 120b-v0.33.0-TP4-FP8KV
     model_type: LLM
     gpus_per_node: 4
     num_nodes: 1
     vocab_size: 201088
-    venv: "singularity"
+    venv: singularity
     model_weights_dir_name: gpt-oss-120b-0109
-    bind: "/home/bsc/$USER"
+    qos: acc_debug
+    partition: acc
+    account: bsc70
+    time: 02:00:00
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif
+    bind: /home/bsc/$USER
     env:
-      TIKTOKEN_RS_CACHE_DIR: "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/gpt-oss-120b-0109/.tiktoken_cache"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
+      TIKTOKEN_RS_CACHE_DIR: /gpfs/scratch/bsc70/hpai/storage/projects/heka/models/gpt-oss-120b-0109/.tiktoken_cache
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TMP: /tmp
+      TEMP: /tmp
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      VLLM_ENGINE_READY_TIMEOUT_S: '3000'
     vllm_args:
       --tensor-parallel-size: 4
       --gpu-memory-utilization: 0.8
       --max-model-len: 65536
       --kv-cache-dtype: fp8_e4m3
       --enable-prefix-caching: true
-      --config: "@mn5/compilation_configs/gptoss.yaml"
-
-  gemma-4-31B-it:
-    model_family: gemma-4
-    model_variant: 31B-it
-    model_type: VLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 262144
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      --max-model-len: 65536
-      --gpu-memory-utilization: 0.95
-      --kv-cache-dtype: fp8_e4m3
+      --max-num-seqs: 16
+      --max-num-batched-tokens: 4096
+      --stream-interval: 8
+      --reasoning-parser: openai_gptoss
       --enable-auto-tool-choice: true
-      --reasoning-parser: gemma4
-      --tool-call-parser: gemma4
-      # Text-first agentic profile. Remove image=0 to enable vision later.
-      --limit-mm-per-prompt: '{"image":0,"audio":0}'
-      --config: "@mn5/compilation_configs/gemma4_single_agent.yaml"
+      --tool-call-parser: openai
 
-  Qwen3-VL-30B-A3B-Instruct:
-    model_family: Qwen3-VL
-    model_variant: 30B-A3B-Instruct
-    model_type: VLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 151936
-    account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.20.1-cu129-deepgemm.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
-    env:
-      VLLM_VIDEO_FETCH_TIMEOUT: "120"
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
-    vllm_args:
-      --tensor-parallel-size: 4
-      # The checkpoint supports 262144 tokens. Keep enough headroom for video
-      # tokens while leaving practical KV-cache capacity on one 4xH100 node.
-      --max-model-len: 65536
-      --gpu-memory-utilization: 0.9
-      --kv-cache-dtype: fp8_e4m3
-      --enable-chunked-prefill: true
-      --no-async-scheduling: true
-      --no-enable-prefix-caching: true
-      --limit-mm-per-prompt: '{"image":0,"video":1}'
-      --media-io-kwargs: '{"video":{"frame_recovery":true}}'
-
-  Qwen3-Coder-Next:
-    model_family: Qwen3
-    model_variant: Coder-Next
-    model_type: LLM
-    gpus_per_node: 4
-    num_nodes: 1
-    vocab_size: 151936
-    venv: "singularity"
-    bind: "/home/bsc/$USER"
-    vllm_args:
-      --attention-backend: flashinfer
-      --tensor-parallel-size: 4
-      --enable-auto-tool-choice: true
-      --tool-call-parser: qwen3_coder
-      --max-model-len: 29000
-      --gpu-memory-utilization: 0.8
-      --config: "@mn5/compilation_configs/qwen_single.yaml"
-
-  GLM-5.2-FP8:
-    model_family: GLM-5
-    model_variant: 5.2-FP8
+  # Performance: docs/kimi-k2.6-notes.md, matched jobs 48872792/48873277.
+  Kimi-K2.6:
+    model_family: Kimi
+    model_variant: K2.6-Text-v0.33.0-TP16-Marlin-EAGLE3
     model_type: LLM
     gpus_per_node: 4
     num_nodes: 4
-    vocab_size: 151552
+    vocab_size: 163840
+    venv: singularity
+    model_weights_dir_name: Kimi-K2.6
     qos: acc_debug
-    time: "02:00:00"
     partition: acc
     account: bsc70
-    venv: "singularity"
-    image_path: "/gpfs/scratch/bsc70/singularity/vllm_openai_0.23.0-cu129.sif"
-    cuda_compat_shim: false
-    bind: "/home/bsc/$USER"
+    time: 02:00:00
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif
+    bind: /home/bsc/$USER,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla:ro
     env:
-      XDG_CACHE_HOME: "/cache"
-      TMPDIR: "/tmp"
-      TMP: "/tmp"
-      TEMP: "/tmp"
-      TORCHINDUCTOR_CACHE_DIR: "/cache/torchinductor"
-      TRITON_CACHE_DIR: "/cache/triton"
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TMP: /tmp
+      TEMP: /tmp
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      VLLM_ENGINE_READY_TIMEOUT_S: '3000'
+      VLLM_ALLREDUCE_USE_SYMM_MEM: '0'
+      VLLM_ALLREDUCE_USE_FLASHINFER: '0'
     vllm_args:
       --distributed-executor-backend: ray
       --trust-remote-code: true
+      --max-model-len: 120000
+      --gpu-memory-utilization: 0.8
       --tensor-parallel-size: 16
-      --max-model-len: 32768
-      --gpu-memory-utilization: 0.92
-      # vLLM 0.23.0 on MN5 CUDA cannot select a sparse MLA backend for
-      # GLM-5.2 when FP8 KV cache is forced.
+      --enable-auto-tool-choice: true
+      --language-model-only: true
+      --safetensors-load-strategy: lazy
+      --enable-ep-weight-filter: true
+      --enable-expert-parallel: true
+      --tool-call-parser: kimi_k2
+      --reasoning-parser: kimi_k2
+      --enable-prefix-caching: true
+      --max-num-seqs: 16
+      --max-num-batched-tokens: 4096
+      --stream-interval: 8
+      --moe-backend: marlin
+      --speculative-config: '{"model":"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/kimi-k2.6-eagle3-mla","method":"eagle3","num_speculative_tokens":3}'
+
+  # Validation: docs/llama-3.2-3b-notes.md, job 48872378 (chat only).
+  Llama-3.2-3B-Instruct:
+    model_family: Llama-3.2
+    model_variant: 3B-Instruct-v0.33.0-TP1-Chat
+    model_type: LLM
+    gpus_per_node: 1
+    num_nodes: 1
+    vocab_size: 128256
+    model_weights_dir_name: Llama-3.2-3B-Instruct
+    qos: acc_debug
+    partition: acc
+    account: bsc70
+    time: 02:00:00
+    venv: singularity
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif
+    bind: /home/bsc/$USER
+    env:
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TMP: /tmp
+      TEMP: /tmp
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      VLLM_ENGINE_READY_TIMEOUT_S: '3000'
+    vllm_args:
+      --max-model-len: 16384
+      --tensor-parallel-size: 1
+      --gpu-memory-utilization: 0.7
+      --enable-prefix-caching: true
+      --max-num-seqs: 16
+      --max-num-batched-tokens: 4096
+      --stream-interval: 8
+
+  # Validation & performance: docs/glm-5.3-notes.md, job 49517925 (vLLM 0.34.0).
+  GLM-5.3:
+    model_family: GLM-5.3
+    model_variant: FP8-v0.34.0-TP16-MTP5-CG96-IB
+    model_type: LLM
+    model_weights_dir_name: GLM-5.3
+    gpus_per_node: 4
+    num_nodes: 4
+    vocab_size: 154880
+    qos: acc_debug
+    time: 02:00:00
+    partition: acc
+    account: bsc70
+    venv: singularity
+    image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+    bind: /home/bsc/$USER
+    env:
+      VLLM_ENGINE_READY_TIMEOUT_S: '2100'
+      VLLM_USE_RUST_FRONTEND: '0'
+      VLLM_ALLREDUCE_USE_SYMM_MEM: '0'
+      VLLM_ALLREDUCE_USE_FLASHINFER: '0'
+      NCCL_IB_HCA: '^mlx5_2'
+      NCCL_IB_GID_INDEX: '0'
+      NCCL_IB_QPS_PER_CONNECTION: '2'
+      NCCL_IB_PCI_RELAXED_ORDERING: '1'
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TMP: /tmp
+      TEMP: /tmp
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      HUMMING_CACHE_DIR: /tmp/vec-inf-glm53-humming-$SLURM_JOB_ID
+      HUMMING_TMP_DIR: /tmp/vec-inf-glm53-humming-$SLURM_JOB_ID-tmp
+    vllm_args:
+      --distributed-executor-backend: ray
+      --tensor-parallel-size: 16
+      --enable-expert-parallel: true
+      --enable-ep-weight-filter: true
+      --safetensors-load-strategy: lazy
+      --max-model-len: 65536
+      --gpu-memory-utilization: 0.9
+      --kv-cache-dtype: auto
+      --dtype: bfloat16
+      --tokenizer-mode: auto
+      --enable-chunked-prefill: true
+      --enable-prefix-caching: true
+      --max-num-batched-tokens: 4096
+      --max-num-seqs: 16
+      --max-cudagraph-capture-size: 96
+      --stream-interval: 8
       --enable-auto-tool-choice: true
       --tool-call-parser: glm47
-      --reasoning-parser: glm45
-      --speculative-config.method: mtp
-      --speculative-config.num_speculative_tokens: 5
-      --config: "@mn5/compilation_configs/glm52.yaml"
-
-
-# =========================================================================
-# Untested / user-specific profiles
-#
-# These have NOT been validated on the shared vllm_openai_0.18.0.sif image.
-# Venv paths use $USER which resolves to each user's HPC login on the
-# login node. Review and fix before uncommenting.
-# =========================================================================
-
-#  DeepSeek-V3.2-Speciale:
-#    model_family: DeepSeek
-#    model_variant: V3.2-Speciale
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 4
-#    vocab_size: 129280
-#    vllm_args:
-#      --distributed-executor-backend: ray
-#      --trust-remote-code: true
-#      --gpu-memory-utilization: 0.8
-#      --tensor-parallel-size: 16
-#      --max-model-len: 16384
-#      --enforce-eager: true
-
-#  GLM-4.6:
-#    model_family: GLM-4.6
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 4
-#    vocab_size: 151552
-#    vllm_args:
-#      --max-model-len: 16384
-#      --distributed-executor-backend: ray
-#      --tensor-parallel-size: 16
-#      --gpu-memory-utilization: 0.7
-#      --enforce-eager: true
-
-#  GLM-4.7:
-#    model_family: GLM-4.7
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 8
-#    vocab_size: 151552
-#    bind: "/home/bsc/$USER"
-#    vllm_args:
-#      --distributed-executor-backend: ray
-#      --trust-remote-code: true
-#      --tensor-parallel-size: 32
-#      --config: "@mn5/compilation_configs/glm47.yaml"
-
-#  GLM-4.7-Flash:
-#    model_family: GLM-4.7
-#    model_variant: Flash
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 1
-#    vocab_size: 154880
-#    bind: "/home/bsc/$USER"
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --trust-remote-code: true
-#      --config: "@mn5/compilation_configs/glm47_flash_agent.yaml"
-
-#  GLM-4.5-Air-FP8:
-#    model_family: GLM-4.5
-#    model_variant: Air-FP8
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 1
-#    vocab_size: 151552
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --trust-remote-code: true
-#      --max-model-len: 32768
-#      --gpu-memory-utilization: 0.75
-#      --kv-cache-dtype: fp8_e4m3
-#      --enable-chunked-prefill: true
-#      --config: "@mn5/compilation_configs/glm45_air_fp8_single.yaml"
-
-#  InternVL3_5-8B-Instruct:
-#    model_family: InternVL3_5
-#    model_variant: 8B-Instruct
-#    model_type: VLM
-#    num_nodes: 1
-#    gpus_per_node: 1
-#    vocab_size: 151936
-#    venv: "/gpfs/scratch/bsc70/hpai/storage/users/$USER/venvs/vllm_latest/.venv"
-#    vllm_args:
-#      --trust-remote-code: true
-#      --tensor-parallel-size: 1
-#      --pipeline-parallel-size: 1
-#      --max-model-len: 40960
-
-#  Kimi-K2-Thinking:
-#    model_family: Kimi
-#    model_variant: K2-Thinking
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 4
-#    vocab_size: 163840
-#    vllm_args:
-#      --distributed-executor-backend: ray
-#      --trust-remote-code: true
-#      --max-model-len: 65536
-#      --gpu-memory-utilization: 0.8
-#      --tensor-parallel-size: 16
-#      --max-num-batched-tokens: 1024
-#      --max-num-seqs: 8
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: kimi_k2
-#      --reasoning-parser: kimi_k2
-#      --enforce-eager: true
-
-#  MiniMax-M2.1:
-#    model_family: MiniMax
-#    model_variant: M2.1
-#    model_type: LLM
-#    num_nodes: 1
-#    gpus_per_node: 4
-#    vocab_size: 200064
-#    bind: "/home/bsc/$USER"
-#    vllm_args:
-#      --trust-remote-code: true
-#      --tensor-parallel-size: 4
-#      --max-model-len: 16384
-#      --gpu-memory-utilization: 0.94
-#      --enable-chunked-prefill: true
-#      --enable-prefix-caching: true
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: minimax_m2
-#      --reasoning-parser: minimax_m2_append_think
-#      --config: "@mn5/compilation_configs/minimax_single.yaml"
-
-#  MiniMax-M2.5:
-#    model_family: MiniMax
-#    model_variant: M2.5
-#    model_type: LLM
-#    num_nodes: 2
-#    gpus_per_node: 4
-#    vocab_size: 200064
-#    bind: "/home/bsc/$USER"
-#    env:
-#      VLLM_ALLREDUCE_USE_SYMM_MEM: "0"
-#    vllm_args:
-#      --distributed-executor-backend: ray
-#      --trust-remote-code: true
-#      --tensor-parallel-size: 8
-#      --enable-expert-parallel: true
-#      --all2all-backend: allgather_reducescatter
-#      --disable-custom-all-reduce: true
-#      --max-model-len: 32768
-#      --gpu-memory-utilization: 0.85
-#      --kv-cache-dtype: fp8_e4m3
-#      --enable-chunked-prefill: true
-#      --enable-prefix-caching: true
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: minimax_m2
-#      --reasoning-parser: minimax_m2_append_think
-#      --config: "@mn5/compilation_configs/minimax_agent.yaml"
-
-#  NVIDIA-Nemotron-3-Super-120B-A12B-FP8_venv:
-#    model_family: NVIDIA-Nemotron-3
-#    model_variant: Super-120B-A12B-FP8
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 1
-#    vocab_size: 131072
-#    venv: "/gpfs/scratch/bsc70/hpai/storage/users/$USER/venvs/vllm_latest/.venv"
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --trust-remote-code: true
-#      --max-model-len: 262144
-#      --kv-cache-dtype: fp8
-#      --gpu-memory-utilization: 0.9
-#      --attention-backend: TRITON_ATTN
-#      --enable-chunked-prefill: true
-#      --reasoning-parser: nemotron_v3
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: qwen3_coder
-#      --config: "@mn5/compilation_configs/nemotron_single.yaml"
-
-#  Qwen3.5-397B-A17B:
-#    model_family: Qwen3.5
-#    model_variant: 397B-A17B
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 4
-#    vocab_size: 248320
-#    venv: "/gpfs/scratch/bsc70/hpai/storage/users/$USER/venvs/vllm_nightly/.venv"
-#    env:
-#      PATH: "/apps/ACC/CUDA/12.8/bin:$PATH"
-#      CUDA_HOME: "/apps/ACC/CUDA/12.8"
-#      CUDACXX: "/apps/ACC/CUDA/12.8/bin/nvcc"
-#      LD_LIBRARY_PATH: "/usr/local/cuda-12.9/compat/lib.real:/usr/local/cuda-12.9/compat:/apps/ACC/CUDA/12.8/lib64:$LD_LIBRARY_PATH"
-#      RAY_CGRAPH_get_timeout: "1800"
-#      FLASHINFER_CACHE_DIR: "${TMPDIR:-$PWD/.vec-inf-cache}/flashinfer/$SLURMD_NODENAME"
-#      TORCHINDUCTOR_CACHE_DIR: "${TMPDIR:-$PWD/.vec-inf-cache}/torchinductor"
-#      TRITON_CACHE_DIR: "${TMPDIR:-$PWD/.vec-inf-cache}/triton"
-#    vllm_args:
-#      --distributed-executor-backend: ray
-#      --tensor-parallel-size: 16
-#      --trust-remote-code: true
-#      --gpu-memory-utilization: 0.75
-#      --attention-backend: "FLASH_ATTN"
-#      --max-model-len: 32768
-#      --language-model-only: true
-#      --reasoning-parser: qwen3
-#      --config: "@mn5/compilation_configs/qwen_single.yaml"
-
-#  Qwen3.5-27B:
-#    model_family: Qwen3.5
-#    model_variant: 27B
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 1
-#    vocab_size: 248320
-#    venv: "singularity"
-#    image_path: "/gpfs/scratch/bsc70/hpai/storage/users/$USER/singularity/vllm_latest_sand"
-#    cuda_compat_shim: false
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --max-model-len: 48000
-#      --attention-backend: FLASH_ATTN
-#      --gpu-memory-utilization: 0.9
-#      --enable-prefix-caching: true
-#      --disable-log-stats: false
-#      --reasoning-parser: qwen3
-#      --language-model-only: true
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: qwen3_coder
-#      --config: "@mn5/compilation_configs/qwen_single_seq.yaml"
-
-#  Qwen3-30B-A3B-Thinking-2507:
-#    model_family: Qwen3
-#    model_variant: 30B-A3B-Thinking-2507
-#    model_type: LLM
-#    num_nodes: 1
-#    gpus_per_node: 4
-#    vocab_size: 151936
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --max-model-len: 131072
-#      --reasoning-parser: deepseek_r1
-#      --enforce-eager: true
-
-#  Qwen3-Coder-480B-A35B-Instruct:
-#    model_family: Qwen3
-#    model_variant: 480B-A35B-Instruct
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 8
-#    vocab_size: 151936
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --pipeline-parallel-size: 8
-#      --enable-auto-tool-choice: true
-#      --tool-call-parser: qwen3_coder
-
-
-
-#  Qwen3-Next-80B-A3B-Instruct:
-#    model_family: Qwen3
-#    model_variant: Next-80B-A3B-Instruct
-#    model_type: LLM
-#    gpus_per_node: 4
-#    num_nodes: 1
-#    vocab_size: 151936
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --max-model-len: 131072
-#      --enforce-eager: true
-
-#  Qwen3-32B:
-#    model_family: Qwen3
-#    model_variant: 32B
-#    model_type: LLM
-#    num_nodes: 1
-#    vocab_size: 248320
-#    gpus_per_node: 4
-#    venv: "singularity"
-#    vllm_args:
-#      --tensor-parallel-size: 4
-#      --max-model-len: 32768
-#      --reasoning-parser: deepseek_r1
-#      --config: "@mn5/compilation_configs/qwen_single.yaml"
+      --reasoning-parser: glm47
+      --speculative-config: '{"method":"mtp","num_speculative_tokens":5}'
+      --block-size: 64
+      --disable-extensible-kv-cache: true

@@ -1,0 +1,436 @@
+/* Use neutral terminal colors for every scrollable area. */
+* {
+    scrollbar-size-vertical: 1;
+    scrollbar-color: ansi_bright_black;
+    scrollbar-color-hover: $foreground;
+    scrollbar-color-active: $foreground;
+    scrollbar-background: $background;
+    scrollbar-background-hover: $background;
+    scrollbar-background-active: $background;
+    scrollbar-corner-color: $background;
+}
+
+Screen {
+    layout: vertical;
+    background: $background;
+}
+
+Header {
+    background: $background;
+    color: $text;
+}
+
+Footer {
+    background: $background;
+}
+
+TabbedContent, TabPane {
+    height: 1fr;
+    padding: 0;
+}
+
+HeaderIcon {
+    display: none;
+}
+
+HeaderTitle {
+    content-align: left middle;
+    padding: 0 2;
+}
+
+Tabs {
+    margin: 0 1;
+    height: 1;
+}
+
+Tabs Underline {
+    display: none;
+}
+
+Tab {
+    color: $foreground;
+    text-style: none;
+}
+
+Tab.-active {
+    text-style: bold underline;
+}
+
+FooterKey > .footer-key--key {
+    color: $foreground;
+    background: $background;
+}
+
+FooterKey > .footer-key--description {
+    color: $foreground;
+    background: $background;
+}
+
+#body, #session-pane {
+    height: 1fr;
+    margin: 1 2 0 2;
+}
+
+#catalog-pane {
+    width: 42%;
+    min-width: 30;
+    margin-right: 2;
+}
+
+.pane-title {
+    height: 2;
+    text-style: bold;
+    color: $text;
+}
+
+#filter {
+    height: 2;
+    margin: 0 0 1 0;
+    border: none;
+    border-bottom: solid $border-blurred;
+    background: $background;
+}
+
+DataTable {
+    height: 1fr;
+    background: $background;
+    scrollbar-size-vertical: 1;
+}
+
+DataTable > .datatable--header {
+    background: $background;
+    color: $foreground;
+    text-style: none;
+}
+
+/* Reverse video keeps selection legible with the user's terminal palette. */
+DataTable > .datatable--cursor {
+    background: $background;
+    color: $foreground;
+    text-style: reverse;
+}
+
+DataTable:focus > .datatable--cursor {
+    text-style: bold reverse;
+}
+
+#filter:focus {
+    border-bottom: solid $foreground;
+}
+
+#catalog-actions {
+    height: 1;
+    margin-top: 1;
+}
+
+Button {
+    min-width: 10;
+    height: 1;
+    min-height: 1;
+    border: none;
+    background: $background;
+    color: $foreground;
+    text-style: none;
+}
+
+Button:hover {
+    background: $background;
+    text-style: underline;
+}
+
+Button:focus {
+    background: $background;
+    background-tint: transparent;
+    text-style: reverse;
+}
+
+Button:disabled {
+    text-style: dim;
+}
+
+#launch-selected {
+    width: 1fr;
+}
+
+#model-details {
+    display: none;
+    width: 14;
+    margin-right: 1;
+}
+
+#details-pane {
+    width: 1fr;
+    padding: 0 2;
+    background: $background;
+    border: none;
+    border-left: solid $border-blurred;
+    scrollbar-size-vertical: 1;
+}
+
+ModelConfiguration {
+    height: auto;
+}
+
+ModelConfiguration .detail-summary {
+    height: auto;
+    margin-bottom: 1;
+}
+
+ModelConfiguration Collapsible {
+    height: auto;
+    border: none;
+    padding: 0;
+    background: $background;
+}
+
+ModelConfiguration Collapsible:focus-within {
+    background-tint: transparent;
+}
+
+ModelConfiguration CollapsibleTitle {
+    padding: 0;
+    color: $foreground;
+    background: $background;
+    text-style: none;
+}
+
+ModelConfiguration CollapsibleTitle:hover {
+    color: $foreground;
+    background: $background;
+    text-style: underline;
+}
+
+ModelConfiguration CollapsibleTitle:focus {
+    color: $foreground;
+    background: $background;
+    text-style: reverse;
+}
+
+ModelConfiguration Collapsible > Contents {
+    padding: 0 0 1 2;
+}
+
+ModelConfiguration .detail-section {
+    height: auto;
+}
+
+#filter > .input--placeholder {
+    color: $foreground;
+    text-style: none;
+}
+
+#session-title {
+    height: 2;
+    color: $foreground;
+}
+
+#session-main {
+    height: 1fr;
+}
+
+#session-list {
+    width: 55%;
+    margin-right: 2;
+}
+
+#session-empty {
+    height: auto;
+    padding: 1 2;
+    background: $background;
+    color: $foreground;
+}
+
+#refresh-sessions {
+    width: 1fr;
+    margin-top: 1;
+}
+
+#session-actions {
+    width: 1fr;
+    height: 1fr;
+    padding: 0 2;
+    background: $background;
+    border: none;
+    border-left: solid $border-blurred;
+    scrollbar-size-vertical: 1;
+}
+
+#connection-summary {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#connection-actions {
+    height: auto;
+}
+
+#connection-actions Button {
+    width: 1fr;
+    margin-bottom: 1;
+}
+
+#session-help {
+    height: auto;
+    color: $foreground;
+    margin-top: 1;
+}
+
+#operation-bar {
+    height: auto;
+    max-height: 8;
+    margin: 1 2 0 2;
+    padding: 1 0;
+    border-top: solid $border-blurred;
+}
+
+#status-scroll {
+    height: auto;
+    max-height: 5;
+    width: 1fr;
+}
+
+#launch-status {
+    height: auto;
+}
+
+#stop-waiting {
+    display: none;
+    width: 16;
+    margin-left: 1;
+}
+
+/* Narrow terminals use a full-width catalog and a separate details dialog. */
+Screen.compact #body, Screen.compact #session-pane {
+    margin: 0 1;
+}
+
+Screen.compact #catalog-pane {
+    width: 1fr;
+    min-width: 0;
+    margin: 0;
+}
+
+Screen.compact #details-pane {
+    display: none;
+}
+
+Screen.compact #model-details {
+    display: block;
+}
+
+Screen.compact #filter {
+    margin-bottom: 0;
+}
+
+Screen.compact #session-main {
+    layout: vertical;
+}
+
+Screen.compact #session-list {
+    width: 1fr;
+    height: 1fr;
+    min-height: 3;
+    margin: 0;
+}
+
+Screen.compact #refresh-sessions {
+    width: auto;
+    height: 1;
+    min-height: 1;
+    border: none;
+    margin: 0;
+}
+
+Screen.compact #session-actions {
+    width: 1fr;
+    height: auto;
+    max-height: 65%;
+    padding: 0 1;
+    margin-top: 1;
+}
+
+Screen.compact #connection-summary {
+    margin: 0;
+}
+
+Screen.compact #connection-actions {
+    layout: horizontal;
+    height: 1;
+}
+
+Screen.compact #connection-actions Button {
+    margin: 0;
+    min-width: 0;
+}
+
+Screen.compact #session-help {
+    margin: 0;
+}
+
+Screen.compact #operation-bar {
+    margin: 0 1;
+    padding: 0;
+    max-height: 5;
+}
+
+Screen.compact #status-scroll {
+    max-height: 4;
+}
+
+/* Short terminals retain scrolling lists beside scrollable connection details. */
+Screen.short #body, Screen.short #session-pane {
+    margin-top: 0;
+}
+
+Screen.short #session-actions {
+    padding: 0 1;
+}
+
+Screen.short #connection-summary {
+    margin-bottom: 0;
+}
+
+Screen.short #connection-actions Button {
+    margin-bottom: 0;
+}
+
+Screen.short #operation-bar {
+    padding: 0;
+    margin-top: 0;
+    max-height: 5;
+}
+
+Screen.short #status-scroll {
+    max-height: 4;
+}
+
+Screen.tiny #operation-bar {
+    max-height: 3;
+}
+
+Screen.tiny #status-scroll {
+    max-height: 2;
+}
+
+ModalScreen {
+    align: center middle;
+    background: $background;
+}
+
+#model-dialog {
+    width: 90;
+    max-width: 94%;
+    height: 90%;
+    padding: 1 2;
+    background: $background;
+    border: solid $foreground;
+}
+
+#model-dialog VerticalScroll {
+    height: 1fr;
+    margin-bottom: 1;
+}
+
+#close-details {
+    width: 1fr;
+}

@@ -1,14 +1,16 @@
 # Commands
 
-All commands accept `--config PATH` before the subcommand. Add global `--json`
-for machine-readable output.
+Run commands from the source checkout, using `uv run vec-inf-mn5` in place of
+`vec-inf-mn5` below. Global `--config PATH` and `--json` go before the subcommand.
+`--json` makes data commands machine-readable; the TUI remains interactive.
+See [onboarding](onboarding.md) for first-time setup.
 
 ## Onboarding and deployment
 
 ```bash
 vec-inf-mn5 setup [--sync] [--no-doctor] [--force]
 vec-inf-mn5 config
-vec-inf-mn5 doctor [--model MODEL]
+vec-inf-mn5 doctor [--model MODEL] [--experimental]
 vec-inf-mn5 sync
 ```
 
@@ -18,8 +20,11 @@ paths, optional model weights, and the deployed source fingerprint. It does not
 contact `alogin4`; dependency installation is checked by `sync` only when it is
 needed.
 
-`setup` refuses to replace an existing `mn5.local.yaml` unless `--force` is
-explicit. Advanced overrides should normally be edited in place.
+`setup` accepts `--remote-user`, `--account`, `--local-port`, `--remote-checkout`
+and `--remote-work-dir`; unspecified settings come from `site.yaml`. It creates
+local configuration, skips synchronization unless `--sync` is supplied, and runs
+diagnostics unless `--no-doctor` is supplied. It refuses to replace existing YAML
+unless `--force` is explicit. Edit advanced settings in place.
 
 `sync` only manages a remote directory carrying the
 `.vec-inf-mn5-checkout` marker. It refuses a non-empty unmarked target, deploys
@@ -31,10 +36,14 @@ ignored local configuration and Git metadata are not copied.
 ## Models and launch
 
 ```bash
-vec-inf-mn5 models [MODEL]
-vec-inf-mn5 launch [MODEL] [--wait]
+vec-inf-mn5 models [MODEL] [--experimental]
+vec-inf-mn5 launch [MODEL] [--experimental] [--wait]
 vec-inf-mn5 launch [MODEL] --tunnel [--port PORT] [--foreground]
 ```
+
+Choose `MODEL` explicitly, or set your own `default_model` in `mn5.local.yaml`.
+There is no team default model; experimental recipes also require
+`--experimental`.
 
 `launch` compares source fingerprints and automatically synchronizes pending
 repository changes before submission. Submission records the Slurm job
@@ -49,7 +58,7 @@ rather than a log-message match.
 vec-inf-mn5 recent
 vec-inf-mn5 attach JOB_ID [--no-wait] [--port PORT] [--foreground]
 vec-inf-mn5 tunnels
-vec-inf-mn5 close-tunnel [JOB_ID]
+vec-inf-mn5 close-tunnel [JOB_ID] [--all]
 ```
 
 `recent` lists the launches persisted by this application, their job IDs, local
@@ -62,8 +71,11 @@ unless `--port` is explicit, the first free port starting at `local_port` is
 selected and printed.
 
 `tunnels` clears stale process records, probes every local health endpoint, and
-prints each API URL. `close-tunnel JOB_ID` closes one tunnel; omit the job ID to
-close all managed tunnels. These commands never cancel Slurm jobs.
+prints each API URL. `close-tunnel JOB_ID` closes one tunnel. With no job ID and
+more than one live tunnel, `close-tunnel` lists them and prompts for a number
+(`a` closes all, `q` cancels). `close-tunnel --all` skips the prompt. In a
+non-interactive shell, a missing job ID still closes all managed tunnels. These
+commands never cancel Slurm jobs.
 
 To share an existing job, run this from the checkout:
 
@@ -97,8 +109,13 @@ ssh USER@LOGIN scancel JOB_ID
 vec-inf-mn5 ui
 ```
 
+The TUI uses terminal-native foreground and background colors with compact
+controls and a mostly monochrome style.
+
 The TUI provides a searchable catalog and shows the selected model's effective
-MN5 resources, runtime paths, environment, and engine arguments before launch.
+MN5 resources before launch. **Paths**, **Environment**, and engine arguments
+start collapsed; click a section heading, or Tab to it and press Enter to expand.
+The same sections are available in the narrow-terminal **Details** dialog.
 Enter opens a confirmation dialog; Enter again takes the common **Launch +
 tunnel** path, while **Launch only** remains available. It uses the same service
 as the CLI, including automatic synchronization when repository files changed.
@@ -110,10 +127,52 @@ the local readiness wait: the Slurm job continues, and the panel provides the
 `attach JOB_ID` command to use later. Once the panel says
 **TUNNEL ACTIVE**, the detached tunnel also survives closing the TUI.
 
-The **Recent app launches** table lists the inference jobs tracked by this app,
-not every cluster job. Select a row and press Enter or **Attach** (`a`) to wait
-for readiness and connect it locally. **Close tunnel** (`c`) stops only the
-managed SSH tunnel. Local endpoint health and the active API URL remain visible.
+The **Sessions & tunnels** tab (`t`) lists active inference jobs tracked by this
+app, including every managed tunnel. Select a row and press Enter or
+**Open tunnel** to wait for server readiness and connect locally. The selected
+connection panel shows queueing, server startup, and tunnel progress separately.
+**Stop waiting** ends local readiness polling without cancelling the Slurm job;
+connect again later with **Open tunnel**. Newly submitted jobs appear while they
+start. Enter on a healthy connection leaves it open.
+
+Use **Reconnect** to retry an unresponsive tunnel, **Copy endpoint** to copy its
+local API URL (requires terminal clipboard support), and **Disconnect** to close
+only that tunnel. **Refresh sessions** (`r`) checks current health and preserves
+the selection. Connections for other jobs remain independent.
+
+The visible sessions tab refreshes every 15 seconds and checks Slurm for jobs
+with tunnels as well as jobs without them. Finished jobs disappear after a
+successful refresh. If their local SSH tunnel process remains, they appear as
+**Job inactive** until **Disconnect** cleans it up. A failed scheduler check
+shows **Status unavailable**, disables connection and endpoint-copy actions,
+and keeps local tunnel cleanup available; it never treats cached health as a
+current connection.
+
+Wide terminals show the session list and connection panel side by side; small
+terminals stack them. Return to **Models** with `m`, or press `/` to search.
+On narrow terminals, **Details** (`i`) opens the selected model's complete
+configuration in a scrollable dialog. The launch confirmation keeps all choices
+visible while its resource summary scrolls.
+
 Scheduler details and logs continue to use the displayed
 `slurm-launcher job-show JOB_ID` and `slurm-launcher job-log JOB_ID` commands;
 the TUI does not duplicate generic Slurm inspection, logs, or cancellation.
+
+## Benchmark profiles without a tunnel
+
+Use `vec-inf-mn5 bench run MODEL --suite SUITE.yaml [--overrides TRIAL.yaml]
+[--dry-run | --wait]`. The server and official `vllm bench serve` client run
+inside one Slurm allocation and stop when the suite ends. `bench status JOB`,
+`bench results JOB`, `bench list`, and `bench cancel JOB` manage these trials.
+Global `--json` exposes machine-readable submission, progress and result data.
+See [benchmarking](benchmarking.md) for workload files and agent-driven trials.
+
+## Experimental profiles
+
+`models --experimental`, `launch MODEL --experimental`, and
+`bench run MODEL --experimental` explicitly select candidates/historical recipes.
+Normal model listing, launch and the TUI use the verified serving catalog.
+`bench run --overrides FILE` creates a trial from a verified baseline.
+
+Save conclusions directly in the model's Markdown notes and useful results
+under `benchmarks/`; see [benchmarking](benchmarking.md#experiment-notes).

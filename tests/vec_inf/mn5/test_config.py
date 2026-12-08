@@ -61,11 +61,11 @@ def test_write_and_load_round_trip_with_secure_permissions(tmp_path: Path) -> No
     }
 
 
-def test_unknown_legacy_keys_are_rejected(tmp_path: Path) -> None:
-    """Old environment-file field names are not silently accepted."""
+def test_unknown_keys_are_rejected(tmp_path: Path) -> None:
+    """Configuration typos must fail instead of silently using defaults."""
     path = tmp_path / "mn5.local.yaml"
     path.write_text(
-        "remote_user: alice\nVEC_INF_CONFIG_DIR_REMOTE: /old/path\n",
+        "remote_user: alice\nlocal_prt: 5678\n",
         encoding="utf-8",
     )
 

@@ -1,7 +1,16 @@
 """Tests for tunnel ownership and cleanup semantics."""
 
+import multiprocessing
+import os
+import signal
+import socket
+import subprocess
+import sys
+from contextlib import suppress
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from vec_inf.mn5.config import MN5Config
 from vec_inf.mn5.state import JobRecord, StateStore
@@ -189,3 +198,139 @@ def test_reconcile_clears_reused_process_id_without_signalling(tmp_path: Path) -
     kill.assert_not_called()
     assert state.load("123").tunnel_pid is None
     assert state.load("123").local_port is None
+
+
+def _concurrent_attach_worker(root, port, barrier, connection) -> None:
+    """Use real listening children in place of SSH in a separate CLI process."""
+    config = MN5Config(remote_user="alice", local_port=port)
+    state = StateStore(root)
+    manager = TunnelManager(config, FakeJobs(config, state), state=state)
+    original_popen = subprocess.Popen
+
+    def listener(command, **kwargs):
+        forwarded = command[command.index("-L") + 1]
+        local_port = int(forwarded.split(":")[1])
+        return original_popen(
+            [
+                sys.executable,
+                "-c",
+                "import socket,time; s=socket.socket(); "
+                "s.bind(('127.0.0.1',int(__import__('sys').argv[1]))); "
+                "s.listen(); time.sleep(30)",
+                str(local_port),
+            ],
+            **kwargs,
+        )
+
+    with (
+        patch.object(manager, "_resolve_endpoint", return_value=("10.0.0.1", 8000)),
+        patch.object(manager, "_owns_tunnel", return_value=True),
+        patch.object(manager, "probe_local", return_value=(True, ["model"])),
+        patch("vec_inf.mn5.tunnel.subprocess.Popen", side_effect=listener),
+    ):
+        barrier.wait(timeout=10)
+        attachment = manager.attach("123", background=True)
+        connection.send((attachment.pid, attachment.local_port, attachment.reused))
+    connection.close()
+
+
+def test_concurrent_process_attachments_share_one_tracked_listener(tmp_path) -> None:
+    """Two simultaneous CLI/UI attachments must not orphan a second process."""
+    state = StateStore(tmp_path)
+    state.save(
+        JobRecord(job_id="123", model_name="model", remote_host="alice@alogin1.bsc.es")
+    )
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    context = multiprocessing.get_context("fork")
+    barrier = context.Barrier(2)
+    workers = []
+    connections = []
+    attachments = []
+    try:
+        for _ in range(2):
+            parent, child = context.Pipe()
+            worker = context.Process(
+                target=_concurrent_attach_worker,
+                args=(tmp_path, port, barrier, child),
+            )
+            worker.start()
+            child.close()
+            workers.append(worker)
+            connections.append(parent)
+        for connection in connections:
+            assert connection.poll(15), "Attachment did not complete"
+            attachments.append(connection.recv())
+        for worker in workers:
+            worker.join(timeout=5)
+            assert worker.exitcode == 0
+        assert len({item[0] for item in attachments}) == 1
+        assert {item[1] for item in attachments} == {port}
+        assert sorted(item[2] for item in attachments) == [False, True]
+        assert state.load("123").tunnel_pid == attachments[0][0]
+        assert not TunnelManager.port_available(port)
+    finally:
+        for worker in workers:
+            if worker.is_alive():
+                worker.terminate()
+                worker.join(timeout=5)
+        pids = {item[0] for item in attachments}
+        record = state.load("123")
+        if record.tunnel_pid:
+            pids.add(record.tunnel_pid)
+        for pid in pids:
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGTERM)
+        for connection in connections:
+            connection.close()
+
+
+def test_foreground_exit_preserves_a_replacement_tunnel(tmp_path) -> None:
+    """An old foreground waiter releases the lock and cannot erase a reconnect."""
+    config = MN5Config(remote_user="alice")
+    state = StateStore(tmp_path)
+    state.save(
+        JobRecord(job_id="123", model_name="model", remote_host=config.launch_target)
+    )
+    manager = TunnelManager(config, FakeJobs(config, state), state=state)
+    process = MagicMock(pid=4321)
+
+    def replace_tunnel():
+        with state.tunnel_locked("123"):
+            state.update("123", tunnel_pid=9876, local_port=5679)
+
+    process.wait.side_effect = replace_tunnel
+    with (
+        patch.object(manager, "_resolve_endpoint", return_value=("10.0.0.1", 8000)),
+        patch.object(manager, "_wait_until_bound"),
+        patch.object(manager, "port_available", return_value=True),
+        patch("vec_inf.mn5.tunnel.subprocess.Popen", return_value=process),
+    ):
+        manager.attach("123", background=False)
+    assert state.load("123").tunnel_pid == 9876
+    assert state.load("123").local_port == 5679
+
+
+def test_failed_tunnel_state_write_reaps_the_child(tmp_path) -> None:
+    """A spawned process cannot become unmanaged when saving its PID fails."""
+    config = MN5Config(remote_user="alice")
+    state = StateStore(tmp_path)
+    state.save(
+        JobRecord(job_id="123", model_name="model", remote_host=config.launch_target)
+    )
+    manager = TunnelManager(config, FakeJobs(config, state), state=state)
+    process = MagicMock(pid=4321)
+    process.poll.return_value = None
+    with (
+        patch.object(manager, "_resolve_endpoint", return_value=("10.0.0.1", 8000)),
+        patch.object(manager, "_wait_until_bound"),
+        patch.object(manager, "port_available", return_value=True),
+        patch.object(state, "update", side_effect=OSError("disk full")),
+        patch("vec_inf.mn5.tunnel.subprocess.Popen", return_value=process),
+        pytest.raises(OSError, match="disk full"),
+    ):
+        manager.attach("123", background=True)
+    process.terminate.assert_called_once()
+    process.wait.assert_called_once()
+    assert state.load("123").tunnel_pid is None

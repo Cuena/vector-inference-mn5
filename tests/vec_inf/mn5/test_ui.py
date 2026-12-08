@@ -2,19 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import replace
 from io import StringIO
+from threading import Event
 
 import pytest
 from rich.console import Console
-from textual.widgets import Button, DataTable, Input, Static
+from textual.widgets import Button, Collapsible, DataTable, Input, Static
 
 from vec_inf.mn5.config import MN5Config
-from vec_inf.mn5.jobs import JobStatus
+from vec_inf.mn5.jobs import JobStatus, WaitCancelledError
+from vec_inf.mn5.service import SessionRefreshError
 from vec_inf.mn5.state import JobRecord
 from vec_inf.mn5.tunnel import TunnelAttachment, TunnelStatus
 from vec_inf.mn5.ui import (
     ConfirmLaunch,
     MN5App,
+    ModelConfiguration,
+    ModelDetails,
     build_launch_status,
     build_model_details,
 )
@@ -41,6 +47,7 @@ class FakeService:
             {
                 "model_name": "Small-LLM",
                 "model_family": "Small",
+                "vocab_size": 1000,
                 "model_type": "LLM",
                 "num_nodes": 1,
                 "gpus_per_node": 1,
@@ -48,16 +55,19 @@ class FakeService:
             {
                 "model_name": "Qwen-VL",
                 "model_family": "Qwen",
+                "vocab_size": 1000,
                 "model_type": "VLM",
                 "num_nodes": 1,
                 "gpus_per_node": 4,
                 "image_path": "/images/qwen.sif",
                 "env": {"TMPDIR": "/tmp"},
-                "vllm_args": {"--max-model-len": 65536},
+                "vllm_args": {"--max-model-len": 65536, "--tensor-parallel-size": 4},
             },
             {
                 "model_name": "Qwen3.8-27B",
                 "model_family": "Qwen3.8",
+                "vocab_size": 1000,
+                "vllm_args": {"--tensor-parallel-size": 4},
                 "model_type": "LLM",
                 "num_nodes": 1,
                 "gpus_per_node": 4,
@@ -217,6 +227,7 @@ async def test_ui_browses_filters_and_confirms_launch() -> None:
         await pilot.press("enter")
         assert isinstance(app.screen, ConfirmLaunch)
         assert app.screen.query_one("#confirm-tunnel", Button).has_focus
+        await pilot.press("escape")
 
 
 @pytest.mark.asyncio
@@ -306,3 +317,367 @@ async def test_session_layout_search_and_reconnect(size, monkeypatch) -> None:
         app._show_sessions([], [])
         assert app.query_one("#tunnel-action", Button).disabled
         assert app.query_one("#copy-endpoint", Button).disabled
+
+
+@pytest.mark.asyncio
+async def test_layout_adapts_when_terminal_is_resized() -> None:
+    """Lists, connection controls, and model details survive live resizing."""
+    service = FakeService()
+    service.tunnel_active = True
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test(size=(140, 42)) as pilot:
+        await app.workers.wait_for_complete()
+        for width, height in ((140, 42), (80, 24), (60, 20), (120, 28)):
+            await pilot.resize_terminal(width, height)
+            app.action_focus_sessions()
+            await pilot.pause()
+            panel = app.query_one("#session-pane")
+            assert panel.region.bottom <= app.query_one("#operation-bar").region.y
+            for selector in (
+                "#tunnel-action",
+                "#disconnect-tunnel",
+                "#copy-endpoint",
+                "#refresh-sessions",
+            ):
+                button = app.query_one(selector, Button)
+                assert panel.region.contains_region(button.region)
+            await pilot.click("#copy-endpoint")
+            app.action_focus_models()
+            await pilot.pause()
+            assert app.query_one("#details-pane").display == (width >= 110)
+            if width < 110:
+                await pilot.click("#model-details")
+                assert isinstance(app.screen, ModelDetails)
+                await pilot.press("escape")
+            assert app._selected_model()["model_name"] == "Qwen-VL"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("size", [(60, 20), (80, 24), (120, 40)])
+async def test_launch_dialog_keeps_all_choices_visible(size) -> None:
+    """A small terminal scrolls the summary while keeping every action available."""
+    app = MN5App(FakeService())  # type: ignore[arg-type]
+    async with app.run_test(size=size) as pilot:
+        await app.workers.wait_for_complete()
+        app.action_confirm_launch()
+        await pilot.pause()
+        dialog = app.screen.query_one("#confirm-dialog")
+        for selector in ("#confirm-tunnel", "#confirm-only", "#confirm-cancel"):
+            button = app.screen.query_one(selector, Button)
+            assert dialog.content_region.contains_region(button.region)
+        await pilot.click("#confirm-cancel")
+        assert not isinstance(app.screen, ConfirmLaunch)
+
+
+class WaitingService(FakeService):
+    """Hold readiness polling until the user stops the local wait."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.wait_started = Event()
+
+    def launch(self, model_name, *, progress=None):
+        """Return a new tracked job without contacting Slurm."""
+        self.job = JobRecord(
+            job_id="44057239",
+            model_name=model_name,
+            remote_host=self.config.launch_target,
+        )
+        return self.job
+
+    def wait(self, job_id, *, progress=None, cancel_event=None):
+        """Report a queued job and wait for cooperative cancellation."""
+        if progress:
+            progress(
+                JobStatus(
+                    job_id=job_id,
+                    model_name=self.job.model_name,
+                    slurm_state="PENDING",
+                    server_state="UNKNOWN",
+                    reason="Resources",
+                )
+            )
+        self.wait_started.set()
+        if cancel_event is not None and cancel_event.wait(5):
+            raise WaitCancelledError
+        raise TimeoutError("Test did not stop readiness polling")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("new_launch", [False, True])
+async def test_stop_waiting_keeps_job_and_allows_reconnecting(new_launch) -> None:
+    """Stopping a local wait unlocks controls and never opens or closes a tunnel."""
+    service = WaitingService()
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test(size=(80, 24)) as pilot:
+        await app.workers.wait_for_complete()
+        if new_launch:
+            app._confirmed(service.models()[1], "tunnel")
+        else:
+            app.action_focus_sessions()
+            app.action_attach_selected()
+        assert await asyncio.to_thread(service.wait_started.wait, 2)
+        await pilot.pause()
+        assert app.query_one("#stop-waiting", Button).display
+        assert "Queued on MN5" in _rendered_text(
+            app.query_one("#connection-summary", Static)
+        )
+        assert app._selected_job().job_id == service.job.job_id
+        await pilot.click("#stop-waiting")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert "WAIT STOPPED" in _rendered_text(app.query_one("#launch-status", Static))
+        assert not app._busy
+        assert not app.query_one("#stop-waiting", Button).display
+        assert service.attached_job_id is None
+        assert service.closed_job_id is None
+        service.wait = lambda *args, **kwargs: FakeService.wait(
+            service, *args, **kwargs
+        )
+        app.action_attach_selected()
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert service.attached_job_id == service.job.job_id
+
+
+@pytest.mark.asyncio
+async def test_session_selection_and_stale_refresh_preserve_other_tunnels() -> None:
+    """Refresh keeps the selected job and old snapshots cannot undo an operation."""
+    service = FakeService()
+    service.tunnel_active = True
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test() as pilot:
+        await app.workers.wait_for_complete()
+        other = JobRecord(
+            job_id="44057239",
+            model_name="Small-LLM",
+            remote_host=service.config.launch_target,
+        )
+        app._show_sessions([service.job, other], service.list_tunnels())
+        jobs = app.query_one("#jobs", DataTable)
+        jobs.move_cursor(row=1)
+        await pilot.pause()
+        app._show_sessions([other, service.job], service.list_tunnels())
+        assert app._selected_job().job_id == other.job_id
+        assert app.query_one("#disconnect-tunnel", Button).disabled
+        revision = app._session_revision
+        app._set_busy(True)
+        app._apply_session_refresh(revision, [], [], None)
+        assert jobs.row_count == 2
+        assert service.job.job_id in app._tunnels_by_job
+        app._set_busy(False)
+
+
+@pytest.mark.asyncio
+async def test_tunnel_failure_offers_retry_without_claiming_the_job_failed(
+    monkeypatch,
+) -> None:
+    """A local connection failure keeps the remote job identity and recovery path."""
+    service = FakeService()
+
+    def fail_attach(*args, **kwargs):
+        raise RuntimeError("SSH connection refused")
+
+    monkeypatch.setattr(service, "attach", fail_attach)
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test() as pilot:
+        await app.workers.wait_for_complete()
+        app.action_focus_sessions()
+        app.action_attach_selected()
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        output = _rendered_text(app.query_one("#launch-status", Static))
+        assert "TUNNEL ERROR" in output
+        assert "SSH connection refused" in output
+        assert "attach 44057238" in output
+        assert not app.query_one("#tunnel-action", Button).disabled
+        assert service.closed_job_id is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("partial_snapshot", [False, True])
+async def test_failed_refresh_invalidates_connected_state_and_allows_cleanup(
+    monkeypatch, partial_snapshot
+) -> None:
+    """A failed scheduler lookup cannot resurrect a closed tunnel or healthy badge."""
+    service = FakeService()
+    service.tunnel_active = True
+    app = MN5App(service)  # type: ignore[arg-type]
+
+    def fail_refresh(limit=None):
+        if partial_snapshot:
+            raise SessionRefreshError(
+                "squeue failed",
+                [service.job] if service.tunnel_active else [],
+                service.list_tunnels(),
+            )
+        raise RuntimeError("squeue failed")
+
+    async with app.run_test() as pilot:
+        app.action_focus_sessions()
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert "Connected" in _rendered_text(
+            app.query_one("#connection-summary", Static)
+        )
+        app._set_launch_status("TUNNEL ACTIVE", job_id=service.job.job_id)
+        await pilot.pause()
+        monkeypatch.setattr(service, "list_sessions", fail_refresh)
+        await pilot.click("#refresh-sessions")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert "Status unavailable" in _rendered_text(
+            app.query_one("#connection-summary", Static)
+        )
+        assert "STATUS UNAVAILABLE" in _rendered_text(
+            app.query_one("#launch-status", Static)
+        )
+        assert "Unverified" in app.query_one("#jobs", DataTable).get_row_at(0)[1].plain
+        assert app.query_one("#copy-endpoint", Button).disabled
+        assert app.query_one("#tunnel-action", Button).disabled
+        assert not app.query_one("#disconnect-tunnel", Button).disabled
+        app.action_attach_selected()
+        assert service.attached_job_id is None
+
+        await pilot.click("#disconnect-tunnel")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert service.closed_job_id == service.job.job_id
+        assert service.job.job_id not in app._tunnels_by_job
+        assert app.query_one("#disconnect-tunnel", Button).disabled
+        assert "Connected" not in _rendered_text(
+            app.query_one("#connection-summary", Static)
+        )
+        monkeypatch.setattr(service, "list_sessions", lambda limit=None: ([], []))
+        await pilot.click("#refresh-sessions")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert app.query_one("#jobs", DataTable).row_count == 0
+        assert app._session_error is None
+
+
+@pytest.mark.asyncio
+async def test_finished_job_with_leftover_tunnel_is_not_connected() -> None:
+    """Even a responding API cannot prove that its original Slurm job is active."""
+    service = FakeService()
+    service.tunnel_active = True
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test() as pilot:
+        app.action_focus_sessions()
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        tunnel = replace(service.list_tunnels()[0], job_active=False)
+        app._set_launch_status("TUNNEL ACTIVE", job_id=service.job.job_id)
+        app._show_sessions([service.job], [tunnel])
+        await pilot.pause()
+        summary = _rendered_text(app.query_one("#connection-summary", Static))
+        assert "Job no longer active in Slurm" in summary
+        assert "Connected" not in summary
+        assert "JOB INACTIVE" in _rendered_text(app.query_one("#launch-status", Static))
+        assert app.query_one("#tunnel-action", Button).disabled
+        assert app.query_one("#copy-endpoint", Button).disabled
+        assert not app.query_one("#disconnect-tunnel", Button).disabled
+        await pilot.press("enter")
+        assert service.attached_job_id is None
+
+
+@pytest.mark.asyncio
+async def test_initial_scheduler_failure_preserves_local_tunnel_cleanup(monkeypatch):
+    """A fresh UI can close an observed local tunnel while Slurm is unreachable."""
+    service = FakeService()
+    service.tunnel_active = True
+
+    def fail_refresh(limit=None):
+        raise SessionRefreshError(
+            "SSH unavailable", [service.job], service.list_tunnels()
+        )
+
+    monkeypatch.setattr(service, "list_sessions", fail_refresh)
+    app = MN5App(service)  # type: ignore[arg-type]
+    async with app.run_test() as pilot:
+        app.action_focus_sessions()
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert "Status unavailable" in _rendered_text(
+            app.query_one("#connection-summary", Static)
+        )
+        assert not app.query_one("#disconnect-tunnel", Button).disabled
+        assert app.query_one("#copy-endpoint", Button).disabled
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("size", [(80, 24), (120, 40)])
+async def test_configuration_sections_expand_with_mouse_and_keyboard(size) -> None:
+    """Resources stay visible while optional sections work in both detail views."""
+    app = MN5App(FakeService())  # type: ignore[arg-type]
+    async with app.run_test(size=size) as pilot:
+        await app.workers.wait_for_complete()
+        if size[0] < 110:
+            app.action_model_details()
+        await pilot.pause()
+        details = app.screen.query_one(ModelConfiguration)
+        sections = list(details.query(Collapsible))
+        assert [section.title for section in sections] == [
+            "Paths",
+            "Environment",
+            "vLLM arguments",
+        ]
+        assert all(section.collapsed for section in sections)
+        assert "GPUs / node" in _rendered_text(
+            details.query_one(".detail-summary", Static)
+        )
+        paths = sections[0]
+        paths.query_one("CollapsibleTitle").focus()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert not paths.collapsed
+        path_content = paths.query_one(".detail-section", Static)
+        assert path_content.region.height > 0
+        assert "/images/qwen.sif" in _rendered_text(path_content)
+        await pilot.press("enter")
+        await pilot.pause()
+        assert paths.collapsed
+        assert path_content.region.height == 0
+        await pilot.click(sections[1].query_one("CollapsibleTitle"))
+        await pilot.pause()
+        assert not sections[1].collapsed
+        assert "TMPDIR" in _rendered_text(
+            sections[1].query_one(".detail-section", Static)
+        )
+        if isinstance(app.screen, ModelDetails):
+            await pilot.press("escape")
+        table = app.query_one("#models", DataTable)
+        table.focus()
+        await pilot.press("enter")
+        assert isinstance(app.screen, ConfirmLaunch)
+        await pilot.press("escape")
+
+
+@pytest.mark.asyncio
+async def test_configuration_does_not_keep_stale_sections_after_search() -> None:
+    """Changing models resets disclosures and an empty search hides old details."""
+    app = MN5App(FakeService())  # type: ignore[arg-type]
+    async with app.run_test(size=(120, 40)) as pilot:
+        await app.workers.wait_for_complete()
+        details = app.query_one("#details", ModelConfiguration)
+        paths = details.query_one(Collapsible)
+        paths.collapsed = False
+        app.query_one("#filter", Input).value = "small"
+        await pilot.pause()
+        assert paths.collapsed
+        assert "Small-LLM" in _rendered_text(
+            details.query_one(".detail-summary", Static)
+        )
+        assert "qwen.sif" not in _rendered_text(
+            paths.query_one(".detail-section", Static)
+        )
+        app.query_one("#filter", Input).value = "no-matching-model"
+        await pilot.pause()
+        assert all(not section.display for section in details.query(Collapsible))
+        assert "No matching models" in _rendered_text(
+            details.query_one(".detail-summary", Static)
+        )
+        app.query_one("#filter", Input).value = "qwen-vl"
+        await pilot.pause()
+        assert all(section.display for section in details.query(Collapsible))
+        assert all(section.collapsed for section in details.query(Collapsible))

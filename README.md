@@ -1,126 +1,98 @@
 # Vector Inference for MareNostrum 5
 
-This repository launches containerized vLLM and SGLang inference servers as
-Slurm jobs on BSC MareNostrum 5. It provides one local command,
-`vec-inf-mn5`, for configuration, source deployment, model submission, readiness,
-and SSH tunnels.
-
-The local command talks to the MN5 login and transfer nodes. Inference itself
-runs inside the configured Singularity image on compute nodes.
-
-## Requirements
-
-- Python 3.10 or newer and [uv](https://docs.astral.sh/uv/) locally
-- `uv` available on `alogin4.bsc.es` (BSC VPN or on-site access required)
-- SSH access to `alogin1.bsc.es`, `alogin4.bsc.es`, and `transfer1.bsc.es`
-- access to the configured MN5 Slurm account and shared model/image paths
-- `ssh` and `rsync` installed locally
+Launch and manage containerized inference servers on BSC MareNostrum 5 with
+`vec-inf-mn5`. The local CLI and terminal interface handle configuration, source
+deployment, Slurm submission, readiness and SSH tunnels. Inference and benchmarks
+run in Slurm compute allocations.
 
 ## First use
 
+You need Python 3.10+, [uv](https://docs.astral.sh/uv/), `git`, `ssh` and `rsync`
+locally; non-interactive BSC SSH access; an authorized Slurm account; and access
+to the shared images and weights. Remote environment installation requires `uv`
+on `alogin4.bsc.es` and BSC VPN or on-site access.
+
 ```bash
-git clone git@github.com:Cuena/vector-inference-mn5.git
+git clone https://github.com/Cuena/vector-inference-mn5.git
 cd vector-inference-mn5
 uv sync --frozen
 uv run vec-inf-mn5 setup --sync
-```
-
-`setup` asks for your BSC username, writes the ignored `mn5.local.yaml` with
-mode `0600`, synchronizes this checkout to MN5, creates the locked remote
-Python environment, and runs diagnostics. Use `vec-inf-mn5 config` to see all
-resolved paths and defaults.
-
-## Launch a model
-
-```bash
 uv run vec-inf-mn5 models
 uv run vec-inf-mn5 launch Llama-3.2-3B-Instruct --tunnel
 ```
 
-The second command submits a Slurm job, waits for the HTTP health endpoint, and
-opens `http://127.0.0.1:5678/v1`. Exiting a launcher or foreground tunnel never
-cancels the Slurm job.
+Setup prompts for your BSC username, writes the ignored `mn5.local.yaml` with
+mode `0600`, deploys source, creates the locked remote launcher environment, and
+runs diagnostics. The default account is `bsc70`; pass `--account YOUR_ACCOUNT`
+to setup if needed. Images and model weights must already be provisioned.
+See [onboarding](docs/onboarding.md) for SSH prerequisites, offline setup, request
+examples and recovery after an interrupted setup.
 
-Attach to an existing inference job and inspect locally managed tunnels:
+Launch prints the local API URL, normally `http://127.0.0.1:5678/v1`. It chooses
+the next free port when needed. Closing a tunnel or exiting the launcher leaves
+the Slurm job running; cancel the allocation explicitly when finished.
 
 ```bash
 uv run vec-inf-mn5 recent
 uv run vec-inf-mn5 attach JOB_ID
 uv run vec-inf-mn5 tunnels
 uv run vec-inf-mn5 close-tunnel JOB_ID
+ssh YOUR_BSC_USER@alogin1.bsc.es scancel JOB_ID
 ```
 
-Each job can have its own managed tunnel. Automatic ports start at `5678` and
-advance to the next free port, so two models can remain available at `5678` and
-`5679`. Attach is idempotent for an already healthy job. `close-tunnel JOB_ID`
-closes one local connection; omitting the ID closes all managed tunnels. Neither
-operation cancels a Slurm job.
-
-Generic Slurm inspection, logs, and cancellation intentionally stay outside
-this project. Use `slurm-launcher jobs`, `slurm-launcher job-show JOB_ID`,
-`slurm-launcher job-log JOB_ID`, or normal MN5 commands such as `squeue`,
-`sacct`, and `scancel` over SSH.
-
-For the interactive model launcher:
+For the interactive model launcher and session manager:
 
 ```bash
 uv run vec-inf-mn5 ui
 ```
 
-Filter and select a model, inspect its effective MN5 resources, runtime paths,
-environment, and engine arguments, then confirm **Launch + tunnel** or
-**Launch only**. The normal keyboard flow is Enter to select and Enter to
-confirm launch with a tunnel.
+Launch synchronizes runtime source changes automatically. Source uploads use
+`transfer1`; `alogin4` is contacted only when launcher dependencies changed or
+the remote `.venv` is missing. Use `uv run vec-inf-mn5 sync` to deploy explicitly.
 
-The **Sessions & tunnels** tab (`t`) gives connections their own workspace.
-Select a session and press Enter or **Open tunnel** to wait for readiness and
-connect. Enter on a healthy connection leaves it open. Use **Reconnect** for an
-unresponsive tunnel, **Copy endpoint** for its local API URL (requires terminal
-clipboard support), and **Disconnect** to close only that local connection.
-**Refresh sessions** (`r`) checks current health and preserves the selection.
-All active tracked sessions are shown, including every managed tunnel.
+## Models and requests
 
-Return to **Models** with `m`, or press `/` to search. The status area keeps the
-current operation and Slurm job ID visible across tabs. Quitting while it waits
-stops only the local wait; submitted jobs and detached tunnels keep running.
+The verified catalog has five vLLM profiles: two distinct DeepSeek V4.1 Flash
+checkpoints, Llama-3.2-3B-Instruct (chat only), Kimi-K2.6 (text only, EAGLE3),
+and gpt-oss-120b-0109. Resources, image versions, evidence and limitations are
+listed in [configuration](docs/configuration.md#serving-catalog).
+Trial recipes require explicit `--experimental` selection. There is no team
+default model; choose a name or set `default_model` in local YAML.
 
-The TUI uses the same automatic source synchronization as the CLI. It links to
-the relevant `slurm-launcher job-show` and `job-log` commands instead of
-duplicating cluster-wide job inspection or log management.
+Set `VEC_INF_API_KEY` before launch to protect the endpoint. Request clients must
+use the same key; the tool does not store it in local YAML or local job state.
+The [request examples](examples/README.md) use the local tunnel and read this
+variable automatically.
 
-Before submission, `launch` compares the local and deployed source fingerprints
-and automatically synchronizes when they differ. An explicit `vec-inf-mn5 sync`
-remains available when you want to deploy without launching.
+## Benchmarks
 
-Code and model-catalog changes only use `transfer1`. `alogin4` is contacted
-only when `pyproject.toml` or `uv.lock` changed, or the remote `.venv` is missing.
-
-## Authentication
-
-Set `VEC_INF_API_KEY` in the local environment before launch to protect the
-inference server. It is forwarded to the submitted job but is not written to
-`mn5.local.yaml` or local job state.
+Run a reproducible workload inside one allocation, without a tunnel:
 
 ```bash
-export VEC_INF_API_KEY='your-secret'
-uv run vec-inf-mn5 launch MODEL --tunnel
-curl -H "Authorization: Bearer $VEC_INF_API_KEY" http://127.0.0.1:5678/v1/models
+uv run vec-inf-mn5 bench run DeepSeek-V4.1-Flash-1017 \
+  --suite examples/benchmarks/deepseek.yaml --wait
 ```
 
-See the [documentation](docs/index.md) for configuration, command semantics,
-and troubleshooting.
+See [benchmarking](docs/benchmarking.md) for workload settings, trial overrides,
+dependency requirements and bounded experiment workflows. The
+[results ledger](docs/benchmark-results.md) preserves failures and comparison
+limits. Model notes in `docs/` retain decisions and evidence; [AGENTS.md](AGENTS.md)
+describes the experiment record requirements.
 
-For the upgraded DeepSeek, Qwen3.8, and Nemotron Super profiles, see the
-[vLLM 0.30 migration notes](docs/configuration.md#vllm-0300-migration-2026-09-22)
-for the required Singularity image, model settings, and MN5 validation steps.
+## Documentation and development
 
-## Development
+Start with the [documentation index](docs/index.md),
+[command reference](docs/commands.md) and [troubleshooting](docs/troubleshooting.md).
+Generic Slurm inspection and cancellation use Slurm over SSH or the separately
+installed `slurm-launcher` tool.
 
 ```bash
-uv sync --frozen --group dev
+uv sync --frozen --group dev --group docs
 uv run pytest
 uv run ruff check .
 uv run mypy vec_inf/mn5
+uv run mkdocs build --strict
 ```
 
-This MN5 adaptation retains the original project's MIT license.
+See [contributing](docs/contributing.md) for the development workflow. This MN5
+adaptation retains the original project's MIT license.

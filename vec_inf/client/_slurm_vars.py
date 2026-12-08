@@ -13,20 +13,21 @@ from typing_extensions import Literal
 _PATH_VAR_PATTERN = re.compile(r"\$(\w+)|\$\{(\w+)(?::-([^}]*))?\}")
 
 
-def expand_path_placeholders(value: str) -> str:
+def expand_path_placeholders(value: str, environ: dict[str, str] | None = None) -> str:
     """Expand env placeholders in path-like config values.
 
     Supports ``$VAR``, ``${VAR}``, and ``${VAR:-default}`` forms. Expansion is
     applied repeatedly so defaults can themselves contain other placeholders.
     """
+    environment = os.environ if environ is None else environ
 
     def _replace(match: re.Match[str]) -> str:
         simple_var = match.group(1)
         braced_var = match.group(2)
         default_value = match.group(3)
         var_name = simple_var or braced_var or ""
-        if var_name in os.environ:
-            return os.environ[var_name]
+        if var_name in environment:
+            return environment[var_name]
         if default_value is not None:
             return default_value
         return match.group(0)
@@ -37,6 +38,10 @@ def expand_path_placeholders(value: str) -> str:
         if next_value == expanded:
             break
         expanded = next_value
+    if environ is not None:
+        if expanded == "~" or expanded.startswith("~/"):
+            return environment.get("HOME", "~") + expanded[1:]
+        return expanded
     return os.path.expanduser(expanded)
 
 
@@ -113,10 +118,6 @@ IMAGE_PATH = {
 # Extract containerization info
 CONTAINER_LOAD_CMD = _config["containerization"]["module_load_cmd"]
 CONTAINER_MODULE_NAME = _config["containerization"]["module_name"]
-CUDA_COMPAT_SHIM_DEFAULT: bool = bool(
-    (_config.get("containerization") or {}).get("cuda_compat_shim_default", False)
-)
-
 # Extract limits
 MAX_GPUS_PER_NODE = _config["limits"]["max_gpus_per_node"]
 MAX_NUM_NODES = _config["limits"]["max_num_nodes"]

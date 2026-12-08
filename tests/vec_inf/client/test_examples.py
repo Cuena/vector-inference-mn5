@@ -1,99 +1,41 @@
-"""Tests to verify the API examples function properly."""
+"""Exercise the shipped request examples without network or inference."""
 
+import runpy
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from vec_inf.client import ModelStatus, ModelType, VecInfClient
+
+EXAMPLES_ROOT = Path(__file__).resolve().parents[3] / "examples"
+PYTHON_EXAMPLES = sorted(EXAMPLES_ROOT.glob("inference/**/*.py"))
 
 
-@pytest.fixture
-def mock_client():
-    """Create a mocked VecInfClient."""
-    client = MagicMock(spec=VecInfClient)
+@pytest.mark.parametrize("example", PYTHON_EXAMPLES, ids=lambda path: path.stem)
+@pytest.mark.parametrize("explicit_model", [None, "selected-model"])
+def test_request_example_uses_tunnel_and_served_model(
+    example: Path, explicit_model: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Examples honor connection settings and discover only when needed."""
+    monkeypatch.setenv("VEC_INF_BASE_URL", "http://127.0.0.1:5679/v1")
+    monkeypatch.setenv("VEC_INF_API_KEY", "test-key")
+    if explicit_model:
+        monkeypatch.setenv("VEC_INF_MODEL", explicit_model)
+    else:
+        monkeypatch.delenv("VEC_INF_MODEL", raising=False)
+    client = MagicMock()
+    client.models.list.return_value.data[0].id = "served-model"
 
-    # Set up mock responses
-    mock_model1 = MagicMock()
-    mock_model1.name = "test-model"
-    mock_model1.family = "test-family"
-    mock_model1.type = ModelType.LLM
+    with patch("openai.OpenAI", return_value=client) as factory:
+        runpy.run_path(str(example))
 
-    mock_model2 = MagicMock()
-    mock_model2.name = "test-model-2"
-    mock_model2.family = "test-family-2"
-    mock_model2.type = ModelType.VLM
-
-    client.list_models.return_value = [mock_model1, mock_model2]
-
-    launch_response = MagicMock()
-    launch_response.slurm_job_id = "123456"
-    launch_response.model_name = "Meta-Llama-3.1-8B-Instruct"
-    client.launch_model.return_value = launch_response
-
-    status_response = MagicMock()
-    status_response.status = ModelStatus.READY
-    status_response.base_url = "http://gpu123:8080/v1"
-    client.wait_until_ready.return_value = status_response
-
-    metrics_response = MagicMock()
-    metrics_response.metrics = {"throughput": "10.5"}
-    client.get_metrics.return_value = metrics_response
-
-    return client
-
-
-@pytest.mark.skipif(
-    not (
-        Path(__file__).parent.parent.parent.parent
-        / "examples"
-        / "api"
-        / "basic_usage.py"
-    ).exists(),
-    reason="Example file not found",
-)
-def test_api_usage_example():
-    """Test the basic API usage example."""
-    example_path = (
-        Path(__file__).parent.parent.parent.parent
-        / "examples"
-        / "api"
-        / "basic_usage.py"
+    factory.assert_called_once_with(
+        base_url="http://127.0.0.1:5679/v1", api_key="test-key"
     )
-
-    # Create a mock client
-    mock_client = MagicMock(spec=VecInfClient)
-
-    # Set up mock responses
-    mock_model = MagicMock()
-    mock_model.name = "Meta-Llama-3.1-8B-Instruct"
-    mock_model.type = ModelType.LLM
-    mock_client.list_models.return_value = [mock_model]
-
-    launch_response = MagicMock()
-    launch_response.slurm_job_id = "123456"
-    mock_client.launch_model.return_value = launch_response
-
-    status_response = MagicMock()
-    status_response.status = ModelStatus.READY
-    status_response.base_url = "http://gpu123:8080/v1"
-    mock_client.wait_until_ready.return_value = status_response
-
-    metrics_response = MagicMock()
-    metrics_response.metrics = {"throughput": "10.5"}
-    mock_client.get_metrics.return_value = metrics_response
-
-    # Mock the VecInfClient class
-    with (
-        patch("vec_inf.client.VecInfClient", return_value=mock_client),
-        patch("builtins.print"),
-        example_path.open() as f,
-    ):
-        exec(f.read())
-
-    # Verify the client methods were called
-    mock_client.list_models.assert_called_once()
-    mock_client.launch_model.assert_called_once()
-    mock_client.wait_until_ready.assert_called_once()
-    mock_client.get_metrics.assert_called_once()
-    mock_client.shutdown_model.assert_called_once()
+    if explicit_model:
+        client.models.list.assert_not_called()
+    else:
+        client.models.list.assert_called_once_with()
+    requests = [call for call in client.mock_calls if call[0].endswith(".create")]
+    assert len(requests) == 1
+    assert requests[0].kwargs["model"] == (explicit_model or "served-model")

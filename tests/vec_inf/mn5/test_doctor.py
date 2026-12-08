@@ -76,7 +76,6 @@ def test_doctor_omits_install_host_and_fixed_cluster_tools() -> None:
     assert remote.targets.count(config.transfer_target) == 1
 
 
-
 def test_doctor_uses_model_weights_directory_override() -> None:
     """A launch-profile alias should validate the checkpoint it actually uses."""
     config = MN5Config(remote_user="alice")

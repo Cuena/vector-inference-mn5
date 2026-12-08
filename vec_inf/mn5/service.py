@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from typing import Any, Callable
 
 import yaml  # type: ignore[import-untyped]
 
-from vec_inf.mn5.config import ENVIRONMENT_CONFIG_PATH, MODEL_CONFIG_PATH, MN5Config
+from vec_inf.benchmark.spec import BenchmarkSuite
+from vec_inf.client._resolution import resolve_launch_config
+from vec_inf.client.config import ModelConfig
+from vec_inf.mn5.benchmark import BenchmarkManager
+from vec_inf.mn5.config import (
+    ENVIRONMENT_CONFIG_PATH,
+    EXPERIMENTAL_MODEL_CONFIG_PATH,
+    MODEL_CONFIG_PATH,
+    MN5Config,
+)
 from vec_inf.mn5.doctor import Check, Doctor
 from vec_inf.mn5.jobs import JobManager, JobStatus
 from vec_inf.mn5.remote import CommandError, RemoteRunner
@@ -18,30 +28,46 @@ from vec_inf.mn5.tunnel import TunnelAttachment, TunnelManager, TunnelStatus
 
 
 def resolve_model_profile(model: dict[str, Any], config: MN5Config) -> dict[str, Any]:
-    """Merge one catalog entry with the MN5 site and user defaults."""
+    """Resolve a catalog entry with the serving policies and remote user paths."""
     environment = (
         yaml.safe_load(ENVIRONMENT_CONFIG_PATH.read_text(encoding="utf-8")) or {}
     )
-    values = {**environment.get("default_args", {}), **model}
-    values["account"] = config.account
-    values["work_dir"] = config.work_dir
+    values = {
+        **{
+            key: value
+            for key, value in environment.get("default_args", {}).items()
+            if value != ""
+        },
+        **model,
+        "account": config.account,
+        "work_dir": config.work_dir,
+    }
+    resolved = resolve_launch_config(
+        ModelConfig.model_validate(
+            values,
+            context={
+                "project_root": config.checkout,
+                "environ": {
+                    "HOME": f"/home/bsc/{config.remote_user}",
+                    "USER": config.remote_user,
+                },
+            },
+        )
+    )
+    # Paths in this preview refer to the remote checkout, not this laptop.
+    resolved["src_dir"] = f"{config.checkout}/vec_inf"
+    return resolved
 
-    paths = environment.get("paths", {})
-    image_key = "sglang_image_path" if model.get("sglang_args") else "vllm_image_path"
-    values["image_path"] = str(
-        model.get("image_path")
-        or paths.get(image_key)
-        or paths.get("image_path")
-        or "-"
-    )
-    weights_parent = str(values.get("model_weights_parent_dir", ""))
-    weights_name = str(
-        model.get("model_weights_dir_name") or model.get("model_name", "")
-    )
-    values["model_weights_path"] = (
-        f"{weights_parent.rstrip('/')}/{weights_name}" if weights_parent else "-"
-    )
-    return values
+
+class SessionRefreshError(CommandError):
+    """A scheduler lookup failed after local tunnels were inspected."""
+
+    def __init__(
+        self, detail: str, jobs: list[JobRecord], tunnels: list[TunnelStatus]
+    ) -> None:
+        super().__init__(detail)
+        self.jobs = jobs
+        self.tunnels = tunnels
 
 
 class MN5Service:
@@ -59,6 +85,9 @@ class MN5Service:
         self.state = StateStore(state_root)
         self.repository = RepositorySync(config, self.remote, repo_root)
         self.jobs = JobManager(config, self.remote, self.state, self.repository)
+        self.benchmarks = BenchmarkManager(
+            config, self.remote, self.state, self.repository, self.jobs
+        )
         self.tunnels = TunnelManager(config, self.jobs, self.remote, self.state)
         self.doctor = Doctor(config, self.remote, self.repository)
 
@@ -77,7 +106,24 @@ class MN5Service:
                 item for item in self.models() if item["model_name"] == model_name
             )
         except StopIteration as exc:
-            raise ValueError(f"Unknown MN5 model: {model_name}") from exc
+            raise ValueError(
+                f"Unknown verified MN5 model: {model_name}. Check `models --experimental`."
+            ) from exc
+
+    def experimental_models(self) -> list[dict[str, Any]]:
+        """List candidates without exposing them in the normal serving menu."""
+        payload = yaml.safe_load(EXPERIMENTAL_MODEL_CONFIG_PATH.read_text()) or {}
+        return [
+            {"model_name": name, **values}
+            for name, values in payload.get("models", {}).items()
+        ]
+
+    def experimental_model(self, model_name: str) -> dict[str, Any]:
+        """Require an explicitly selected candidate from the experimental catalog."""
+        for model in self.experimental_models():
+            if model["model_name"] == model_name:
+                return model
+        raise ValueError(f"Unknown experimental MN5 model: {model_name}")
 
     def resolved_model(self, model_name: str) -> dict[str, Any]:
         """Return the effective profile submitted after site defaults."""
@@ -87,22 +133,61 @@ class MN5Service:
         """Synchronize source and the locked remote environment."""
         return self.repository.sync(progress=progress)
 
-    def diagnose(self, model_name: str | None = None) -> list[Check]:
+    def diagnose(
+        self, model_name: str | None = None, *, experimental: bool = False
+    ) -> list[Check]:
         """Run local and remote checks."""
         if model_name:
-            self.model(model_name)
+            if experimental:
+                self.experimental_model(model_name)
+            else:
+                self.model(model_name)
         return self.doctor.run(model_name)
 
     def launch(
         self,
         model_name: str,
         progress: Callable[[str], None] | None = None,
+        *,
+        experimental: bool = False,
     ) -> JobRecord:
         """Synchronize changed source when needed, then submit a model."""
-        self.model(model_name)
+        if experimental:
+            self.experimental_model(model_name)
+        else:
+            self.model(model_name)
         if not self.repository.synchronized():
             self.sync(progress=progress)
+        if experimental:
+            return self.jobs.launch(
+                model_name,
+                require_sync=False,
+                config_path=f"{self.config.remote_config_dir}/experimental-models.yaml",
+            )
         return self.jobs.launch(model_name, require_sync=False)
+
+    def benchmark(
+        self,
+        model_name: str,
+        suite: BenchmarkSuite,
+        overrides: dict[str, Any],
+        *,
+        dry_run: bool = False,
+        experimental: bool = False,
+        progress: Callable[[str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Reuse the deployment workflow for a single bounded benchmark trial."""
+        if experimental:
+            self.experimental_model(model_name)
+        else:
+            self.model(model_name)
+        if not self.repository.synchronized():
+            self.sync(progress=progress)
+        if experimental:
+            return self.benchmarks.run(
+                model_name, suite, overrides, dry_run=dry_run, experimental=True
+            )
+        return self.benchmarks.run(model_name, suite, overrides, dry_run=dry_run)
 
     def wait(
         self,
@@ -139,17 +224,21 @@ class MN5Service:
     ) -> tuple[list[JobRecord], list[TunnelStatus]]:
         """Return active tracked jobs and every locally managed tunnel."""
         records = self.state.list()
-        tunnels = self.tunnels.statuses()
-        tunnel_ids = {tunnel.job_id for tunnel in tunnels}
-        untunneled_ids = [
-            record.job_id for record in records if record.job_id not in tunnel_ids
-        ]
+        local_tunnels = self.tunnels.statuses()
         try:
-            active_ids = self.jobs.active_job_ids(untunneled_ids)
-        except CommandError:
-            if not tunnel_ids:
-                raise
-            active_ids = set()
+            active_ids = self.jobs.active_job_ids([record.job_id for record in records])
+        except CommandError as exc:
+            local_ids = {tunnel.job_id for tunnel in local_tunnels}
+            raise SessionRefreshError(
+                str(exc),
+                [record for record in records if record.job_id in local_ids],
+                local_tunnels,
+            ) from exc
+        tunnels = [
+            replace(tunnel, job_active=tunnel.job_id in active_ids)
+            for tunnel in local_tunnels
+        ]
+        tunnel_ids = {tunnel.job_id for tunnel in tunnels}
         visible_ids = active_ids | tunnel_ids
         sessions = [record for record in records if record.job_id in visible_ids]
         return sessions[:limit], tunnels

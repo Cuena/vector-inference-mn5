@@ -70,7 +70,13 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
 {key_line}exec {quoted}
 """
 
-    def launch(self, model_name: str, *, require_sync: bool = True) -> JobRecord:
+    def launch(
+        self,
+        model_name: str,
+        *,
+        require_sync: bool = True,
+        config_path: str | None = None,
+    ) -> JobRecord:
         """Submit a model and persist its local job index."""
         if require_sync and not self.repository.synchronized():
             raise CommandError(
@@ -90,6 +96,8 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
             self.config.work_dir,
         ]
         api_key = os.getenv("VEC_INF_API_KEY")
+        if config_path:
+            command.extend(["--config", config_path])
         result = self.remote.script(
             self.config.launch_target,
             self._core_script(command, api_key=api_key),

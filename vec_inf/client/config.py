@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import Any, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from vec_inf.client._slurm_vars import (
     DEFAULT_ARGS,
@@ -34,10 +34,15 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _resolve_special_path_tokens(value: str) -> str:
+def _resolve_special_path_tokens(
+    value: str, context: dict[str, Any] | None = None
+) -> str:
     """Resolve repo-relative tokens and simple env placeholders."""
+    context = context or {}
     if value.startswith(MN5_PATH_PREFIX):
         relative = value.removeprefix(MN5_PATH_PREFIX)
+        if context.get("project_root"):
+            return str(Path(context["project_root"]) / relative)
         packaged = (
             Path(__file__).resolve().parents[1] / "config" / "marenostrum5" / relative
         )
@@ -45,7 +50,7 @@ def _resolve_special_path_tokens(value: str) -> str:
             return str(packaged)
         return str(_repo_root() / relative)
     if "$" in value or "~" in value:
-        return expand_path_placeholders(value)
+        return expand_path_placeholders(value, context.get("environ"))
     return value
 
 
@@ -109,7 +114,7 @@ class ModelConfig(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="ignore", str_strip_whitespace=True, validate_default=True, frozen=True
+        extra="forbid", str_strip_whitespace=True, validate_default=True, frozen=True
     )
 
     model_name: str = Field(..., min_length=3, pattern=r"^[a-zA-Z0-9\-_\.]+$")
@@ -229,37 +234,41 @@ class ModelConfig(BaseModel):
         default_factory=list,
         description="Environment variable names to unset in generated sbatch script",
     )
-    cuda_compat_shim: Optional[bool] = Field(
-        default=None,
-        description=("Enable host-side CUDA compat shim bind for container runs."),
-    )
-    cuda_compat_shim_source: Optional[str] = Field(
-        default=None,
-        description="Source path for libcuda.so.1 when cuda_compat_shim is enabled.",
-    )
 
     @field_validator("log_dir", "model_weights_parent_dir", mode="before")
     @classmethod
-    def _expand_path_fields(cls, value: Any) -> Any:
+    def _expand_path_fields(cls, value: Any, info: ValidationInfo) -> Any:
         """Expand environment placeholders in path fields."""
         if value is None:
             return value
-        return Path(_resolve_special_path_tokens(str(value)))
+        return Path(_resolve_special_path_tokens(str(value), info.context))
 
-    @field_validator(
-        "work_dir", "venv", "image_path", "cuda_compat_shim_source", mode="before"
-    )
+    @field_validator("work_dir", "venv", "image_path", mode="before")
     @classmethod
-    def _expand_string_paths(cls, value: Any) -> Any:
+    def _expand_string_paths(cls, value: Any, info: ValidationInfo) -> Any:
         """Expand environment placeholders in string-based path fields."""
         if value is None:
             return value
         text = str(value)
-        return _resolve_special_path_tokens(text)
+        return _resolve_special_path_tokens(text, info.context)
+
+    @field_validator("bind", mode="before")
+    @classmethod
+    def _expand_bind_sources(cls, value: Any, info: ValidationInfo) -> Any:
+        """Resolve each host source while preserving destinations and options."""
+        if value is None:
+            return value
+        resolved = []
+        for binding in str(value).split(","):
+            source, separator, target = binding.partition(":")
+            resolved.append(
+                _resolve_special_path_tokens(source, info.context) + separator + target
+            )
+        return ",".join(resolved)
 
     @field_validator("vllm_args", "sglang_args", mode="before")
     @classmethod
-    def _expand_engine_arg_paths(cls, value: Any) -> Any:
+    def _expand_engine_arg_paths(cls, value: Any, info: ValidationInfo) -> Any:
         """Resolve special path tokens inside engine argument dictionaries."""
         if not isinstance(value, dict):
             return value
@@ -267,7 +276,7 @@ class ModelConfig(BaseModel):
         resolved: dict[str, Any] = {}
         for key, raw_value in value.items():
             if isinstance(raw_value, str):
-                resolved[key] = _resolve_special_path_tokens(raw_value)
+                resolved[key] = _resolve_special_path_tokens(raw_value, info.context)
             else:
                 resolved[key] = raw_value
         return resolved

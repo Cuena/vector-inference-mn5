@@ -5,8 +5,44 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from vec_inf.client._resolution import resolve_launch_config
 from vec_inf.client._slurm_vars import DEFAULT_ARGS
 from vec_inf.client.config import ModelConfig
+
+
+def test_unknown_model_fields_are_rejected() -> None:
+    """Reject misspelled or removed settings instead of silently ignoring them."""
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        ModelConfig(
+            model_name="test-model",
+            model_family="test-family",
+            model_type="LLM",
+            num_nodes=1,
+            gpus_per_node=1,
+            vocab_size=32000,
+            image_pth="/wrong/image.sif",
+        )
+
+
+def test_sglang_container_requires_its_own_image() -> None:
+    """A SGLang trial cannot silently select the site's vLLM image."""
+    model = ModelConfig(
+        model_name="test-model",
+        model_family="test-family",
+        model_type="LLM",
+        num_nodes=1,
+        gpus_per_node=1,
+        vocab_size=32000,
+        engine="sglang",
+        account="test-account",
+        work_dir="/tmp",
+    )
+    with pytest.raises(ValueError, match="explicit image_path"):
+        resolve_launch_config(model)
+    resolved = resolve_launch_config(
+        model.model_copy(update={"image_path": "/images/sglang.sif"})
+    )
+    assert resolved["image_path"] == "/images/sglang.sif"
 
 
 def test_gpus_per_node_defaults_from_environment() -> None:

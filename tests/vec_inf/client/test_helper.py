@@ -53,6 +53,7 @@ class TestModelLauncher:
             account="test-account",
             work_dir="/tmp/test-work",
             engine="vllm",
+            image_path="/path/to/image.sif",
             vllm_args={},
             sglang_args={},
         )
@@ -184,9 +185,9 @@ class TestModelLauncher:
         assert params["engine_args"]["--pipeline-parallel-size"] == "4"
 
     @patch("vec_inf.client._helper.utils.load_config")
-    @patch("vec_inf.client._helper.CPU_PER_GPU", 20)
-    @patch("vec_inf.client._helper.DISABLE_MEM_DIRECTIVE", True)
-    @patch("vec_inf.client._helper.MAX_CPUS_PER_TASK", 80)
+    @patch("vec_inf.client._resolution.CPU_PER_GPU", 20)
+    @patch("vec_inf.client._resolution.DISABLE_MEM_DIRECTIVE", True)
+    @patch("vec_inf.client._resolution.MAX_CPUS_PER_TASK", 80)
     def test_get_launch_params_applies_cluster_policies(
         self, mock_load_config, model_config
     ):

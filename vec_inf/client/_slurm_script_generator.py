@@ -7,7 +7,7 @@ servers in both single-node and multi-node configurations.
 import shlex
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from vec_inf.client._client_vars import SLURM_JOB_CONFIG_ARGS
 from vec_inf.client._slurm_templates import (
@@ -17,7 +17,6 @@ from vec_inf.client._slurm_templates import (
 )
 from vec_inf.client._slurm_vars import (
     CONTAINER_MODULE_NAME,
-    CUDA_COMPAT_SHIM_DEFAULT,
     IMAGE_PATH,
 )
 
@@ -40,17 +39,14 @@ class SlurmScriptGenerator:
         self.engine = params.get("engine", "vllm")
         self.is_multinode = int(self.params["num_nodes"]) > 1
         self.use_container = self.params["venv"] == CONTAINER_MODULE_NAME
+        if self.use_container and not (
+            params.get("image_path") or IMAGE_PATH[self.engine]
+        ):
+            raise ValueError(
+                f"An explicit image_path is required for {self.engine} containers"
+            )
         self.additional_binds = (
             f",{self.params['bind']}" if self.params.get("bind") else ""
-        )
-        raw_cuda_shim = self.params.get("cuda_compat_shim")
-        if raw_cuda_shim is None:
-            self.cuda_compat_shim_enabled = bool(CUDA_COMPAT_SHIM_DEFAULT)
-        else:
-            self.cuda_compat_shim_enabled = self._parse_bool(raw_cuda_shim)
-        self.cuda_compat_shim_source = str(
-            self.params.get("cuda_compat_shim_source")
-            or "/usr/local/cuda-12.9/compat/lib.real/libcuda.so.1"
         )
         model_weights_dir_name = str(
             self.params.get("model_weights_dir_name") or self.params["model_name"]
@@ -59,34 +55,6 @@ class SlurmScriptGenerator:
             Path(self.params["model_weights_parent_dir"], model_weights_dir_name)
         )
         self.env_str = self._generate_env_str()
-
-    @staticmethod
-    def _parse_bool(value: Any) -> bool:
-        if isinstance(value, bool):
-            return value
-        if value is None:
-            return False
-        if isinstance(value, int):
-            return bool(value)
-        return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
-
-    def _cuda_compat_shim_bind(self) -> str:
-        if not self.use_container or not self.cuda_compat_shim_enabled:
-            return ""
-        bind_value = str(self.params.get("bind") or "")
-        if ":/usr/local/cuda/compat/lib" in bind_value:
-            return ""
-        return ",$HOME/cuda_shim:/usr/local/cuda/compat/lib"
-
-    def _cuda_compat_shim_setup_lines(self) -> list[str]:
-        if not self.use_container or not self.cuda_compat_shim_enabled:
-            return []
-        return [
-            'mkdir -p "$HOME/cuda_shim"',
-            f'cuda_shim_src="{self.cuda_compat_shim_source}"',
-            'cp -f "$cuda_shim_src" "$HOME/cuda_shim/libcuda.so.1" || true',
-            'ln -sf libcuda.so.1 "$HOME/cuda_shim/libcuda.so" || true',
-        ]
 
     def _container_env_reset_lines(self) -> list[str]:
         if not self.use_container:
@@ -115,17 +83,20 @@ class SlurmScriptGenerator:
         if self.use_container:
             # Format for container: --env KEY1=VAL1,KEY2=VAL2
             env_pairs = [f"{key}={val}" for key, val in env_dict.items()]
+            container_defaults = (
+                ("VLLM_HOST_IP", "${VLLM_HOST_IP:-}"),
+                ("HOST_IP", "${HOST_IP:-}"),
+                ("RAY_ADDRESS", "${RAY_ADDRESS:-}"),
+                ("RAY_NODE_IP_ADDRESS", "${RAY_NODE_IP_ADDRESS:-}"),
+                ("RAY_OVERRIDE_NODE_IP_ADDRESS", "${RAY_OVERRIDE_NODE_IP_ADDRESS:-}"),
+                ("NCCL_IB_DISABLE", "${NCCL_IB_DISABLE:-}"),
+                ("NCCL_IB_GID_INDEX", "${NCCL_IB_GID_INDEX:-}"),
+                ("NCCL_DEBUG", "INFO"),
+            )
             env_pairs.extend(
-                [
-                    "VLLM_HOST_IP=${VLLM_HOST_IP:-}",
-                    "HOST_IP=${HOST_IP:-}",
-                    "RAY_ADDRESS=${RAY_ADDRESS:-}",
-                    "RAY_NODE_IP_ADDRESS=${RAY_NODE_IP_ADDRESS:-}",
-                    "RAY_OVERRIDE_NODE_IP_ADDRESS=${RAY_OVERRIDE_NODE_IP_ADDRESS:-}",
-                    "NCCL_IB_DISABLE=${NCCL_IB_DISABLE:-}",
-                    "NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-}",
-                    "NCCL_DEBUG=INFO",
-                ]
+                f"{key}={val}"
+                for key, val in container_defaults
+                if key not in env_dict
             )
             return f"--env {','.join(env_pairs)}"
         # Format for shell: export KEY1=VAL1\nexport KEY2=VAL2
@@ -173,6 +144,31 @@ class SlurmScriptGenerator:
         """
         script_content = []
         script_content.append(self._generate_shebang())
+        if self.params.get("benchmark"):
+            if self.engine != "vllm" or (self.is_multinode and not self.use_container):
+                raise ValueError(
+                    "Benchmarks require vLLM; multinode benchmarks require a container"
+                )
+            script_content.append(
+                "\n".join(
+                    [
+                        "set -eo pipefail",
+                        "benchmark_cleanup() {",
+                        "    result=$?",
+                        "    trap - EXIT",
+                        '    for pid in $(jobs -pr); do kill -TERM "$pid" 2>/dev/null || true; done',
+                        '    exit "$result"',
+                        "}",
+                        "trap benchmark_cleanup EXIT",
+                        "trap 'exit 143' TERM",
+                        "trap 'exit 130' INT",
+                        'if [ -n "${VEC_INF_API_KEY:-}" ]; then',
+                        '    export SINGULARITYENV_VEC_INF_API_KEY="$VEC_INF_API_KEY"',
+                        '    export APPTAINERENV_VEC_INF_API_KEY="$VEC_INF_API_KEY"',
+                        "fi",
+                    ]
+                )
+            )
         script_content.append(self._generate_server_setup())
         script_content.append(self._generate_launch_cmd())
         return "\n".join(script_content)
@@ -227,9 +223,6 @@ class SlurmScriptGenerator:
         if self.use_container:
             work_dir = str(self.params.get("work_dir", str(Path.home())))
             server_script.append("\n".join(SLURM_SCRIPT_TEMPLATE["container_setup"]))
-            cuda_shim_setup = self._cuda_compat_shim_setup_lines()
-            if cuda_shim_setup:
-                server_script.append("\n".join(cuda_shim_setup))
             container_env_reset = self._container_env_reset_lines()
             if container_env_reset:
                 server_script.append("\n".join(container_env_reset))
@@ -242,7 +235,6 @@ class SlurmScriptGenerator:
                     work_dir=work_dir,
                     model_weights_path=self.model_weights_path,
                     additional_binds=self.additional_binds,
-                    cuda_compat_shim_bind=self._cuda_compat_shim_bind(),
                 )
             )
         else:
@@ -257,7 +249,7 @@ class SlurmScriptGenerator:
         )
 
         if self.is_multinode and self.engine == "vllm":
-            template_key = (
+            template_key: Literal["multinode_vllm_common", "multinode_vllm"] = (
                 "multinode_vllm_common" if self.use_container else "multinode_vllm"
             )
             server_setup_str = "\n".join(
@@ -287,12 +279,42 @@ class SlurmScriptGenerator:
             )
         server_script.append(server_setup_str)
         server_script.append("\n".join(SLURM_SCRIPT_TEMPLATE["find_server_port"]))
-        server_script.append(
-            "\n".join(SLURM_SCRIPT_TEMPLATE["write_to_json"]).format(
-                log_dir=self.params["log_dir"], model_name=self.params["model_name"]
-            )
-        )
+        server_script.append(self._write_serving_config())
         return "\n".join(server_script)
+
+    def _write_serving_config(self) -> str:
+        """Update pre-staged benchmark metadata without a submission/start race."""
+        json_lines = list(SLURM_SCRIPT_TEMPLATE["write_to_json"])
+        if benchmark := self.params.get("benchmark"):
+            json_lines[0] = "json_path=" + shlex.quote(benchmark["config_path"])
+            index = json_lines.index('payload["server_address"] = server_address')
+            json_lines.insert(
+                index + 1, 'payload["slurm_job_id"] = os.environ["SLURM_JOB_ID"]'
+            )
+            return "\n".join(json_lines)
+        return "\n".join(json_lines).format(
+            log_dir=self.params["log_dir"], model_name=self.params["model_name"]
+        )
+
+    def _benchmark_command_lines(self, server_lines: list[str]) -> list[str]:
+        """Own the server and client in the same step/container allocation."""
+        benchmark = self.params["benchmark"]
+        arguments = [
+            "python3",
+            benchmark["runner_path"],
+            "--request",
+            benchmark["request_path"],
+            "--config",
+            benchmark["config_path"],
+            "--output",
+            benchmark["results_dir"],
+        ]
+        return [
+            shlex.join(arguments) + " \\",
+            '    --base-url "http://${head_node_ip}:${server_port_number}" \\',
+            "    -- \\",
+            *server_lines,
+        ]
 
     def _generate_launch_cmd(self) -> str:
         """Generate the inference server launch command.
@@ -367,6 +389,7 @@ class SlurmScriptGenerator:
                 )
             )
 
+        command_offset = len(launch_cmd)
         launch_cmd.append(
             "\n".join(SLURM_SCRIPT_TEMPLATE["launch_cmd"]["vllm"]).format(
                 model_weights_path=self.model_weights_path,
@@ -396,6 +419,10 @@ class SlurmScriptGenerator:
         ):
             launch_cmd.append("    --distributed-executor-backend ray \\")
 
+        if self.params.get("benchmark"):
+            launch_cmd[command_offset:] = self._benchmark_command_lines(
+                launch_cmd[command_offset:]
+            )
         return "\n".join(launch_cmd).rstrip(" \\")
 
     def _generate_multinode_vllm_container_launch_cmd(self) -> str:
@@ -415,6 +442,8 @@ class SlurmScriptGenerator:
         head_script = f"{runtime_dir}/head_vllm.sh"
 
         vllm_lines = self._vllm_serve_command_lines()
+        if self.params.get("benchmark"):
+            vllm_lines = self._benchmark_command_lines(vllm_lines)
 
         launch_cmd = [
             "\n# Start Ray head and vLLM in the same head-node container",
@@ -438,6 +467,10 @@ class SlurmScriptGenerator:
             'export RAY_NODE_IP_ADDRESS="$head_node_ip"',
             'export RAY_OVERRIDE_NODE_IP_ADDRESS="$head_node_ip"',
             'export RAY_ADDRESS="$head_node_ip:$head_node_port"',
+            "if ! command -v ray >/dev/null 2>&1; then",
+            '    echo "[ERROR] Ray is missing from this container. Use an image with ray[default] installed for multinode vLLM." >&2',
+            "    exit 127",
+            "fi",
             'echo "Starting Ray HEAD at $head_node_ip:$head_node_port"',
             (
                 'ray start --head --node-ip-address="$head_node_ip" '
@@ -462,6 +495,11 @@ class SlurmScriptGenerator:
             "head_vllm_pid=$!",
             "for _ in $(seq 1 120); do",
             '    if [ -f "$head_ready_file" ]; then break; fi',
+            '    if ! kill -0 "$head_vllm_pid" 2>/dev/null; then',
+            '        wait "$head_vllm_pid" || exit "$?"',
+            '        echo "[ERROR] Ray head exited before becoming ready." >&2',
+            "        exit 1",
+            "    fi",
             "    sleep 1",
             "done",
             'if [ ! -f "$head_ready_file" ]; then',
@@ -512,7 +550,10 @@ class SlurmScriptGenerator:
             '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'
         )
 
-        if "--distributed-executor-backend" not in self.params["engine_args"]:
+        if (
+            self.is_multinode
+            and "--distributed-executor-backend" not in self.params["engine_args"]
+        ):
             lines.append("    --distributed-executor-backend ray \\")
 
         lines[-1] = lines[-1].rstrip(" \\")
@@ -568,8 +609,12 @@ class SlurmScriptGenerator:
         Path
             Path to the generated Slurm script file.
         """
+        if benchmark := self.params.get("benchmark"):
+            script_path = Path(benchmark["run_dir"]) / "benchmark.sbatch"
+            script_path.write_text(self._generate_script_content())
+            return script_path
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        script_path: Path = (
+        script_path = (
             Path(self.params["log_dir"])
             / f"launch_{self.params['model_name']}_{timestamp}.sbatch"
         )

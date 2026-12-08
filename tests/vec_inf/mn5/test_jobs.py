@@ -107,6 +107,7 @@ def test_active_job_ids_uses_one_squeue_lookup(tmp_path: Path) -> None:
 
     assert active == {"12345", "34567"}
 
+
 def test_active_job_ids_does_not_query_finished_ids_directly(tmp_path: Path) -> None:
     """A finished tracked job is an empty queue result, not a refresh failure."""
     config = MN5Config(remote_user="alice")
@@ -120,7 +121,6 @@ def test_active_job_ids_does_not_query_finished_ids_directly(tmp_path: Path) -> 
     )
 
     assert manager.active_job_ids(["23456"]) == set()
-
 
 
 def test_launch_records_job_without_owning_its_lifetime(tmp_path: Path) -> None:

@@ -1,5 +1,7 @@
 """Unit tests for slurm script generator component in the vec_inf.client module."""
 
+import os
+import subprocess
 import tempfile
 from pathlib import Path
 from unittest.mock import mock_open, patch
@@ -10,15 +12,11 @@ from vec_inf.client._slurm_script_generator import (
     BatchSlurmScriptGenerator,
     SlurmScriptGenerator,
 )
-from vec_inf.client._slurm_vars import CONTAINER_MODULE_NAME, CUDA_COMPAT_SHIM_DEFAULT
+from vec_inf.client._slurm_vars import CONTAINER_MODULE_NAME
 
 
 class TestSlurmScriptGenerator:
     """Tests for SlurmScriptGenerator class."""
-
-    def test_mn5_cuda_compat_shim_default_is_disabled(self):
-        """MN5 should not inject the CUDA compat shim unless a model opts in."""
-        assert CUDA_COMPAT_SHIM_DEFAULT is False
 
     @pytest.fixture
     def basic_params(self):
@@ -62,7 +60,6 @@ class TestSlurmScriptGenerator:
                 "venv": CONTAINER_MODULE_NAME,
                 "work_dir": "/path/to/workdir",
                 "bind": "/scratch:/scratch,/data:/data",
-                "cuda_compat_shim": False,
                 "env": {
                     "CACHE_DIR": "/cache",
                     "MY_VAR": "5",
@@ -71,18 +68,6 @@ class TestSlurmScriptGenerator:
             }
         )
         return singularity
-
-    @pytest.fixture
-    def singularity_params_cuda_shim(self, singularity_params):
-        """Generate singularity params with CUDA compat shim enabled."""
-        params = singularity_params.copy()
-        params.update(
-            {
-                "cuda_compat_shim": True,
-                "cuda_compat_shim_source": "/usr/local/cuda-12.9/compat/lib.real/libcuda.so.1",
-            }
-        )
-        return params
 
     @pytest.fixture
     def temp_log_dir(self):
@@ -146,6 +131,23 @@ class TestSlurmScriptGenerator:
             "NCCL_IB_DISABLE=${NCCL_IB_DISABLE:-},"
             "NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-},NCCL_DEBUG=INFO"
         )
+
+    def test_init_singularity_preserves_explicit_nccl_overrides(
+        self, singularity_params
+    ):
+        """Explicit NCCL env keys must not be overwritten by container defaults."""
+        params = singularity_params.copy()
+        params["env"] = {
+            **singularity_params["env"],
+            "NCCL_IB_GID_INDEX": "0",
+            "NCCL_DEBUG": "WARN",
+        }
+        generator = SlurmScriptGenerator(params)
+
+        assert "NCCL_IB_GID_INDEX=0" in generator.env_str
+        assert "NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-}" not in generator.env_str
+        assert "NCCL_DEBUG=WARN" in generator.env_str
+        assert "NCCL_DEBUG=INFO" not in generator.env_str
 
     def test_init_singularity_no_bind(self, basic_params):
         """Test Singularity initialization without additional binds."""
@@ -236,41 +238,6 @@ class TestSlurmScriptGenerator:
             "/dev,/tmp,/path/to/workdir,/path/to/workdir/.vec-inf-cache:$HOME/.cache"
         ) in setup
 
-    def test_generate_server_setup_singularity_cuda_shim_default(
-        self, singularity_params
-    ):
-        """Test CUDA compat shim default behavior for container runs."""
-        params = singularity_params.copy()
-        params.pop("cuda_compat_shim", None)
-        params.pop("cuda_compat_shim_source", None)
-
-        generator = SlurmScriptGenerator(params)
-        setup = generator._generate_server_setup()
-
-        if CUDA_COMPAT_SHIM_DEFAULT:
-            assert 'mkdir -p "$HOME/cuda_shim"' in setup
-            assert "$HOME/cuda_shim:/usr/local/cuda/compat/lib" in setup
-        else:
-            assert 'mkdir -p "$HOME/cuda_shim"' not in setup
-            assert "$HOME/cuda_shim:/usr/local/cuda/compat/lib" not in setup
-        assert "unset LD_PRELOAD" in setup
-        assert "unset SINGULARITYENV_LD_LIBRARY_PATH" in setup
-        assert "unset APPTAINERENV_LD_LIBRARY_PATH" in setup
-
-    def test_generate_server_setup_singularity_with_cuda_shim(
-        self, singularity_params_cuda_shim
-    ):
-        """Test CUDA compat shim is injected when enabled."""
-        generator = SlurmScriptGenerator(singularity_params_cuda_shim)
-        setup = generator._generate_server_setup()
-
-        assert 'mkdir -p "$HOME/cuda_shim"' in setup
-        assert 'cp -f "$cuda_shim_src" "$HOME/cuda_shim/libcuda.so.1" || true' in setup
-        assert "$HOME/cuda_shim:/usr/local/cuda/compat/lib" in setup
-        assert "unset LD_PRELOAD" in setup
-        assert "unset SINGULARITYENV_LD_LIBRARY_PATH" in setup
-        assert "unset APPTAINERENV_LD_LIBRARY_PATH" in setup
-
     def test_generate_server_setup_unset_env_vars(self, singularity_params):
         """Test configured env vars are unset in generated setup."""
         params = singularity_params.copy()
@@ -311,6 +278,59 @@ class TestSlurmScriptGenerator:
         assert "ray start --head" in launch_cmd
         assert "Starting HEAD and vLLM at $head_node" in launch_cmd
         assert 'wait "$head_vllm_pid"' in launch_cmd
+
+    def test_multinode_head_reports_missing_ray(self, multinode_params, tmp_path):
+        """A missing Ray runtime should explain the image prerequisite."""
+        params = {**multinode_params, "venv": CONTAINER_MODULE_NAME}
+        launch = SlurmScriptGenerator(params)._generate_launch_cmd()
+        head = launch.split("<<'VEC_INF_HEAD_SCRIPT'\n", 1)[1].split(
+            "\nVEC_INF_HEAD_SCRIPT", 1
+        )[0]
+        script = tmp_path / "head.sh"
+        script.write_text(head)
+        empty_bin = tmp_path / "bin"
+        empty_bin.mkdir()
+        result = subprocess.run(
+            [
+                "/bin/bash",
+                str(script),
+                "127.0.0.1",
+                "6379",
+                "4",
+                "ready",
+                "workers",
+                "8000",
+            ],
+            env={**os.environ, "PATH": str(empty_bin)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 127
+        assert "Ray is missing from this container" in result.stderr
+        assert "ray[default]" in result.stderr
+
+    def test_multinode_head_failure_skips_readiness_timeout(
+        self, multinode_params, tmp_path
+    ):
+        """A failed head process must exit without waiting the full timeout."""
+        params = {**multinode_params, "venv": CONTAINER_MODULE_NAME}
+        launch = SlurmScriptGenerator(params)._generate_launch_cmd()
+        wait_loop = (
+            "for _ in $(seq 1 120); do"
+            + launch.split("for _ in $(seq 1 120); do", 1)[1].split(
+                "\n# Start Ray worker nodes", 1
+            )[0]
+        )
+        result = subprocess.run(
+            ["/bin/bash", "-c", "(exit 127) &\nhead_vllm_pid=$!\n" + wait_loop],
+            env={**os.environ, "head_ready_file": str(tmp_path / "absent")},
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        assert result.returncode == 127
 
     def test_generate_launch_cmd_sglang(self, basic_params):
         """Test SGLang launch command generation."""
@@ -402,6 +422,7 @@ class TestSlurmScriptGenerator:
         """Test SGLang launch command with Singularity container."""
         sglang_params = singularity_params.copy()
         sglang_params["engine"] = "sglang"
+        sglang_params["image_path"] = "/path/to/sglang.sif"
         sglang_params["engine_args"] = {
             "--context-length": "8192",
             "--tensor-parallel-size": "4",

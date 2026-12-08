@@ -1,5 +1,6 @@
 """Tests for the utility functions in the vec-inf client."""
 
+import json
 import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -7,6 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
+from vec_inf.client._slurm_vars import expand_path_placeholders
 from vec_inf.client._utils import (
     MODEL_READY_SIGNATURE,
     find_matching_dirs,
@@ -165,10 +167,10 @@ def test_model_health_check_request_exception():
         assert result == ("FAILED", "Connection error")
 
 
-def test_load_config_default_only():
-    """Test loading the actual default configuration file from the filesystem."""
+def test_load_config_explicitly_includes_experimental_recipes():
+    """Explicit catalog inspection can include preserved experimental recipes."""
     try:
-        configs = load_config()
+        configs = load_config(include_experimental=True)
     except Exception:
         # Skip if config file has issues (e.g., mem-per-node vs mem_per_node)
         pytest.skip("Config loading failed, may need YAML key normalization")
@@ -193,14 +195,14 @@ def test_load_config_default_only():
 def test_load_config_mn5_profile_includes_lightweight_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The MN5 profile should expose the wizard's lightweight smoke-test model."""
+    """The experimental catalog retains the lightweight smoke-test recipe."""
     mn5_config_dir = (
         Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
     )
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     assert "Llama-3.2-3B-Instruct" in config_map
@@ -208,23 +210,22 @@ def test_load_config_mn5_profile_includes_lightweight_model(
     assert config_map["Llama-3.2-3B-Instruct"].num_nodes == 1
 
 
-def test_load_config_mn5_v030_profiles_use_stock_image(
+def test_load_config_mn5_v031_profiles_use_stock_image(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The profiles promoted to v0.30 should share the unpatched CUDA 13 SIF."""
+    """The profiles promoted to v0.31 should share the unpatched CUDA 13 SIF."""
     mn5_config_dir = (
         Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
     )
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
-    expected_image = "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+    expected_image = "/gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130.sif"
     for model_name in (
         "DeepSeek-V4-Flash-0731",
-        "DeepSeek-V4.1-Flash",
         "NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
         "Qwen3.8-27B",
         "Qwen3.8-27B-Latency",
@@ -243,7 +244,7 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     qwen = {model.model_name: model for model in configs}["Qwen3.8-27B"]
     assert qwen.model_family == "Qwen3.8"
@@ -254,7 +255,7 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     assert qwen.gpus_per_node == 4
     assert qwen.num_nodes == 1
     assert qwen.image_path == (
-        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130.sif"
     )
     assert qwen.vllm_args.get("--tensor-parallel-size") == 4
     assert qwen.vllm_args.get("--max-model-len") == 262144
@@ -264,16 +265,14 @@ def test_load_config_mn5_profile_includes_qwen38_throughput_profile(
     assert qwen.vllm_args.get("--tool-call-parser") == "qwen3_coder"
     assert "--speculative-config" not in qwen.vllm_args
     assert qwen.vllm_args.get("--config", "").endswith(
-        "compilation_configs/hybrid_multi_seq_v030.yaml"
+        "compilation_configs/hybrid_multi_seq_v031.yaml"
     )
 
-    latency = {model.model_name: model for model in configs}[
-        "Qwen3.8-27B-Latency"
-    ]
+    latency = {model.model_name: model for model in configs}["Qwen3.8-27B-Latency"]
     assert latency.model_weights_dir_name == "Qwen3.8-27B"
     assert latency.gpus_per_node == 4
     assert latency.image_path == qwen.image_path
-    assert latency.bind == "/home/bsc/$USER"
+    assert latency.bind == expand_path_placeholders("/home/bsc/$USER")
     assert "patches/" not in latency.bind
     assert latency.vllm_args.get("--performance-mode") == "interactivity"
     assert latency.vllm_args.get("--speculative-config") == (
@@ -292,7 +291,7 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     deepseek = config_map["DeepSeek-V4-Flash"]
@@ -323,8 +322,7 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash(
     assert "DRAFT_MODEL" not in deepseek.env
     assert "DeepSeek-V4-Flash-speculator.dflash" not in deepseek.bind
     assert (
-        deepseek.image_path
-        == "/gpfs/projects/bsc70/hpai/storage/data/heka/"
+        deepseek.image_path == "/gpfs/projects/bsc70/hpai/storage/data/heka/"
         "singularity/vllm/vllm_0260_cu13.sif"
     )
 
@@ -339,7 +337,7 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash_0731(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     deepseek_0731_v0271 = config_map["DeepSeek-V4-Flash-0731-v0271"]
@@ -347,36 +345,34 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash_0731(
     assert deepseek_0731_v0271.model_weights_dir_name == "DeepSeek-V4-Flash-0731"
     assert deepseek_0731_v0271.vllm_args.get("--enable-chunked-prefill") is True
     assert deepseek_0731_v0271.vllm_args.get("--speculative-config") == (
-        '{"method":"dspark","num_speculative_tokens":7,'
-        '"draft_sample_method":"greedy"}'
+        '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
     )
     assert deepseek_0731_v0271.env.get("PYTHONPATH") == (
         "$HOME/.vec-inf-overlays/deep-gemm-2.5.0-torch2.13"
     )
     # 0.27.1 ships the de6ec294ef07 fix upstream; the profile no longer binds a
     # patch overlay.
-    assert deepseek_0731_v0271.bind == "/home/bsc/$USER"
+    assert deepseek_0731_v0271.bind == expand_path_placeholders("/home/bsc/$USER")
     assert "de6ec294" not in deepseek_0731_v0271.bind
     assert deepseek_0731_v0271.image_path == (
         "/gpfs/scratch/bsc70/singularity/vllm_openai_0.27.1-cu130.sif"
     )
 
     deepseek_0731 = config_map["DeepSeek-V4-Flash-0731"]
-    assert deepseek_0731.model_variant == "Flash-0731-v0.30.0"
+    assert deepseek_0731.model_variant == "Flash-0731-v0.31.0"
     assert deepseek_0731.model_weights_dir_name == "DeepSeek-V4-Flash-0731"
     assert deepseek_0731.gpus_per_node == 4
     assert deepseek_0731.num_nodes == 1
     assert deepseek_0731.qos == "acc_debug"
     assert deepseek_0731.time == "02:00:00"
     assert deepseek_0731.image_path == (
-        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.30.0-cu130.sif"
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130.sif"
     )
-    assert deepseek_0731.bind == "/home/bsc/$USER"
+    assert deepseek_0731.bind == expand_path_placeholders("/home/bsc/$USER")
     assert "PYTHONPATH" not in deepseek_0731.env
     assert "patches/" not in deepseek_0731.bind
     assert deepseek_0731.vllm_args.get("--speculative-config") == (
-        '{"method":"dspark","num_speculative_tokens":7,'
-        '"draft_sample_method":"greedy"}'
+        '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
     )
     assert deepseek_0731.vllm_args.get("--max-model-len") == 196608
     assert deepseek_0731.vllm_args.get("--max-num-batched-tokens") == 8192
@@ -403,40 +399,54 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash_0731(
 def test_load_config_mn5_profile_includes_deepseek_v41_flash(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The MN5 catalog should expose the safe V4.1 text bring-up profile."""
+    """The V4.1 default uses the measured eight-GPU DSpark3 Atomic configuration."""
     mn5_config_dir = (
         Path(__file__).resolve().parents[3] / "vec_inf" / "config" / "marenostrum5"
     )
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
-    deepseek_v41 = {model.model_name: model for model in configs}[
-        "DeepSeek-V4.1-Flash"
-    ]
+    catalog = {model.model_name: model for model in configs}
+    deepseek_v41 = catalog["DeepSeek-V4.1-Flash"]
     assert deepseek_v41.model_family == "DeepSeek-V4.1"
-    assert deepseek_v41.model_variant == "Flash-Text-v0.30.0"
+    assert deepseek_v41.model_variant == "Flash-Text-v0.31.0-TP8-DSpark3-Atomic"
     assert deepseek_v41.model_type == "LLM"
     assert deepseek_v41.model_weights_dir_name == "DeepSeek-V4.1-Flash"
     assert deepseek_v41.vocab_size == 129280
     assert deepseek_v41.gpus_per_node == 4
-    assert deepseek_v41.num_nodes == 4
+    assert deepseek_v41.num_nodes == 2
     assert deepseek_v41.image_path == (
-        "/gpfs/scratch/bsc70/singularity/"
-        "vllm_openai_0.30.0-cu130.sif"
+        "/gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130-ray.sif"
     )
     assert deepseek_v41.env.get("VLLM_ENGINE_READY_TIMEOUT_S") == "3600"
     assert deepseek_v41.env.get("VLLM_USE_RUST_FRONTEND") == "1"
+    assert deepseek_v41.env.get("VLLM_MARLIN_USE_ATOMIC_ADD") == "1"
+    assert deepseek_v41.env.get("VLLM_ALLREDUCE_USE_SYMM_MEM") == "0"
+    assert deepseek_v41.env.get("VLLM_ALLREDUCE_USE_FLASHINFER") == "0"
     assert deepseek_v41.vllm_args.get("--distributed-executor-backend") == "ray"
-    assert deepseek_v41.vllm_args.get("--tensor-parallel-size") == 16
+    assert deepseek_v41.vllm_args.get("--tensor-parallel-size") == 8
+    assert deepseek_v41.vllm_args.get("--pipeline-parallel-size") == 1
     assert deepseek_v41.vllm_args.get("--enable-expert-parallel") is True
     assert deepseek_v41.vllm_args.get("--language-model-only") is True
     assert deepseek_v41.vllm_args.get("--max-model-len") == 262144
+    assert deepseek_v41.vllm_args.get("--max-num-batched-tokens") == 4096
     assert deepseek_v41.vllm_args.get("--tokenizer-mode") == "deepseek_v41"
     assert deepseek_v41.vllm_args.get("--reasoning-parser") == "deepseek_v41"
     assert deepseek_v41.vllm_args.get("--tool-call-parser") == "deepseek_v41"
-    assert "--speculative-config" not in deepseek_v41.vllm_args
+    assert json.loads(deepseek_v41.vllm_args["--speculative-config"]) == {
+        "method": "dspark",
+        "num_speculative_tokens": 3,
+        "draft_sample_method": "greedy",
+        "enable_adaptive_verification": False,
+    }
+    # Promotion must not leak drafting/Atomic into the retained PP2 control.
+    control = catalog["DeepSeek-V4.1-Flash-PP2-Control"]
+    assert control.num_nodes == 4
+    assert control.vllm_args["--pipeline-parallel-size"] == 2
+    assert "--speculative-config" not in control.vllm_args
+    assert "VLLM_MARLIN_USE_ATOMIC_ADD" not in control.env
 
 
 def test_load_config_mn5_profile_includes_deepseek_v4_flash_dspark(
@@ -449,11 +459,9 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash_dspark(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
-    dspark = {model.model_name: model for model in configs}[
-        "DeepSeek-V4-Flash-DSpark"
-    ]
+    dspark = {model.model_name: model for model in configs}["DeepSeek-V4-Flash-DSpark"]
     assert dspark.model_variant == "Flash-DSpark"
     assert str(dspark.model_weights_parent_dir) == (
         "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models"
@@ -475,8 +483,7 @@ def test_load_config_mn5_profile_includes_deepseek_v4_flash_dspark(
         '{"use_fp4_indexer_cache":true}'
     )
     assert dspark.vllm_args.get("--speculative-config") == (
-        '{"method":"dspark","num_speculative_tokens":7,'
-        '"draft_sample_method":"greedy"}'
+        '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'
     )
     assert dspark.vllm_args.get("--enable-prefix-caching") is True
 
@@ -491,7 +498,7 @@ def test_load_config_mn5_profile_uses_gpt_oss_weights_override(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     assert "gpt-oss-120b-0109" in config_map
@@ -508,7 +515,7 @@ def test_load_config_mn5_profile_includes_gemma4_agentic_profile(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     assert "gemma-4-31B-it" in config_map
@@ -560,7 +567,7 @@ def test_default_profile_includes_qwen3_vl_video_model(
 
     with monkeypatch.context() as m:
         m.delenv("VEC_INF_CONFIG_DIR", raising=False)
-        configs = load_config(str(default_config))
+        configs = load_config(str(default_config), include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     qwen = config_map["Qwen3-VL-30B-A3B-Instruct"]
@@ -588,7 +595,7 @@ def test_load_config_mn5_profile_includes_qwen3_vl_video_model(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     qwen = config_map["Qwen3-VL-30B-A3B-Instruct"]
@@ -621,7 +628,7 @@ def test_load_config_mn5_profile_includes_qwen3_coder_next(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     assert "Qwen3-Coder-Next" in config_map
@@ -632,7 +639,7 @@ def test_load_config_mn5_profile_includes_qwen3_coder_next(
     assert qwen.model_type == "LLM"
     assert qwen.gpus_per_node == 4
     assert qwen.num_nodes == 1
-    assert qwen.bind == "/home/bsc/$USER"
+    assert qwen.bind == expand_path_placeholders("/home/bsc/$USER")
     assert qwen.vllm_args.get("--tool-call-parser") == "qwen3_coder"
 
 
@@ -646,7 +653,7 @@ def test_load_config_mn5_profile_kimi_k26_matches_k27_optimizations(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     assert "Kimi-K2.6" in config_map
@@ -690,7 +697,7 @@ def test_load_config_mn5_profile_includes_kimi_k26_video(
 
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(mn5_config_dir))
-        configs = load_config()
+        configs = load_config(include_experimental=True)
 
     config_map = {model.model_name: model for model in configs}
     kimi = config_map["Kimi-K2.6-Video"]
@@ -745,7 +752,7 @@ models:
     with monkeypatch.context() as m:
         m.setenv("VEC_INF_CONFIG_DIR", str(user_config_dir))
         try:
-            configs = load_config()
+            configs = load_config(include_experimental=True)
         except Exception:
             # Skip if config loading fails due to YAML key format issues
             pytest.skip("Config loading failed, may need YAML key normalization")

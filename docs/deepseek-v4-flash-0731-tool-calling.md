@@ -1,6 +1,8 @@
 # DeepSeek V4 Flash-0731 tool-call formatting failures
 
-Status: historical 0.27.1 investigation; release review updated 2026-09-22.
+Status: historical 0.27.1 investigation; release review updated 2026-10-07.
+These profiles are in the experimental catalog and require `--experimental`;
+current verified serving profiles are listed in [configuration](configuration.md).
 
 ## Executive conclusion
 
@@ -14,12 +16,13 @@ model profile. The configured tokenizer, reasoning parser, and tool parser are
 the correct DeepSeek V4 implementations. The failure matches an open upstream
 issue for DeepSeek-V4-Flash-0731 on vLLM 0.27.1 with DSpark enabled.
 
-## vLLM 0.30 release update
+## vLLM 0.31 release update
 
-The unversioned `DeepSeek-V4-Flash-0731` catalog profile now selects stock
-vLLM 0.30.0, keeping the same `deepseek_v4` parsers and seven-token DSpark.
+The experimental `DeepSeek-V4-Flash-0731` catalog profile selects stock
+vLLM 0.31.0, keeping the same `deepseek_v4` parsers and seven-token DSpark.
 The `-v0271` profile remains pinned for the historical setup below.
 
+See the [0.31 migration and benchmark notes](experiment-history.md#vllm-0310-migration-2026-10-07).
 The [0.30 release](https://github.com/vllm-project/vllm/releases/tag/v0.30.0)
 includes DSML recovery for missing outer wrappers
 ([#55954](https://github.com/vllm-project/vllm/pull/55954)), misspelled
@@ -32,7 +35,7 @@ contains those recovery paths.
 
 This does **not** establish that every missing quote, composite function name,
 or malformed parameter observed in August is fixed. The local traces below
-have not been replayed against a live 0.30 server. Keep client-side tool-name
+have not been replayed against a live 0.31 server. Keep client-side tool-name
 validation and repeat the streaming/multi-turn soak before declaring the
 incident resolved. The issue-status table below is dated historical evidence,
 not a current list of unmerged fixes.

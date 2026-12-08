@@ -3,7 +3,7 @@ remote_transfer_host: transfer1.bsc.es
 remote_internet_host: alogin4.bsc.es
 account: bsc70
 local_port: 5678
-default_model: Llama-3.2-3B-Instruct
+default_model: null
 job_start_timeout: 900
 server_ready_timeout: 2000
 poll_interval: 30

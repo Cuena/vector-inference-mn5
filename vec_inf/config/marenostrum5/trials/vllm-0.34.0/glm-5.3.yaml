@@ -1,0 +1,10 @@
+# Trial only: experimental GLM-5.3 TP16/MTP5, not GLM-5.3-Flash.
+# 0.33 logs selected block size 64 for the sparse MLA/indexer backends.
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+time: 00:45:00
+bind: /home/bsc/$USER
+env:
+  PYTHONPATH: null
+vllm_args:
+  --block-size: 64
+  --disable-extensible-kv-cache: true

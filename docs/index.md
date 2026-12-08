@@ -1,24 +1,21 @@
 # Vector Inference for MareNostrum 5
 
-This project provides a single local interface for deploying and operating
-OpenAI-compatible inference servers on BSC MareNostrum 5.
+Use `vec-inf-mn5` to deploy and operate inference servers on BSC MareNostrum 5.
+The CLI and terminal interface share configuration, model launch and tunnel
+management. Inference and benchmarks run inside Slurm compute allocations.
 
-## Quick start
+Start with [onboarding](onboarding.md) for prerequisites, installation, first
+launch, sending a request and releasing the allocation.
 
-```bash
-uv sync --frozen
-uv run vec-inf-mn5 setup --sync
-uv run vec-inf-mn5 launch Llama-3.2-3B-Instruct --tunnel
-```
+- [Configuration](configuration.md): local settings, verified profiles, runtime
+  paths, synchronization, state and authentication.
+- [Commands](commands.md): CLI options, tunnels and the terminal interface.
+- [Benchmarking](benchmarking.md): reproducible suites and experimental overrides.
+- [Benchmark results](benchmark-results.md): retained trials and failures with
+  workload provenance and comparison limits.
+- [Troubleshooting](troubleshooting.md): SSH, setup, synchronization and readiness.
+- [Contributing](contributing.md): local checks and architecture.
 
-The endpoint is then available at `http://127.0.0.1:5678/v1`. The Slurm job is
-independent of the local tunnel: closing the terminal or tunnel does not cancel
-the job.
-
-Use these pages next:
-
-- [Configuration](configuration.md) explains tracked defaults, local settings,
-  derived paths, state, and environment variables.
-- [Commands](commands.md) documents model launch and tunnel management.
-- [Troubleshooting](troubleshooting.md) covers SSH, synchronization, queues,
-  startup, and tunnels.
+Per-model notes retain measured results and serving decisions. The dated
+[experiment history](experiment-history.md) records earlier configurations and
+image provenance separately from the current setup instructions.

@@ -8,7 +8,7 @@ import os
 import re
 import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -63,11 +63,11 @@ class StateStore:
         self.jobs_dir.chmod(0o700)
 
     @contextmanager
-    def _locked(self, job_id: str) -> Iterator[None]:
-        """Serialize record changes across CLI and TUI processes."""
+    def _file_lock(self, job_id: str, suffix: str) -> Iterator[None]:
+        """Hold one job-scoped advisory file lock."""
         self._path(job_id)
         self._ensure_directories()
-        lock_path = self.jobs_dir / f"{job_id}.lock"
+        lock_path = self.jobs_dir / f"{job_id}.{suffix}"
         descriptor = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
@@ -75,6 +75,14 @@ class StateStore:
                 yield
             finally:
                 fcntl.flock(handle, fcntl.LOCK_UN)
+
+    def _locked(self, job_id: str) -> AbstractContextManager[None]:
+        """Serialize record changes across CLI and TUI processes."""
+        return self._file_lock(job_id, "lock")
+
+    def tunnel_locked(self, job_id: str) -> AbstractContextManager[None]:
+        """Serialize tunnel lifecycle operations independently of record writes."""
+        return self._file_lock(job_id, "tunnel.lock")
 
     def _save_unlocked(self, record: JobRecord) -> None:
         path = self._path(record.job_id)

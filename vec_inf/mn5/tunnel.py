@@ -38,7 +38,7 @@ class TunnelAttachment:
 
 @dataclass(frozen=True)
 class TunnelStatus:
-    """Locally observable state for a managed tunnel."""
+    """Local tunnel health and optional scheduler verification."""
 
     job_id: str
     model_name: str
@@ -46,6 +46,7 @@ class TunnelStatus:
     pid: int
     healthy: bool
     served_models: tuple[str, ...]
+    job_active: bool | None = None
 
     @property
     def state(self) -> str:
@@ -151,9 +152,39 @@ class TunnelManager:
         self, job_id: str, port: int | None = None, background: bool = False
     ) -> TunnelAttachment:
         """Open or reuse this job's managed tunnel without affecting other jobs."""
+        with self.state.tunnel_locked(job_id):
+            attachment, process = self._attach_locked(job_id, port, background)
+        if process is None or background:
+            return attachment
+        try:
+            process.wait()
+        except KeyboardInterrupt:
+            self._terminate(process)
+        finally:
+            with self.state.tunnel_locked(job_id):
+                current = self.state.load_optional(job_id)
+                if current is not None and current.tunnel_pid == process.pid:
+                    self.state.update(job_id, local_port=None, tunnel_pid=None)
+        return attachment
+
+    @staticmethod
+    def _terminate(process: subprocess.Popen[bytes]) -> None:
+        """Reap a child even when startup or persistence fails."""
+        if process.poll() is None:
+            process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+    def _attach_locked(
+        self, job_id: str, port: int | None, background: bool
+    ) -> tuple[TunnelAttachment, subprocess.Popen[bytes] | None]:
+        """Open or reuse a tunnel while holding the job's lifecycle lock."""
         record = self.state.load(job_id)
-        active = self._active_records()
-        current = next((item for item in active if item.job_id == job_id), None)
+        self._reconcile_locked(job_id)
+        current = self.state.load(job_id)
 
         if (
             current is not None
@@ -169,12 +200,12 @@ class TunnelManager:
                     local_port=current.local_port,
                     pid=current.tunnel_pid,
                     reused=True,
-                )
+                ), None
 
         # Resolve readiness before replacing an unhealthy tunnel for this job.
         remote_host, remote_port = self._resolve_endpoint(job_id)
-        if current is not None:
-            self.close(job_id)
+        if current.tunnel_pid is not None:
+            self._close_locked(job_id)
 
         local_port = self._available_port(port)
         command = [
@@ -197,35 +228,26 @@ class TunnelManager:
             stderr=subprocess.DEVNULL if background else None,
             start_new_session=background,
         )
-        self._wait_until_bound(process, local_port)
-        self.state.update(job_id, local_port=local_port, tunnel_pid=process.pid)
-        if background:
-            return TunnelAttachment(
-                job_id=job_id,
-                model_name=record.model_name,
-                local_port=local_port,
-                pid=process.pid,
-            )
         try:
-            process.wait()
-        except KeyboardInterrupt:
-            process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-        finally:
-            self.state.update(job_id, local_port=None, tunnel_pid=None)
+            self._wait_until_bound(process, local_port)
+            self.state.update(job_id, local_port=local_port, tunnel_pid=process.pid)
+        except BaseException:
+            self._terminate(process)
+            raise
         return TunnelAttachment(
             job_id=job_id,
             model_name=record.model_name,
             local_port=local_port,
             pid=process.pid,
-        )
+        ), process
 
     def close(self, job_id: str) -> bool:
         """Close an owned tunnel without touching Slurm; return whether it was live."""
+        with self.state.tunnel_locked(job_id):
+            return self._close_locked(job_id)
+
+    def _close_locked(self, job_id: str) -> bool:
+        """Close the current tunnel while holding its lifecycle lock."""
         record = self.state.load_optional(job_id)
         if record is None:
             return False
@@ -275,6 +297,11 @@ class TunnelManager:
 
     def reconcile(self, job_id: str) -> None:
         """Clear stale tunnel metadata without signalling an unrelated process."""
+        with self.state.tunnel_locked(job_id):
+            self._reconcile_locked(job_id)
+
+    def _reconcile_locked(self, job_id: str) -> None:
+        """Reconcile state while holding the job's lifecycle lock."""
         record = self.state.load_optional(job_id)
         if record is None or record.tunnel_pid is None:
             return

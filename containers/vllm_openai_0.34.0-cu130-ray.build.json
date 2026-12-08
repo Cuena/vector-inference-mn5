@@ -1,0 +1,120 @@
+{
+  "versions": {
+    "vllm": "0.34.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0",
+    "triton": "3.8.0",
+    "flashinfer-python": "0.7.3",
+    "humming-kernels": "0.1.19",
+    "transformers": "5.22.2",
+    "deep-gemm": null,
+    "pandas": "3.1.1",
+    "datasets": "5.2.0",
+    "huggingface-hub": "2.4.0",
+    "tokenizers": "0.23.3",
+    "nvidia-nccl-cu13": "2.31.2",
+    "opentelemetry-sdk": "1.40.0"
+  },
+  "python": "3.12.3",
+  "torch_cuda": "13.0",
+  "cuda_available_on_builder": false,
+  "base_packages_changed": {},
+  "custom_jsonl_loader": "passed",
+  "otlp_exporter_import": "passed",
+  "cuda_compatibility": "0",
+  "compatibility_path": null,
+  "ld_preload": null,
+  "torch_runtime_version": "2.14.0+cu130",
+  "validated_at_utc": "2026-11-17T15:30:48.882873+00:00",
+  "builder_host": "openstack",
+  "builder_directory": "/home/ubuntu/kike_dir",
+  "image": "vllm_openai_0.34.0-cu130-ray.sif",
+  "image_bytes": 9533140992,
+  "image_sha256": "d1b017a52b46b3a23cf7ab82e33e90d94f6cfe1e6c0e69b7872b2ee62825fb40",
+  "recipe_sha256": "469d2e20ec0060ff1224aa6b5e1332dd091376f093cb6580ed650c0aff514098",
+  "recipe": "containers/vllm_openai_0.34.0-cu130-ray.def",
+  "recipe_family": "vllm_openai",
+  "version_token": "0.34.0-cu130-ray",
+  "source_tag": "vllm/vllm-openai:v0.34.0",
+  "source_amd64_manifest": "sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484",
+  "source_index_digest": "sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1",
+  "source_config_digest": "sha256:0372147e2b3daa1baa5c6aa9b90ae5de2f926e25742650f91fa24dbca9cc645a",
+  "source_commit": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+  "source_cuda_userspace": "13.0.2",
+  "source_verified_at_utc": "2026-11-17T14:57:09.475747+00:00",
+  "singularity_test": "passed (privileged, clean environment)",
+  "base_distribution_preservation": "passed; active versions and every original name/version/location retained, including OS duplicates",
+  "ray_worker_test": "passed (CPU worker imported Ray, Torch and vLLM, returned 42)",
+  "cli_help_check": {
+    "serving": {
+      "deepseek-1017-extensible-kv.local-resolved.json": {
+        "flags_checked": 22,
+        "missing": []
+      },
+      "deepseek-1017-marlin.local-resolved.json": {
+        "flags_checked": 22,
+        "missing": []
+      },
+      "glm-5.3.local-resolved.json": {
+        "flags_checked": 22,
+        "missing": []
+      },
+      "llama-3b.local-resolved.json": {
+        "flags_checked": 9,
+        "missing": []
+      }
+    },
+    "benchmark": {
+      "flags_checked": 32,
+      "missing": []
+    }
+  },
+  "dependency_check": {
+    "exit_code": 1,
+    "output": "opentelemetry-exporter-otlp-common 0.66b2 has requirement opentelemetry-sdk~=1.45.2, but you have opentelemetry-sdk 1.40.0.\ntorch 2.14.0 has requirement nvidia-nccl-cu13==2.30.7; platform_system == \"Linux\", but you have nvidia-nccl-cu13 2.31.2.\nvllm 0.34.0 has requirement opentelemetry-api>=1.45.1, but you have opentelemetry-api 1.40.0.\nvllm 0.34.0 has requirement opentelemetry-exporter-otlp>=1.45.1, but you have opentelemetry-exporter-otlp 1.40.0.\nvllm 0.34.0 has requirement opentelemetry-sdk>=1.45.1, but you have opentelemetry-sdk 1.40.0.",
+    "classification": "Inherited official-base metadata inconsistencies; no base distributions replaced. Runtime checks do not certify tracing deployment."
+  },
+  "build_attempts": [
+    {
+      "attempt": 1,
+      "outcome": "failed: vllm[bench] core resolver hits inherited OpenTelemetry mismatch",
+      "evidence": "benchmarks/vllm-0.34.0/2026-11-17/build-attempt-1.log"
+    },
+    {
+      "attempt": 2,
+      "outcome": "failed: incorrect effective-version comparison against inactive OS metadata duplicates",
+      "evidence": "benchmarks/vllm-0.34.0/2026-11-17/build-attempt-2.log"
+    },
+    {
+      "attempt": 3,
+      "outcome": "passed: additive extras, full base preservation and embedded tests",
+      "evidence": "benchmarks/vllm-0.34.0/2026-11-17/build-controller.log"
+    }
+  ],
+  "build_log": "/home/ubuntu/kike_dir/singularity-build-vllm_openai_0.34.0-cu130-ray.log",
+  "validation_evidence": "benchmarks/vllm-0.34.0/2026-11-17",
+  "gpu_validation": "DeepSeek Flash-1017 TP8/EP on two nodes/eight H100: job 49163013 COMPLETED, exit 0:0, 636/636 measured requests and 16/16 warmup passed, including three 262K-capacity requests. Per-job/node-local Humming cache/temp fixes startup failure 49161891. Prefix cache and extensible KV off; other models, prefix-enabled serving and quality/tools unvalidated.",
+  "deployment_status": "Not promoted: mixed historical performance versus 0.33 (fixed C1 -5.86%, C4 -3.85%, C16 -0.07%; long generation +7.73%). Verified serving catalog and environment defaults retained; cache-isolated trial available.",
+  "mn5_image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif",
+  "mn5_transfer": {
+    "status": "verified",
+    "verified_at_utc": "2026-11-17T15:33:43.525054+00:00",
+    "route": "OpenStack existing SSHFS projects mount -> internal MN5 copy to shared scratch image directory",
+    "projects_staging_path": "/gpfs/projects/bsc70/hpai/storage/data/heka/singularity/vllm/vllm_openai_0.34.0-cu130-ray.sif.partial-20261117",
+    "destination": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif",
+    "sha256_matches_builder": true,
+    "projects_and_scratch_checksums": "both passed",
+    "evidence": "benchmarks/vllm-0.34.0/2026-11-17/mn5-image-verification.log",
+    "serving_catalog_promoted": false
+  },
+  "gpu_validation_evidence": "benchmarks/vllm-0.34.0/2026-11-17/comparison-033-034.json",
+  "prefill8192_validation": {
+    "job_id": "49171959",
+    "state": "COMPLETED",
+    "measured_completed": 636,
+    "failed": 0,
+    "warmup_completed": 16,
+    "comparison": "benchmarks/vllm-0.34.0/2026-11-17/comparison-prefill4096-8192.json",
+    "finding": "Compared with same-image 4096 budget: 32K/262K median TTFT -11.71%/-12.75%; fixed C16 throughput -0.28%; startup-reported KV capacity 5.85M -> 4.02M tokens. Opt-in long-prompt candidate; no serving promotion."
+  }
+}

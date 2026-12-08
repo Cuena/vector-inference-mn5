@@ -97,8 +97,7 @@ exclude = [
     "/dist",
     "/site",
     "/mn5.local.yaml",
-    "/scripts/.launch.env",
-    "/scripts/.tunnel-sessions",
+    "/scripts/.*",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -129,7 +128,7 @@ extra_checks = true
 
 [tool.ruff]
 include = ["*.py", "pyproject.toml", "*.ipynb"]
-extend-exclude = ["patches"]
+extend-exclude = ["patches", "benchmarks"]
 line-length = 88
 
 [tool.ruff.format]

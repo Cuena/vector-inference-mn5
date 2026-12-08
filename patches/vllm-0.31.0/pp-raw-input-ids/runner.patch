@@ -1,0 +1,35 @@
+--- a/vllm/v1/worker/gpu/model_runner.py
++++ b/vllm/v1/worker/gpu/model_runner.py
+@@ -1922,7 +1922,10 @@
+         }
+         if not self.is_first_pp_rank:
+             # Update for non-first PP ranks.
+-            model_inputs["input_ids"] = None
++            # Routers such as DeepSeek V4.1 still need token IDs after the
++            # embedding stage. Each PP rank has prepared the same input batch.
++            if not requires_raw_input_tokens(self.model):
++                model_inputs["input_ids"] = None
+             model_inputs["inputs_embeds"] = None
+ 
+             # Prepare the intermediate tensors.
+--- a/vllm/v1/worker/gpu/cudagraph_utils.py
++++ b/vllm/v1/worker/gpu/cudagraph_utils.py
+@@ -30,6 +30,7 @@
+ )
+ from vllm.forward_context import BatchDescriptor, set_forward_context
+ from vllm.logger import init_logger
++from vllm.model_executor.models.interfaces import requires_raw_input_tokens
+ from vllm.model_executor.offloader.base import get_offloader
+ from vllm.platforms import current_platform
+ from vllm.sequence import IntermediateTensors
+@@ -667,7 +668,9 @@
+             }
+             if not self.is_first_pp_rank:
+                 # Update for non-first PP ranks.
+-                model_inputs["input_ids"] = None
++                # Capture must use the same raw-token contract as execution.
++                if not requires_raw_input_tokens(model):
++                    model_inputs["input_ids"] = None
+                 model_inputs["inputs_embeds"] = None
+                 assert intermediate_tensors is not None
+                 model_inputs["intermediate_tensors"] = intermediate_tensors[:num_tokens]

@@ -1,12 +1,18 @@
 """Tests for scoped, reproducible MN5 source synchronization."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from vec_inf.mn5.config import MN5Config
 from vec_inf.mn5.remote import CommandError, CommandResult
-from vec_inf.mn5.sync import RepositorySync, environment_fingerprint
+from vec_inf.mn5.sync import (
+    DEPLOYMENT_PATHS,
+    RepositorySync,
+    environment_fingerprint,
+    source_fingerprint,
+)
 
 
 class FakeRemote:
@@ -59,6 +65,12 @@ def test_sync_is_marker_scoped_and_uses_frozen_environment(
     assert "Refusing to manage non-empty directory" in prepare
     assert "--delete-delay" in local_calls[0]
     assert "--exclude=mn5.local.yaml" in local_calls[0]
+    assert "--exclude=/*" in local_calls[0]
+    for path in DEPLOYMENT_PATHS:
+        pattern = (
+            f"--include=/{path}***" if path.endswith("/") else f"--include=/{path}"
+        )
+        assert pattern in local_calls[0]
     assert remote.internet_commands == [
         ["uv", "sync", "--frozen", "--no-dev", "--project", config.checkout]
     ]
@@ -107,3 +119,25 @@ def test_sync_rejects_source_changes_during_upload(monkeypatch) -> None:
         repository.sync()
 
     assert not remote.internet_commands
+
+
+def test_research_records_do_not_change_deployment_fingerprint(tmp_path: Path) -> None:
+    """Research records may change independently; source edits invalidate sync."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for directory in ("vec_inf", "docs", "benchmarks", "patches"):
+        (tmp_path / directory).mkdir()
+    source = tmp_path / "vec_inf/launcher.py"
+    source.write_text("original")
+    original = source_fingerprint(tmp_path)
+    (tmp_path / "docs/notes.md").write_text("new finding")
+    (tmp_path / "benchmarks/result.json").write_text('{"job_id": 123}')
+    (tmp_path / "AGENTS.md").write_text("experiment instructions")
+    assert source_fingerprint(tmp_path) == original
+    source.write_text("fixed")
+    changed = source_fingerprint(tmp_path)
+    assert changed != original
+    source.unlink()
+    assert source_fingerprint(tmp_path) != changed
+    patch = tmp_path / "patches/fix.py"
+    patch.write_text("patch")
+    assert source_fingerprint(tmp_path) != original

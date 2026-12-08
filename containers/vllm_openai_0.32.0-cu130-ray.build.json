@@ -1,0 +1,30 @@
+{
+  "versions": {
+    "vllm": "0.32.0",
+    "ray": "2.55.1",
+    "torch": "2.13.0+cu130",
+    "triton": "3.7.1",
+    "flashinfer-python": "0.7.0.post1",
+    "humming-kernels": "0.1.17",
+    "transformers": "5.19.0"
+  },
+  "python": "3.12.3",
+  "torch_cuda": "13.0",
+  "cuda_available_on_builder": false,
+  "gpu_validation": "pending on MN5",
+  "cuda_compatibility": "0",
+  "ray_worker_test": "passed",
+  "validated_at_utc": "2026-10-19T10:09:13.085984+00:00",
+  "recipe": "containers/vllm_openai_0.32.0-cu130-ray.def",
+  "recipe_sha256": "41684c69d372d52759dc0f5562aa917fe4ab67c34ae575e12f79810d9c2d8373",
+  "source_tag": "vllm/vllm-openai:v0.32.0",
+  "source_amd64_manifest": "sha256:6ee133356d49ed24cee03dd0cda3d3980279a11c107ce3e752c89e76540f41c9",
+  "builder_host": "openstack",
+  "builder_directory": "/home/ubuntu/kike_dir",
+  "image": "vllm_openai_0.32.0-cu130-ray.sif",
+  "image_bytes": 8558608384,
+  "image_sha256": "4f365ff25a832b0b8596bf0e2430180e1706094226dd16d9d7eb3ff3915a99ca",
+  "singularity_test": "passed (privileged, clean environment)",
+  "cli_help_check": "passed with CPU platform selection; normal GPU auto-detection unavailable on builder",
+  "deployment_status": "not transferred to MN5"
+}

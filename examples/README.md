@@ -1,14 +1,35 @@
-# Inference request examples
+# Request and benchmark examples
 
-Launch and attach a model with `vec-inf-mn5` first, then point these examples at
-the local OpenAI-compatible endpoint (normally `http://127.0.0.1:5678/v1`).
+Complete [onboarding](../docs/onboarding.md) and launch a model before sending
+requests. Install the Python request client locally:
 
-- [`inference`](inference): Examples for sending inference requests
-  - [`llm/chat_completions.py`](inference/llm/chat_completions.py): Python example of sending chat completion requests to OpenAI compatible server
-  - [`llm/completions.py`](inference/llm/completions.py): Python example of sending completion requests to OpenAI compatible server
-  - [`llm/completions.sh`](inference/llm/completions.sh): Bash example of sending completion requests to OpenAI compatible server, supports JSON mode
-  - [`text_embedding/embeddings.py`](inference/text_embedding/embeddings.py): Python example of sending text embedding requests to OpenAI compatible server
-  - [`vlm/vision_completions.py`](inference/vlm/vision_completions.py): Python example of sending chat completion requests with image attached to prompt to OpenAI compatible server for vision language models
-  - [`vlm/video_completions.py`](inference/vlm/video_completions.py): Python example of sending a video URL to Qwen3-VL for timestamped video understanding
-- [`logits`](logits): Example for logits generation
-  - [`logits.py`](logits/logits.py): Python example of getting logits from hosted model.
+```bash
+uv sync --frozen --group dev
+export VEC_INF_BASE_URL=http://127.0.0.1:5678/v1
+uv run python examples/inference/llm/chat_completions.py
+```
+
+Use the URL printed by `launch`, `attach` or `tunnels`; another session may use
+port `5679` or higher. All request examples read `VEC_INF_BASE_URL` (default
+`http://127.0.0.1:5678/v1`) and `VEC_INF_API_KEY` (default `EMPTY`). If the server
+was launched with authentication, use its submission-time key. They discover the
+first served model from `/v1/models` unless you set `VEC_INF_MODEL` explicitly.
+
+| Example | Required server capability |
+| --- | --- |
+| [Chat](inference/llm/chat_completions.py) | Chat completions; works with the verified Llama profile |
+| [Python completions](inference/llm/completions.py) | Text completions |
+| [Shell completions](inference/llm/completions.sh) | Text completions; local `curl` and `python3` |
+| [Embeddings](inference/text_embedding/embeddings.py) | Embedding model; none in the verified catalog |
+| [Image request](inference/vlm/vision_completions.py) | Image-capable chat model; verified Kimi/DeepSeek profiles are text only |
+| [Video request](inference/vlm/video_completions.py) | Video-capable chat model; set `VIDEO_URL` to media reachable by the server |
+| [Log probabilities](inference/llm/logprobs.py) | Text completions with logprobs enabled |
+
+Image/video requests require the compute node to reach the media URL. These
+capability examples do not imply a verified profile supports every modality.
+The logprob example returns token log probabilities, not raw model logits.
+
+[Benchmark suites](benchmarks) run through `vec-inf-mn5 bench`, with the benchmark
+client and server inside the same Slurm allocation. See the
+[benchmarking guide](../docs/benchmarking.md) for model-specific reasoning
+settings, dependencies, trial overrides and result retrieval.

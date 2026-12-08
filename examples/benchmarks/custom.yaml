@@ -1,0 +1,21 @@
+# Put representative prompts in a remote JSONL file: {"prompt": "..."} per line.
+# This absolute path must be visible inside the container (e.g. below work_dir).
+version: 1
+name: representative-text
+repeats: 3
+seed: 42
+args:
+  --dataset-name: custom
+  --dataset-path: /REPLACE/WITH/REMOTE/PATH/prompts.jsonl
+  --custom-output-len: 512
+  --skip-chat-template: true
+  --temperature: 0
+  --request-rate: inf
+  --no-oversample: true
+# No warmup repeats the first measured prompt. Prefix caching is preserved;
+# set reset_prefix_cache: true only on frontends supporting /reset_prefix_cache.
+cases:
+  - name: c1
+    args: {--num-prompts: 16, --max-concurrency: 1}
+  - name: c16
+    args: {--num-prompts: 64, --max-concurrency: 16}

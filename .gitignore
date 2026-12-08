@@ -139,6 +139,9 @@ dmypy.json
 *.out
 *.err
 
+# Raw profiler traces; keep summaries and provenance in benchmarks/.
+/benchmarks/**/traces/*.trace.json.gz
+
 # Server url files
 *_url
 
@@ -147,8 +150,7 @@ logs/
 local/
 slurm/
 # scripts/
-scripts/.launch.env
-scripts/.tunnel-sessions/
+scripts/.*
 mn5.local.yaml
 
 # vLLM bug reporting files
