@@ -1,0 +1,239 @@
+{
+  "checks": [
+    {
+      "name": "arithmetic",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-af10076cb22e6a09",
+        "object": "chat.completion",
+        "created": 1795954952,
+        "model": "GLM-5.3",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391",
+              "refusal": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": 154827,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.34.0-tp16-ep-dfeb4ccc",
+        "usage": {
+          "prompt_tokens": 25,
+          "total_tokens": 29,
+          "completion_tokens": 4,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "instruction",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-b78be8ead2a529d9",
+        "object": "chat.completion",
+        "created": 1795954952,
+        "model": "GLM-5.3",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "marenostrum",
+              "refusal": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": 154827,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.34.0-tp16-ep-dfeb4ccc",
+        "usage": {
+          "prompt_tokens": 25,
+          "total_tokens": 31,
+          "completion_tokens": 6,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "automatic-tool-roundtrip",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-9c503b1696364d26",
+        "object": "chat.completion",
+        "created": 1795954953,
+        "model": "GLM-5.3",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "refusal": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "chatcmpl-tool-b6a9a7652385b207",
+                  "type": "function",
+                  "function": {
+                    "name": "get_weather",
+                    "arguments": "{\"city\": \"Barcelona\"}"
+                  }
+                }
+              ],
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "tool_calls",
+            "stop_reason": 154829,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.34.0-tp16-ep-dfeb4ccc",
+        "usage": {
+          "prompt_tokens": 173,
+          "total_tokens": 186,
+          "completion_tokens": 13,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      },
+      "followup": {
+        "id": "chatcmpl-9c427a11dfbc7bd5",
+        "object": "chat.completion",
+        "created": 1795954954,
+        "model": "GLM-5.3",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The current weather in Barcelona is sunny with a temperature of 19\u00b0C.",
+              "refusal": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": 154827,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.34.0-tp16-ep-dfeb4ccc",
+        "usage": {
+          "prompt_tokens": 206,
+          "total_tokens": 223,
+          "completion_tokens": 17,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "near-limit-context-capacity",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-9cebf20b13bfeee4",
+        "object": "chat.completion",
+        "created": 1795954956,
+        "model": "GLM-5.3",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "##The `padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding",
+              "refusal": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.34.0-tp16-ep-dfeb4ccc",
+        "usage": {
+          "prompt_tokens": 65280,
+          "total_tokens": 65408,
+          "completion_tokens": 128,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      },
+      "configured_context": 65536,
+      "filler_repetitions": 65261,
+      "answer_matches": false
+    }
+  ],
+  "passed": true
+}

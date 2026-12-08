@@ -1,0 +1,123 @@
+{
+  "verified_model_names": [
+    "DeepSeek-V4.1-Flash",
+    "DeepSeek-V4.1-Flash-1017",
+    "gpt-oss-120b-0109",
+    "Kimi-K2.6",
+    "Llama-3.2-3B-Instruct"
+  ],
+  "trials": [
+    {
+      "trial": "llama",
+      "job_id": "48869045",
+      "gpus": 1,
+      "elapsed_seconds": 500,
+      "gpu_hours": 0.1388888888888889,
+      "measured_requests": 339,
+      "performance_completed": true,
+      "validation": [
+        {
+          "name": "arithmetic",
+          "passed": true
+        },
+        {
+          "name": "instruction",
+          "passed": true
+        },
+        {
+          "name": "automatic-tool-roundtrip",
+          "passed": false
+        },
+        {
+          "name": "near-limit-context-capacity",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "trial": "gpt-oss",
+      "job_id": "48870020",
+      "gpus": 4,
+      "elapsed_seconds": 790,
+      "gpu_hours": 0.8777777777777778,
+      "measured_requests": 339,
+      "performance_completed": true,
+      "validation": [
+        {
+          "name": "arithmetic",
+          "passed": true
+        },
+        {
+          "name": "instruction",
+          "passed": true
+        },
+        {
+          "name": "automatic-tool-roundtrip",
+          "passed": true
+        },
+        {
+          "name": "near-limit-context-capacity",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "trial": "kimi",
+      "job_id": "48870833",
+      "gpus": 16,
+      "elapsed_seconds": 1587,
+      "gpu_hours": 7.053333333333334,
+      "measured_requests": 339,
+      "performance_completed": true,
+      "validation": [
+        {
+          "name": "arithmetic",
+          "passed": true
+        },
+        {
+          "name": "instruction",
+          "passed": true
+        },
+        {
+          "name": "automatic-tool-roundtrip",
+          "passed": true
+        },
+        {
+          "name": "near-limit-context-capacity",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "trial": "llama-chat",
+      "job_id": "48872378",
+      "gpus": 1,
+      "elapsed_seconds": 133,
+      "gpu_hours": 0.036944444444444446,
+      "measured_requests": 28,
+      "performance_completed": true,
+      "validation": [
+        {
+          "name": "arithmetic",
+          "passed": true
+        },
+        {
+          "name": "instruction",
+          "passed": true
+        },
+        {
+          "name": "near-limit-context-capacity",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "total_gpu_hours": 8.106944444444444,
+  "conservative_gpu_hours_including_kimi_extern": 8.1425,
+  "limitations": {
+    "llama": "Verified chat-only; initial automatic tool roundtrip failed.",
+    "kimi": "Verified text-only without EAGLE; long-context capacity passed but exact-output instruction failed.",
+    "gpt-oss": "Measured low reasoning effort; no medium/high performance claim.",
+    "all": "C1 full-context capacity and small smoke checks do not certify retrieval, full-context concurrency, or general task quality."
+  }
+}

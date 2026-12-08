@@ -1,0 +1,10 @@
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif
+time: 00:50:00
+vllm_args:
+  --moe-backend: humming
+  --enable-prefix-caching: null
+  --no-enable-prefix-caching: true
+bind: /home/bsc/$USER
+env:
+  HUMMING_CACHE_DIR: /tmp/vec-inf-ds-humming-$SLURM_JOB_ID
+  HUMMING_TMP_DIR: /tmp/vec-inf-ds-humming-$SLURM_JOB_ID-tmp

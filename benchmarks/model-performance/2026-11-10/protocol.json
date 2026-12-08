@@ -1,0 +1,59 @@
+{
+  "target": [
+    "single-user latency",
+    "aggregate throughput at concurrency 16"
+  ],
+  "suite_sha256": "49667a35781b37b009b09d08af21761059fbd40f2bad8f600db62322db5e25e8",
+  "measured_requests_per_profile": 96,
+  "custom_prompts_sha256": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c",
+  "prior_gpu_hours_conservative": 8.1425,
+  "kimi_ab_maximum_additional_gpu_hours": 9.333333333333334,
+  "total_upper_bound_after_kimi_ab": 17.475833333333334,
+  "not_submitted_yet": false,
+  "control_job_id": "48872792",
+  "control_run_id": "20261110T131207Z-b28b523bb873",
+  "eagle_submitted": true,
+  "draft_config_sha256": "b03a03c3b5948f3dc992f91845bc1ceb89e4cb41113564ca2a203ba86ec1bcaf",
+  "eagle_job_id": "48873277",
+  "eagle_run_id": "20261110T132959Z-b3262adf37c3",
+  "control_gpu_hours_conservative": 4.004444444444444,
+  "total_gpu_hours_conservative_before_eagle": 12.146944444444443,
+  "total_upper_bound_after_eagle": 16.946944444444444,
+  "eagle_completed": true,
+  "eagle_gpu_hours_conservative": 3.9155555555555557,
+  "total_gpu_hours_conservative": 16.98166666666667,
+  "remaining_gpu_hours": 2.518333333333331,
+  "gpt_oss": {
+    "control_job_id": "48873923",
+    "control_run_id": "20261110T135508Z-6d54f87b5ff9",
+    "suite_sha256": "7971ff8d9a2fcff71d2403f5a7f95db1259abab0da8ea30c39dba85afc97804f",
+    "maximum_pair_gpu_hours": 1.5,
+    "candidate_submitted": true,
+    "control_completed": true,
+    "control_gpu_hours": 0.5755555555555556,
+    "candidate_job_id": "48875958",
+    "candidate_run_id": "20261110T150323Z-baa9d5af47be",
+    "candidate_completed": true,
+    "candidate_gpu_hours": 0.27111111111111114,
+    "decision": "retain TP4 for speed; TP2 improves efficiency per GPU"
+  },
+  "llama": {
+    "control_job_id": "48876446",
+    "control_run_id": "20261110T152842Z-926b4d3e9480",
+    "suite_sha256": "1c536c9536b6d2d7ac30cd614c6363fa3692fc90497703a6ab69198d557cad92",
+    "control_submitted": true,
+    "control_completed": true,
+    "batch_token_limits": [
+      4096,
+      16384,
+      2048
+    ],
+    "gpus_per_allocation": 1,
+    "hard_cap_minutes": 8,
+    "maximum_three_profile_gpu_hours": 0.4,
+    "decision": "pending matched results",
+    "control_gpu_hours": 0.0725,
+    "candidates_submitted": false,
+    "tuning_status": "candidate comparison deferred while user-requested GLM trial runs"
+  }
+}

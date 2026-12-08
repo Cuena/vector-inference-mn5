@@ -1,0 +1,853 @@
+{
+  "schema_version": 1,
+  "state": "completed",
+  "started_at": "2026-11-12T13:14:30.019550+00:00",
+  "job_id": "48963791",
+  "model_name": "GLM-5.3",
+  "run_id": "20261112T125133Z-4043c6fa454f",
+  "suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "source_fingerprint": "6f1e4f9c1a9105dddef304eb6707a75a17355de2cb76302c5c0748395f697d50",
+  "overrides": {
+    "bind": "/home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro",
+    "env": {
+      "PYTHONPATH": "/opt/vec-inf-bench",
+      "VLLM_ENGINE_READY_TIMEOUT_S": "2100"
+    },
+    "time": "00:45:00",
+    "vllm_args": {
+      "--speculative-config": {
+        "method": "mtp",
+        "num_speculative_tokens": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "warmup",
+      "repeat": 0,
+      "measured": false,
+      "seed": 1000042,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 16,
+        "failed": 0,
+        "duration": 17.056512214709073,
+        "total_input_tokens": 16576,
+        "total_output_tokens": 2048,
+        "output_throughput": 120.07144099682117,
+        "request_throughput": 0.9380581327876654,
+        "input_lens": [
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036
+        ],
+        "output_lens": [
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128,
+          128
+        ],
+        "mean_ttft_ms": 1794.1817280952819,
+        "median_ttft_ms": 1944.4585025776178,
+        "p95_ttft_ms": 2402.363389614038,
+        "median_tpot_ms": 118.28091399428823,
+        "p95_tpot_ms": 122.34612374922158,
+        "median_e2el_ms": 16814.990791492164,
+        "p95_e2el_ms": 17053.506313357502,
+        "spec_decode_acceptance_rate": 78.52760736196319,
+        "spec_decode_acceptance_length": 1.7852760736196318
+      }
+    },
+    {
+      "case": "fixed-c1",
+      "repeat": 1,
+      "measured": true,
+      "seed": 1042,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 8,
+        "failed": 0,
+        "duration": 49.034341933671385,
+        "total_input_tokens": 8288,
+        "total_output_tokens": 4096,
+        "output_throughput": 83.53329194344339,
+        "request_throughput": 0.16315096082703787,
+        "input_lens": [
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036
+        ],
+        "output_lens": [
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512
+        ],
+        "mean_ttft_ms": 227.36916417488828,
+        "median_ttft_ms": 229.14285608567297,
+        "p95_ttft_ms": 233.68867016397417,
+        "median_tpot_ms": 11.530353066214378,
+        "p95_tpot_ms": 11.79535759958291,
+        "median_e2el_ms": 6121.358343400061,
+        "p95_e2el_ms": 6250.350012606941,
+        "spec_decode_acceptance_rate": 82.70777479892762,
+        "spec_decode_acceptance_length": 1.8270777479892761
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "repeat": 1,
+      "measured": true,
+      "seed": 1043,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 16,
+        "failed": 0,
+        "duration": 60.48854897264391,
+        "total_input_tokens": 16576,
+        "total_output_tokens": 8192,
+        "output_throughput": 135.43059205643783,
+        "request_throughput": 0.26451287511023014,
+        "input_lens": [
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036
+        ],
+        "output_lens": [
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512
+        ],
+        "mean_ttft_ms": 1235.2399896772113,
+        "median_ttft_ms": 1276.2583692092448,
+        "p95_ttft_ms": 1823.5435032984242,
+        "median_tpot_ms": 114.38516573433685,
+        "p95_tpot_ms": 116.20338562053105,
+        "median_e2el_ms": 60059.73465903662,
+        "p95_e2el_ms": 60439.33327507693,
+        "spec_decode_acceptance_rate": 82.4526198439242,
+        "spec_decode_acceptance_length": 1.824526198439242
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "measured": true,
+      "seed": 1044,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 8,
+        "failed": 0,
+        "duration": 40.705536420922726,
+        "total_input_tokens": 7714,
+        "total_output_tokens": 3339,
+        "output_throughput": 82.02815374971321,
+        "request_throughput": 0.19653346211371836,
+        "input_lens": [
+          83,
+          1287,
+          1235,
+          1245,
+          639,
+          1296,
+          1290,
+          639
+        ],
+        "output_lens": [
+          387,
+          456,
+          469,
+          442,
+          396,
+          418,
+          364,
+          407
+        ],
+        "mean_ttft_ms": 333.95567792467773,
+        "median_ttft_ms": 345.64090450294316,
+        "p95_ttft_ms": 378.15901674330235,
+        "median_tpot_ms": 11.37590774111113,
+        "p95_tpot_ms": 11.941312001130655,
+        "median_e2el_ms": 5007.601891411468,
+        "p95_e2el_ms": 5587.456335499883,
+        "spec_decode_acceptance_rate": 81.93231441048034,
+        "spec_decode_acceptance_length": 1.8193231441048034
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "measured": true,
+      "seed": 1045,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 16,
+        "failed": 0,
+        "duration": 47.121478425804526,
+        "total_input_tokens": 13024,
+        "total_output_tokens": 6568,
+        "output_throughput": 139.3844212749329,
+        "request_throughput": 0.3395479202799827,
+        "input_lens": [
+          1243,
+          1293,
+          1290,
+          83,
+          79,
+          1245,
+          82,
+          76,
+          639,
+          639,
+          1296,
+          1241,
+          639,
+          1244,
+          1296,
+          639
+        ],
+        "output_lens": [
+          400,
+          371,
+          512,
+          377,
+          379,
+          415,
+          388,
+          415,
+          389,
+          394,
+          418,
+          366,
+          409,
+          512,
+          352,
+          471
+        ],
+        "mean_ttft_ms": 1448.3540694054682,
+        "median_ttft_ms": 1714.9173829238862,
+        "p95_ttft_ms": 2231.9132272386923,
+        "median_tpot_ms": 107.70031921522391,
+        "p95_tpot_ms": 114.01788992181145,
+        "median_e2el_ms": 45482.39546106197,
+        "p95_e2el_ms": 47101.91218578257,
+        "spec_decode_acceptance_rate": 82.75766016713092,
+        "spec_decode_acceptance_length": 1.8275766016713093
+      }
+    },
+    {
+      "case": "fixed-c1",
+      "repeat": 2,
+      "measured": true,
+      "seed": 2042,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 8,
+        "failed": 0,
+        "duration": 49.49897938128561,
+        "total_input_tokens": 8288,
+        "total_output_tokens": 4096,
+        "output_throughput": 82.74918091641705,
+        "request_throughput": 0.16161949397737704,
+        "input_lens": [
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036
+        ],
+        "output_lens": [
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512
+        ],
+        "mean_ttft_ms": 232.82677453244105,
+        "median_ttft_ms": 213.85638788342476,
+        "p95_ttft_ms": 306.62577652838075,
+        "median_tpot_ms": 11.520936986278384,
+        "p95_tpot_ms": 12.327094813134456,
+        "median_e2el_ms": 6137.376118917018,
+        "p95_e2el_ms": 6511.297350213863,
+        "spec_decode_acceptance_rate": 80.02639683238012,
+        "spec_decode_acceptance_length": 1.800263968323801
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "repeat": 2,
+      "measured": true,
+      "seed": 2043,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 16,
+        "failed": 0,
+        "duration": 60.24614255968481,
+        "total_input_tokens": 16576,
+        "total_output_tokens": 8192,
+        "output_throughput": 135.97551066251796,
+        "request_throughput": 0.2655771692627304,
+        "input_lens": [
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036,
+          1036
+        ],
+        "output_lens": [
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512,
+          512
+        ],
+        "mean_ttft_ms": 1223.8838810881134,
+        "median_ttft_ms": 1264.831489417702,
+        "p95_ttft_ms": 1810.80946221482,
+        "median_tpot_ms": 114.26898729422452,
+        "p95_tpot_ms": 115.34903293503758,
+        "median_e2el_ms": 59476.904646260664,
+        "p95_e2el_ms": 60211.58002212178,
+        "spec_decode_acceptance_rate": 81.78991783255607,
+        "spec_decode_acceptance_length": 1.8178991783255607
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "measured": true,
+      "seed": 2044,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 8,
+        "failed": 0,
+        "duration": 41.128370508085936,
+        "total_input_tokens": 6413,
+        "total_output_tokens": 3453,
+        "output_throughput": 83.95664494709636,
+        "request_throughput": 0.1945129335582887,
+        "input_lens": [
+          84,
+          1241,
+          1242,
+          639,
+          639,
+          1290,
+          639,
+          639
+        ],
+        "output_lens": [
+          373,
+          346,
+          512,
+          408,
+          394,
+          512,
+          512,
+          396
+        ],
+        "mean_ttft_ms": 249.26172581035644,
+        "median_ttft_ms": 259.6699669957161,
+        "p95_ttft_ms": 328.0405800556764,
+        "median_tpot_ms": 11.189402000620507,
+        "p95_tpot_ms": 12.001116772012788,
+        "median_e2el_ms": 4641.402693698183,
+        "p95_e2el_ms": 6310.977181582712,
+        "spec_decode_acceptance_rate": 84.37667201712145,
+        "spec_decode_acceptance_length": 1.8437667201712147
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "measured": true,
+      "seed": 2045,
+      "valid": true,
+      "returncode": 0,
+      "metrics": {
+        "completed": 16,
+        "failed": 0,
+        "duration": 48.85247711092234,
+        "total_input_tokens": 9998,
+        "total_output_tokens": 6715,
+        "output_throughput": 137.45464707456307,
+        "request_throughput": 0.3275166572141488,
+        "input_lens": [
+          71,
+          1287,
+          639,
+          639,
+          1241,
+          639,
+          94,
+          84,
+          79,
+          1242,
+          83,
+          639,
+          1295,
+          639,
+          82,
+          1245
+        ],
+        "output_lens": [
+          385,
+          411,
+          414,
+          412,
+          350,
+          512,
+          339,
+          393,
+          403,
+          512,
+          379,
+          512,
+          446,
+          512,
+          385,
+          350
+        ],
+        "mean_ttft_ms": 1227.9973873519339,
+        "median_ttft_ms": 1511.2707025837153,
+        "p95_ttft_ms": 1721.9786077039316,
+        "median_tpot_ms": 110.6601973376122,
+        "p95_tpot_ms": 118.80557095658635,
+        "median_e2el_ms": 46987.314361613244,
+        "p95_e2el_ms": 48564.027836197056,
+        "spec_decode_acceptance_rate": 83.44280240831965,
+        "spec_decode_acceptance_length": 1.8344280240831965
+      }
+    }
+  ],
+  "updated_at": "2026-11-12T13:27:32.233931+00:00",
+  "current_case": "tasks-c16-r2",
+  "finished_at": "2026-11-12T13:27:31.069061+00:00",
+  "eligible_for_comparison": true,
+  "suite": {
+    "version": 1,
+    "name": "glm-5-3-fp8-033-c1-c16-initial",
+    "repeats": 2,
+    "seed": 42,
+    "ready_timeout_seconds": 2100,
+    "case_timeout_seconds": 180,
+    "run_timeout_seconds": 2520,
+    "client_threads": 4,
+    "reset_prefix_cache": false,
+    "args": {
+      "--temperature": 0,
+      "--request-rate": "inf",
+      "--extra-body": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "low",
+          "clear_thinking": true
+        }
+      }
+    },
+    "warmup": {
+      "name": "warmup",
+      "args": {
+        "--dataset-name": "random",
+        "--random-input-len": 1024,
+        "--random-output-len": 128,
+        "--random-range-ratio": 0,
+        "--random-prefix-len": 0,
+        "--ignore-eos": true,
+        "--num-prompts": 16,
+        "--max-concurrency": 16
+      }
+    },
+    "cases": [
+      {
+        "name": "fixed-c1",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 512,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 8,
+          "--max-concurrency": 1
+        }
+      },
+      {
+        "name": "fixed-c16",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 512,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      },
+      {
+        "name": "tasks-c1",
+        "args": {
+          "--dataset-name": "custom",
+          "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+          "--custom-output-len": 512,
+          "--skip-chat-template": true,
+          "--no-oversample": true,
+          "--num-prompts": 8,
+          "--max-concurrency": 1
+        }
+      },
+      {
+        "name": "tasks-c16",
+        "args": {
+          "--dataset-name": "custom",
+          "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+          "--custom-output-len": 512,
+          "--skip-chat-template": true,
+          "--no-oversample": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      }
+    ]
+  },
+  "results": [
+    {
+      "case": "fixed-c1",
+      "runs": 2,
+      "completed": 16,
+      "output_throughput": {
+        "median": 83.14123642993022,
+        "min": 82.74918091641705,
+        "max": 83.53329194344339
+      },
+      "request_throughput": {
+        "median": 0.16238522740220745,
+        "min": 0.16161949397737704,
+        "max": 0.16315096082703787
+      },
+      "mean_ttft_ms": {
+        "median": 230.09796935366467,
+        "min": 227.36916417488828,
+        "max": 232.82677453244105
+      },
+      "median_ttft_ms": {
+        "median": 221.49962198454887,
+        "min": 213.85638788342476,
+        "max": 229.14285608567297
+      },
+      "p95_ttft_ms": {
+        "median": 270.1572233461775,
+        "min": 233.68867016397417,
+        "max": 306.62577652838075
+      },
+      "median_tpot_ms": {
+        "median": 11.52564502624638,
+        "min": 11.520936986278384,
+        "max": 11.530353066214378
+      },
+      "p95_tpot_ms": {
+        "median": 12.061226206358683,
+        "min": 11.79535759958291,
+        "max": 12.327094813134456
+      },
+      "median_e2el_ms": {
+        "median": 6129.36723115854,
+        "min": 6121.358343400061,
+        "max": 6137.376118917018
+      },
+      "p95_e2el_ms": {
+        "median": 6380.823681410402,
+        "min": 6250.350012606941,
+        "max": 6511.297350213863
+      },
+      "spec_decode_acceptance_rate": {
+        "median": 81.36708581565387,
+        "min": 80.02639683238012,
+        "max": 82.70777479892762
+      },
+      "spec_decode_acceptance_length": {
+        "median": 1.8136708581565386,
+        "min": 1.800263968323801,
+        "max": 1.8270777479892761
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "runs": 2,
+      "completed": 32,
+      "output_throughput": {
+        "median": 135.7030513594779,
+        "min": 135.43059205643783,
+        "max": 135.97551066251796
+      },
+      "request_throughput": {
+        "median": 0.2650450221864803,
+        "min": 0.26451287511023014,
+        "max": 0.2655771692627304
+      },
+      "mean_ttft_ms": {
+        "median": 1229.5619353826623,
+        "min": 1223.8838810881134,
+        "max": 1235.2399896772113
+      },
+      "median_ttft_ms": {
+        "median": 1270.5449293134734,
+        "min": 1264.831489417702,
+        "max": 1276.2583692092448
+      },
+      "p95_ttft_ms": {
+        "median": 1817.1764827566221,
+        "min": 1810.80946221482,
+        "max": 1823.5435032984242
+      },
+      "median_tpot_ms": {
+        "median": 114.32707651428069,
+        "min": 114.26898729422452,
+        "max": 114.38516573433685
+      },
+      "p95_tpot_ms": {
+        "median": 115.77620927778432,
+        "min": 115.34903293503758,
+        "max": 116.20338562053105
+      },
+      "median_e2el_ms": {
+        "median": 59768.31965264864,
+        "min": 59476.904646260664,
+        "max": 60059.73465903662
+      },
+      "p95_e2el_ms": {
+        "median": 60325.45664859936,
+        "min": 60211.58002212178,
+        "max": 60439.33327507693
+      },
+      "spec_decode_acceptance_rate": {
+        "median": 82.12126883824013,
+        "min": 81.78991783255607,
+        "max": 82.4526198439242
+      },
+      "spec_decode_acceptance_length": {
+        "median": 1.8212126883824014,
+        "min": 1.8178991783255607,
+        "max": 1.824526198439242
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "runs": 2,
+      "completed": 16,
+      "output_throughput": {
+        "median": 82.99239934840479,
+        "min": 82.02815374971321,
+        "max": 83.95664494709636
+      },
+      "request_throughput": {
+        "median": 0.19552319783600353,
+        "min": 0.1945129335582887,
+        "max": 0.19653346211371836
+      },
+      "mean_ttft_ms": {
+        "median": 291.6087018675171,
+        "min": 249.26172581035644,
+        "max": 333.95567792467773
+      },
+      "median_ttft_ms": {
+        "median": 302.6554357493296,
+        "min": 259.6699669957161,
+        "max": 345.64090450294316
+      },
+      "p95_ttft_ms": {
+        "median": 353.0997983994894,
+        "min": 328.0405800556764,
+        "max": 378.15901674330235
+      },
+      "median_tpot_ms": {
+        "median": 11.28265487086582,
+        "min": 11.189402000620507,
+        "max": 11.37590774111113
+      },
+      "p95_tpot_ms": {
+        "median": 11.97121438657172,
+        "min": 11.941312001130655,
+        "max": 12.001116772012788
+      },
+      "median_e2el_ms": {
+        "median": 4824.5022925548255,
+        "min": 4641.402693698183,
+        "max": 5007.601891411468
+      },
+      "p95_e2el_ms": {
+        "median": 5949.216758541297,
+        "min": 5587.456335499883,
+        "max": 6310.977181582712
+      },
+      "spec_decode_acceptance_rate": {
+        "median": 83.15449321380089,
+        "min": 81.93231441048034,
+        "max": 84.37667201712145
+      },
+      "spec_decode_acceptance_length": {
+        "median": 1.831544932138009,
+        "min": 1.8193231441048034,
+        "max": 1.8437667201712147
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "runs": 2,
+      "completed": 32,
+      "output_throughput": {
+        "median": 138.41953417474798,
+        "min": 137.45464707456307,
+        "max": 139.3844212749329
+      },
+      "request_throughput": {
+        "median": 0.33353228874706575,
+        "min": 0.3275166572141488,
+        "max": 0.3395479202799827
+      },
+      "mean_ttft_ms": {
+        "median": 1338.175728378701,
+        "min": 1227.9973873519339,
+        "max": 1448.3540694054682
+      },
+      "median_ttft_ms": {
+        "median": 1613.0940427538007,
+        "min": 1511.2707025837153,
+        "max": 1714.9173829238862
+      },
+      "p95_ttft_ms": {
+        "median": 1976.945917471312,
+        "min": 1721.9786077039316,
+        "max": 2231.9132272386923
+      },
+      "median_tpot_ms": {
+        "median": 109.18025827641806,
+        "min": 107.70031921522391,
+        "max": 110.6601973376122
+      },
+      "p95_tpot_ms": {
+        "median": 116.41173043919889,
+        "min": 114.01788992181145,
+        "max": 118.80557095658635
+      },
+      "median_e2el_ms": {
+        "median": 46234.85491133761,
+        "min": 45482.39546106197,
+        "max": 46987.314361613244
+      },
+      "p95_e2el_ms": {
+        "median": 47832.97001098981,
+        "min": 47101.91218578257,
+        "max": 48564.027836197056
+      },
+      "spec_decode_acceptance_rate": {
+        "median": 83.10023128772528,
+        "min": 82.75766016713092,
+        "max": 83.44280240831965
+      },
+      "spec_decode_acceptance_length": {
+        "median": 1.8310023128772528,
+        "min": 1.8275766016713093,
+        "max": 1.8344280240831965
+      }
+    }
+  ],
+  "aggregation": "Median/min/max of official per-run metrics; percentiles are not pooled."
+}

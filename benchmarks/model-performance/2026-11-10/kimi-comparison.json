@@ -1,0 +1,364 @@
+{
+  "control_job_id": "48872792",
+  "eagle_job_id": "48873277",
+  "suite_sha256": "49667a35781b37b009b09d08af21761059fbd40f2bad8f600db62322db5e25e8",
+  "matched_checkpoint_software_dataset_and_inference_args_except_speculation": true,
+  "cases": [
+    {
+      "case": "fixed-c1",
+      "metrics": {
+        "output_throughput": {
+          "control": {
+            "median": 66.60857819957076,
+            "min": 66.60310484451637,
+            "max": 66.61405155462514
+          },
+          "eagle3": {
+            "median": 110.13711959887684,
+            "min": 107.20687252668247,
+            "max": 113.06736667107118
+          },
+          "percent_change": 65.34975310370248
+        },
+        "median_ttft_ms": {
+          "control": {
+            "median": 147.40170945879072,
+            "min": 146.43704588524997,
+            "max": 148.36637303233147
+          },
+          "eagle3": {
+            "median": 151.94422123022377,
+            "min": 148.50929705426097,
+            "max": 155.37914540618658
+          },
+          "percent_change": 3.0817225852479035
+        },
+        "median_tpot_ms": {
+          "control": {
+            "median": 14.747820941297565,
+            "min": 14.746960514970487,
+            "max": 14.748681367624645
+          },
+          "eagle3": {
+            "median": 8.98264222864951,
+            "min": 8.927273679772526,
+            "max": 9.038010777526493
+          },
+          "percent_change": -39.091732504726316
+        },
+        "median_e2el_ms": {
+          "control": {
+            "median": 7683.606008416973,
+            "min": 7682.906243251637,
+            "max": 7684.3057735823095
+          },
+          "eagle3": {
+            "median": 4739.340687403455,
+            "min": 4713.765102438629,
+            "max": 4764.916272368282
+          },
+          "percent_change": -38.31879611979369
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "control_output_tokens": 4096,
+          "eagle_output_tokens": 4096,
+          "identical_responses": 0,
+          "responses": 8
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "control_output_tokens": 4096,
+          "eagle_output_tokens": 4096,
+          "identical_responses": 0,
+          "responses": 8
+        }
+      ],
+      "spec_decode_acceptance_rate": {
+        "median": 40.233156467671066,
+        "min": 38.05047867711053,
+        "max": 42.41583425823159
+      },
+      "spec_decode_acceptance_length": {
+        "median": 2.206994694030132,
+        "min": 2.141514360313316,
+        "max": 2.272475027746948
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "metrics": {
+        "output_throughput": {
+          "control": {
+            "median": 552.4140537879266,
+            "min": 550.5324422452087,
+            "max": 554.2956653306446
+          },
+          "eagle3": {
+            "median": 721.6357448815452,
+            "min": 705.8591990648459,
+            "max": 737.4122906982445
+          },
+          "percent_change": 30.63312562981666
+        },
+        "median_ttft_ms": {
+          "control": {
+            "median": 1163.2593317190185,
+            "min": 1161.200187401846,
+            "max": 1165.318476036191
+          },
+          "eagle3": {
+            "median": 1190.3504218207672,
+            "min": 1189.3219964113086,
+            "max": 1191.3788472302258
+          },
+          "percent_change": 2.328895145136256
+        },
+        "median_tpot_ms": {
+          "control": {
+            "median": 26.67989022255221,
+            "min": 26.585705198781337,
+            "max": 26.774075246323083
+          },
+          "eagle3": {
+            "median": 18.718620936054585,
+            "min": 18.598624756614406,
+            "max": 18.838617115494763
+          },
+          "percent_change": -29.839962683834642
+        },
+        "median_e2el_ms": {
+          "control": {
+            "median": 14797.174366307445,
+            "min": 14747.493542730808,
+            "max": 14846.855189884081
+          },
+          "eagle3": {
+            "median": 10730.323101743124,
+            "min": 10697.239611996338,
+            "max": 10763.406591489911
+          },
+          "percent_change": -27.483972033365866
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "control_output_tokens": 8192,
+          "eagle_output_tokens": 8192,
+          "identical_responses": 0,
+          "responses": 16
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "control_output_tokens": 8192,
+          "eagle_output_tokens": 8192,
+          "identical_responses": 0,
+          "responses": 16
+        }
+      ],
+      "spec_decode_acceptance_rate": {
+        "median": 41.52135437057437,
+        "min": 41.033324253155364,
+        "max": 42.00938448799337
+      },
+      "spec_decode_acceptance_length": {
+        "median": 2.2456406311172312,
+        "min": 2.2309997275946607,
+        "max": 2.2602815346398013
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "metrics": {
+        "output_throughput": {
+          "control": {
+            "median": 66.75659043407526,
+            "min": 66.18605199054923,
+            "max": 67.32712887760131
+          },
+          "eagle3": {
+            "median": 132.33204883643228,
+            "min": 125.20220180039466,
+            "max": 139.46189587246988
+          },
+          "percent_change": 98.23068849975994
+        },
+        "median_ttft_ms": {
+          "control": {
+            "median": 103.1413790769875,
+            "min": 47.03534813597798,
+            "max": 159.24741001799703
+          },
+          "eagle3": {
+            "median": 108.32087066955864,
+            "min": 50.74129858985543,
+            "max": 165.90044274926186
+          },
+          "percent_change": 5.021739711958895
+        },
+        "median_tpot_ms": {
+          "control": {
+            "median": 14.721709823420849,
+            "min": 14.705046959261916,
+            "max": 14.738372687579782
+          },
+          "eagle3": {
+            "median": 7.9249971838008975,
+            "min": 7.452848140118559,
+            "max": 8.397146227483235
+          },
+          "percent_change": -46.167956855167894
+        },
+        "median_e2el_ms": {
+          "control": {
+            "median": 6131.613027537242,
+            "min": 5661.679184995592,
+            "max": 6601.5468700788915
+          },
+          "eagle3": {
+            "median": 2942.937432555482,
+            "min": 2839.707172475755,
+            "max": 3046.1676926352084
+          },
+          "percent_change": -52.00386228976504
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "control_output_tokens": 3155,
+          "eagle_output_tokens": 2965,
+          "identical_responses": 0,
+          "responses": 8
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "control_output_tokens": 3217,
+          "eagle_output_tokens": 2935,
+          "identical_responses": 0,
+          "responses": 8
+        }
+      ],
+      "spec_decode_acceptance_rate": {
+        "median": 56.339053342488,
+        "min": 52.62090935418476,
+        "max": 60.05719733079123
+      },
+      "spec_decode_acceptance_length": {
+        "median": 2.69017160027464,
+        "min": 2.5786272806255432,
+        "max": 2.801715919923737
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "metrics": {
+        "output_throughput": {
+          "control": {
+            "median": 416.92953146243894,
+            "min": 390.7736778840574,
+            "max": 443.0853850408204
+          },
+          "eagle3": {
+            "median": 748.8577718115403,
+            "min": 690.1980428608674,
+            "max": 807.5175007622132
+          },
+          "percent_change": 79.61255207440362
+        },
+        "median_ttft_ms": {
+          "control": {
+            "median": 536.0484893899411,
+            "min": 509.8097366280854,
+            "max": 562.2872421517968
+          },
+          "eagle3": {
+            "median": 517.2072986606508,
+            "min": 455.77938528731465,
+            "max": 578.635212033987
+          },
+          "percent_change": -3.514829554082466
+        },
+        "median_tpot_ms": {
+          "control": {
+            "median": 26.997382825997114,
+            "min": 26.014109120839397,
+            "max": 27.980656531154835
+          },
+          "eagle3": {
+            "median": 16.565678868808234,
+            "min": 15.302028135648047,
+            "max": 17.829329601968425
+          },
+          "percent_change": -38.63968601854131
+        },
+        "median_e2el_ms": {
+          "control": {
+            "median": 9065.312548307702,
+            "min": 8908.168313326314,
+            "max": 9222.45678328909
+          },
+          "eagle3": {
+            "median": 6268.847472267225,
+            "min": 6101.730363909155,
+            "max": 6435.964580625296
+          },
+          "percent_change": -30.84797199366851
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "control_output_tokens": 5000,
+          "eagle_output_tokens": 5142,
+          "identical_responses": 1,
+          "responses": 16
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "control_output_tokens": 5770,
+          "eagle_output_tokens": 5678,
+          "identical_responses": 0,
+          "responses": 16
+        }
+      ],
+      "spec_decode_acceptance_rate": {
+        "median": 53.6084977428001,
+        "min": 51.17994100294986,
+        "max": 56.03705448265034
+      },
+      "spec_decode_acceptance_length": {
+        "median": 2.608254932284003,
+        "min": 2.5353982300884956,
+        "max": 2.6811116344795103
+      }
+    }
+  ],
+  "limitations": [
+    "Two screening repeats, no p99/SLO claim.",
+    "Natural-EOS task response lengths and texts differ; fixed-token results are the strict token-matched comparison.",
+    "Not a proof of output equivalence, general quality, tool reliability, or full-context concurrency.",
+    "EAGLE full 120K request not rerun; startup estimates 164080 KV tokens (1.37x configured context).",
+    "TTFT regressed slightly in fixed cases; report decode and first-token tradeoffs separately."
+  ],
+  "decision": "EAGLE3 is the measured decode/throughput winner at C1 and C16 in this screen; no claim it is the optimum speculation/batching configuration."
+}

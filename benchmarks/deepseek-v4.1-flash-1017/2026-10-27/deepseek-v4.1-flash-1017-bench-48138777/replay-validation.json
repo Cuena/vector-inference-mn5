@@ -1,0 +1,14 @@
+{
+  "source_job": 48075240,
+  "benchmark_job": 48138777,
+  "serving_command_matches_exactly": true,
+  "head_and_worker_container_env_matches_exactly": true,
+  "serving_command_sha256": "36fc1d6d7cfcc5442c2cda9ad5689dcee5759dc0fa57e3c8db23fc734b85eeb7",
+  "benchmark_sbatch_sha256": "4d9f7a239e5dedec5975d8bf2389926cc433cc56fe465a6f6063aa0279d163d8",
+  "orchestration_changes": [
+    "run official benchmark client in head container after launching server in background",
+    "collect hardware, image and patch provenance",
+    "write artifacts in benchmark directory",
+    "terminate this allocation after benchmark completion"
+  ]
+}

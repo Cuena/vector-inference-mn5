@@ -1,0 +1,193 @@
+{
+  "source_job_id": "48075240",
+  "benchmark_job_id": "48138777",
+  "versions": {
+    "vllm": "0.31.0",
+    "ray": "2.55.1",
+    "torch": "2.13.0+cu130",
+    "transformers": "5.17.0",
+    "tokenizers": "0.23.2"
+  },
+  "model_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1017",
+  "model_files": {
+    "model-00048-of-00048.safetensors": {
+      "size_bytes": 101537926640
+    },
+    "model-00014-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00013-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00012-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "config.json": {
+      "size_bytes": 3311,
+      "sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879"
+    },
+    "model-00004-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00024-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "LICENSE": {
+      "size_bytes": 1084
+    },
+    "model-00038-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00029-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00005-of-00048.safetensors": {
+      "size_bytes": 7405953784
+    },
+    "model-00036-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    ".gitattributes": {
+      "size_bytes": 1594
+    },
+    "model-00006-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00033-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00047-of-00048.safetensors": {
+      "size_bytes": 101535150936
+    },
+    "tokenizer_config.json": {
+      "size_bytes": 801,
+      "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+    },
+    "model-00039-of-00048.safetensors": {
+      "size_bytes": 7395337384
+    },
+    "model-00003-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00007-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00001-of-00048.safetensors": {
+      "size_bytes": 970533624
+    },
+    "model-00016-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00031-of-00048.safetensors": {
+      "size_bytes": 7395337384
+    },
+    "model.safetensors.index.json": {
+      "size_bytes": 7470294,
+      "sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8"
+    },
+    "model-00028-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00044-of-00048.safetensors": {
+      "size_bytes": 2652728736
+    },
+    "model-00011-of-00048.safetensors": {
+      "size_bytes": 7405953784
+    },
+    "model-00042-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00026-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00015-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00037-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00018-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00046-of-00048.safetensors": {
+      "size_bytes": 2706402896
+    },
+    "model-00002-of-00048.safetensors": {
+      "size_bytes": 1323858272
+    },
+    "model-00021-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00017-of-00048.safetensors": {
+      "size_bytes": 7405956128
+    },
+    "model-00035-of-00048.safetensors": {
+      "size_bytes": 7395337384
+    },
+    "model-00023-of-00048.safetensors": {
+      "size_bytes": 7400713088
+    },
+    "README.md": {
+      "size_bytes": 5231
+    },
+    "model-00008-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00025-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00045-of-00048.safetensors": {
+      "size_bytes": 2573998176
+    },
+    "model-00020-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00027-of-00048.safetensors": {
+      "size_bytes": 7395337384
+    },
+    "model-00019-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00030-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "tokenizer.json": {
+      "size_bytes": 6367257,
+      "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
+    },
+    "model-00043-of-00048.safetensors": {
+      "size_bytes": 1323837624
+    },
+    "model-00009-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00034-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00022-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00010-of-00048.safetensors": {
+      "size_bytes": 7389759032
+    },
+    "model-00032-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00041-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    },
+    "model-00040-of-00048.safetensors": {
+      "size_bytes": 7389761368
+    }
+  },
+  "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.31.0-cu130-ray.sif",
+  "image_sha256": "6b5f0cf566898a0284896d0412fdcab031c376708cce118fa00944881621e397",
+  "mounted_patch_sha256": {
+    "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_runner.py": "9a210422511231bc940024bc7bb9b12b1a9b7c31005816b578c2b25e6b2d2075",
+    "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py": "c231d80889b50b1bd6c9c1aee55ad09f280e983451cfe6afb5cbd24767dbec22",
+    "/usr/local/lib/python3.12/dist-packages/vllm/v1/core/kv_cache_utils.py": "4a039dd59b1720aad9bdf796a9ca65fc2dee7314e92552947fb59013be5bdc98"
+  },
+  "driver_sha256": "7a150f6698d52611e1ce4a44c36843e35b665549683150749db7ecf4a7c681b8",
+  "protocol": "official vllm bench serve; random tokens; streamed chat; thinking=false; temperature=0; ignore_eos; request-rate=inf",
+  "cache_protocol": "separate warmup seed; unique seed per measured invocation; no measured CLI warmups or ready-check requests; reset prefix cache between cases when supported"
+}

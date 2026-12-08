@@ -1,0 +1,143 @@
+{
+  "checks": [
+    {
+      "name": "arithmetic",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-8c7935e871218b2f",
+        "object": "chat.completion",
+        "created": 1794315240,
+        "model": "Llama-3.2-3B-Instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-cae83388",
+        "usage": {
+          "prompt_tokens": 48,
+          "total_tokens": 50,
+          "completion_tokens": 2,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "instruction",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-b5bf36a0a3782461",
+        "object": "chat.completion",
+        "created": 1794315240,
+        "model": "Llama-3.2-3B-Instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "marenostrum",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-cae83388",
+        "usage": {
+          "prompt_tokens": 48,
+          "total_tokens": 53,
+          "completion_tokens": 5,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "near-limit-context-capacity",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-b6d8b76a1f0e080a",
+        "object": "chat.completion",
+        "created": 1794315241,
+        "model": "Llama-3.2-3B-Instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "capacity-ok",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-cae83388",
+        "usage": {
+          "prompt_tokens": 16128,
+          "total_tokens": 16131,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      },
+      "configured_context": 16384,
+      "filler_repetitions": 16086,
+      "answer_matches": true
+    }
+  ],
+  "passed": true
+}

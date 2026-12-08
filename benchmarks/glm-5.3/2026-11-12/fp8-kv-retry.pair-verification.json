@@ -1,0 +1,8 @@
+{
+  "failed_job_id": "48972904",
+  "same_inference_settings_suite_image_resources": true,
+  "only_change": "NCCL_DEBUG=INFO, NCCL_DEBUG_SUBSYS=INIT,ENV (diagnostic logging)",
+  "sbatch_syntax_valid": true,
+  "gpus": 16,
+  "slurm_cap_minutes": 45
+}

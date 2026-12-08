@@ -1,0 +1,11 @@
+{
+  "job_id": "48976866",
+  "phase": "container argument parsing, before vLLM/runner startup",
+  "error": "Singularity --env CSV parsed NCCL_DEBUG_SUBSYS=INIT,ENV as a standalone ENV entry without key=value",
+  "cause": "diagnostic setting introduced by this experiment",
+  "measured_requests": 0,
+  "warmups": 0,
+  "elapsed_seconds": 21,
+  "gpu_hours": 0.09333333333333334,
+  "correction": "NCCL_DEBUG_SUBSYS=INIT (single subsystem, no comma)"
+}

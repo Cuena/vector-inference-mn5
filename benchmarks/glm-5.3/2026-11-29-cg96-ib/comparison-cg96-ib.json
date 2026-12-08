@@ -1,0 +1,76 @@
+{
+  "control_job_id": "49517415",
+  "baseline_cg16_job_id": "49507208",
+  "candidate_job_id": "49517925",
+  "verified_official_files": 9,
+  "cases": {
+    "fixed-c1": {
+      "cg16_output_tok_s": 97.08310974501644,
+      "cg96_output_tok_s": 96.50568276669597,
+      "cg96_ib_output_tok_s": 99.73005354806338,
+      "cg96_ib_output_tok_s_range": [
+        94.66464321640765,
+        104.79546387971912
+      ],
+      "delta_vs_cg96_pct": 3.34,
+      "delta_vs_cg16_pct": 2.73,
+      "cg96_p50_ttft_ms": 225.2098007593304,
+      "cg96_ib_p50_ttft_ms": 220.3397313132882,
+      "delta_p50_ttft_pct": -2.16,
+      "cg96_p50_tpot_ms": 10.100803787249582,
+      "cg96_ib_p50_tpot_ms": 9.768451384492876,
+      "delta_p50_tpot_pct": -3.29
+    },
+    "fixed-c16": {
+      "cg16_output_tok_s": 220.98242995922334,
+      "cg96_output_tok_s": 490.4964266242706,
+      "cg96_ib_output_tok_s": 582.0154662560076,
+      "cg96_ib_output_tok_s_range": [
+        575.8855024977307,
+        588.1454300142846
+      ],
+      "delta_vs_cg96_pct": 18.66,
+      "delta_vs_cg16_pct": 163.38,
+      "cg96_p50_ttft_ms": 1313.9413222670555,
+      "cg96_ib_p50_ttft_ms": 1160.0689282640815,
+      "delta_p50_ttft_pct": -11.71,
+      "cg96_p50_tpot_ms": 26.64713931284524,
+      "cg96_ib_p50_tpot_ms": 21.71383825096132,
+      "delta_p50_tpot_pct": -18.51
+    },
+    "tasks-c1": {
+      "cg16_output_tok_s": 105.39019989834571,
+      "cg96_output_tok_s": 110.45516926081632,
+      "cg96_ib_output_tok_s": 113.2116000268005,
+      "cg96_ib_output_tok_s_range": [
+        111.44844276359004,
+        114.97475729001096
+      ],
+      "delta_vs_cg96_pct": 2.5,
+      "delta_vs_cg16_pct": 7.42,
+      "cg96_p50_ttft_ms": 222.27407293394208,
+      "cg96_ib_p50_ttft_ms": 218.79275888204575,
+      "delta_p50_ttft_pct": -1.57,
+      "cg96_p50_tpot_ms": 8.454958250717723,
+      "cg96_ib_p50_tpot_ms": 8.410350551125703,
+      "delta_p50_tpot_pct": -0.53
+    },
+    "tasks-c16": {
+      "cg16_output_tok_s": 202.26184293849315,
+      "cg96_output_tok_s": 521.816708648647,
+      "cg96_ib_output_tok_s": 604.5623644499947,
+      "cg96_ib_output_tok_s_range": [
+        597.8406013047135,
+        611.2841275952759
+      ],
+      "delta_vs_cg96_pct": 15.86,
+      "delta_vs_cg16_pct": 198.9,
+      "cg96_p50_ttft_ms": 1127.9518220108002,
+      "cg96_ib_p50_ttft_ms": 968.2825587224215,
+      "delta_p50_ttft_pct": -14.16,
+      "cg96_p50_tpot_ms": 23.796524712434618,
+      "cg96_ib_p50_tpot_ms": 19.887246924099465,
+      "delta_p50_tpot_pct": -16.43
+    }
+  }
+}

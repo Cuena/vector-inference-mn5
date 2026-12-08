@@ -1,0 +1,44 @@
+version: 1
+name: kimi-033-verify
+repeats: 3
+seed: 42
+ready_timeout_seconds: 2400
+case_timeout_seconds: 600
+run_timeout_seconds: 3300
+reset_prefix_cache: false
+args:
+  --dataset-name: random
+  --random-input-len: 1024
+  --random-output-len: 512
+  --random-range-ratio: 0
+  --random-prefix-len: 0
+  --temperature: 0
+  --ignore-eos: true
+  --request-rate: inf
+  --extra-body:
+    chat_template_kwargs:
+      thinking: false
+warmup:
+  name: warmup
+  args:
+    --num-prompts: 16
+    --max-concurrency: 16
+    --random-output-len: 128
+cases:
+- name: c1
+  args:
+    --num-prompts: 16
+    --max-concurrency: 1
+- name: c4
+  args:
+    --num-prompts: 32
+    --max-concurrency: 4
+- name: c16
+  args:
+    --num-prompts: 64
+    --max-concurrency: 16
+- name: long-generation
+  args:
+    --num-prompts: 1
+    --max-concurrency: 1
+    --random-output-len: 2048

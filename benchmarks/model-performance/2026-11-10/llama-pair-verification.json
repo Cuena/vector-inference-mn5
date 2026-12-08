@@ -1,0 +1,22 @@
+{
+  "suite_sha256": "1c536c9536b6d2d7ac30cd614c6363fa3692fc90497703a6ab69198d557cad92",
+  "same_inference_settings_except_batch_tokens": true,
+  "same_benchmark_environment": true,
+  "profiles": [
+    {
+      "profile": "control",
+      "batch_tokens": 4096,
+      "sbatch_syntax_valid": true
+    },
+    {
+      "profile": "batch16384",
+      "batch_tokens": 16384,
+      "sbatch_syntax_valid": true
+    },
+    {
+      "profile": "batch2048",
+      "batch_tokens": 2048,
+      "sbatch_syntax_valid": true
+    }
+  ]
+}

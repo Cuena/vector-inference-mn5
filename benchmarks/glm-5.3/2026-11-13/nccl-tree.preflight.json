@@ -1,0 +1,32 @@
+{
+  "control_job_id": "48960715",
+  "candidate_job_id": "49011294",
+  "only_change": "NCCL_ALGO=allreduce:Tree",
+  "same_engine_arguments": true,
+  "same_environment_except_nccl_algo": true,
+  "same_fields": [
+    "image_path",
+    "bind",
+    "gpus_per_node",
+    "num_nodes",
+    "model_weights_path",
+    "cpus_per_task",
+    "time",
+    "qos",
+    "partition",
+    "account",
+    "unset_env_vars"
+  ],
+  "suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c",
+  "remote_runner_hash_verified": true,
+  "container_env_comma_free": true,
+  "sbatch_syntax_valid": true,
+  "gpus": 16,
+  "slurm_cap_minutes": 45,
+  "readiness_seconds": 2100,
+  "runner_cap_seconds": 2520,
+  "source": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-algo",
+  "hypothesis": "Tree may reduce C16 all-reduce time; profile kernel duration includes synchronization and profiler overhead, so an unprofiled matched benchmark is required.",
+  "validation_note": "Initial check referenced the compact baseline receipt and failed with KeyError before comparisons. Rechecked against full baseline dry-run and actual candidate submission; all comparisons passed after submission."
+}

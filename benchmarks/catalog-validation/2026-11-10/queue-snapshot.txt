@@ -1,0 +1,4 @@
+             JOBID PARTITION     NAME     USER ST          START_TIME  NODES SCHEDNODES           NODELIST(REASON)
+          48870020       acc gpt-oss- bsc07091 PD                 N/A      1 (null)               (Priority)
+             JOBID       USER                      NAME     STATE       TIME  NODES NODELIST(REASON)
+          48870020  bsc070916 gpt-oss-120b-0109-vec-inf   PENDING       0:00      1 (Priority)

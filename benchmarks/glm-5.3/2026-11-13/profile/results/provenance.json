@@ -1,0 +1,23 @@
+{
+  "versions": {
+    "vllm": "0.33.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3"
+  },
+  "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/GLM-5.3",
+  "checkpoint_metadata_sha256": {
+    "config.json": "3ac72612095574542f7fff847ada8e59d9199dd8af44bdf625d7e02615572e69",
+    "tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc"
+  },
+  "checkpoint_revisions": [
+    "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+  ],
+  "mounted_python_sha256": {},
+  "datasets_sha256": {},
+  "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+  "gpu_inventory_error": "",
+  "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+}

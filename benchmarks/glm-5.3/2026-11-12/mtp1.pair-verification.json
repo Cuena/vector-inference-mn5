@@ -1,0 +1,8 @@
+{
+  "control_job_id": "48960715",
+  "same_suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "same_model_image_environment_resources": true,
+  "only_inference_change": "MTP5 -> MTP1",
+  "sbatch_syntax_valid": true,
+  "caveat": "model_variant label is inherited; actual speculative-config identifies this candidate"
+}

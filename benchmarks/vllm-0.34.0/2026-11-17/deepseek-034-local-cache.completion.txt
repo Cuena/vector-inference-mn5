@@ -1,0 +1,47 @@
+49163013|COMPLETED|00:29:47|1787|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|0:0
+49163013.batch|COMPLETED|00:29:47|1787|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49163013.extern|COMPLETED|00:29:50|1790|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|0:0
+49163013.0|COMPLETED|00:00:03|3|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49163013.1|COMPLETED|00:29:26|1766|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49163013.2|COMPLETED|00:00:02|2|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49163013.3|CANCELLED by 4840|00:29:11|1751|cpu=160,gres/gpu=4,mem=500000M,node=1|0:9
+Starting benchmark fixed-c4-r2
+Starting benchmark fixed-c16-r2
+Starting benchmark long-generation-r2
+Starting benchmark long-input-32k-r2
+Starting benchmark capacity-262k-r2
+Starting benchmark tasks-c1-r3
+Starting benchmark tasks-c4-r3
+Starting benchmark tasks-c16-r3
+Starting benchmark fixed-c1-r3
+Starting benchmark fixed-c4-r3
+Starting benchmark fixed-c16-r3
+Starting benchmark long-generation-r3
+Starting benchmark long-input-32k-r3
+Starting benchmark capacity-262k-r3
+(MainProcess pid=1477) INFO 11-17 18:53:57 [serve.py:401] Waiting up to 0 seconds for processes to exit
+[36m(RayWorkerProc pid=358, ip=10.2.104.142)[0m (Worker_TP4_EP4 pid=358) WARNING 11-17 18:34:20 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _block_scores_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+[36m(RayWorkerProc pid=6586)[0m (Worker_TP3_EP3 pid=6586) INFO 11-17 18:34:04 [speculator.py:167] Capturing model for DSpark speculator...[32m [repeated 6x across cluster][0m
+[36m(RayWorkerProc pid=6583)[0m (Worker_TP0_EP0 pid=6583) INFO 11-17 18:34:05 [model_runner.py:1216] Graph capturing finished in 9 secs, took 0.37 GiB[32m [repeated 7x across cluster][0m
+[36m(RayWorkerProc pid=6583)[0m (Worker_TP0_EP0 pid=6583) INFO 11-17 18:34:05 [gpu_worker.py:1112] CUDA graph pool memory: 0.37 GiB (actual), 1.08 GiB (estimated), difference: 0.71 GiB (190.0%).[32m [repeated 7x across cluster][0m
+[36m(RayWorkerProc pid=6583)[0m (Worker_TP0_EP0 pid=6583) INFO 11-17 18:34:05 [gpu_worker.py:1175] Free memory on device (61.73/63.29 GiB) on startup. Desired GPU memory utilization is (0.9, 56.96 GiB). Actual usage is 39.24 GiB for consumed memory (weights + non-torch), 2.7 GiB for peak activation, and 0.37 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=15570593076` (14.5 GiB) to fit into requested memory, or `--kv-cache-memory=20696412672` (19.28 GiB) to fully utilize gpu memory. Current kv cache memory in use is 15.02 GiB.[32m [repeated 7x across cluster][0m
+[36m(RayWorkerProc pid=361, ip=10.2.104.142)[0m (Worker_TP6_EP6 pid=361) INFO 11-17 18:34:05 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.[32m [repeated 7x across cluster][0m
+(EngineCore pid=1785) INFO 11-17 18:53:57 [core.py:1746] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=1477) INFO 11-17 18:53:58 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(MainProcess pid=1477) WARNING 11-17 18:53:58 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=1477) WARNING 11-17 18:53:58 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 1785
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x64dafa        160  (unknown)
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x551418         80  (unknown)
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x5499b5         32  PyObject_Vectorcall
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x5d710f        384  _PyEval_EvalFrameDefault
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x5d55eb        128  PyEval_EvalCode
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x608733         80  PyRun_StringFlags
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x6b40de         32  PyRun_SimpleStringFlags
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x6bcda1        288  Py_RunMain
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x6bc7bd         48  Py_BytesMain
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @     0x7f6adfb921ca        160  (unknown)
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @     0x7f6adfb9228b         96  __libc_start_main
+[2026-11-17 18:53:57,981 E 1785 1785] logging.cc:474:     @           0x657a05  (unknown)  _start
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+srun: forcing job termination

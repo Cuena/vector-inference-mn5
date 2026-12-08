@@ -1,0 +1,20 @@
+[
+  {
+    "local_file": "patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/model_runner.py",
+    "sha256": "9a210422511231bc940024bc7bb9b12b1a9b7c31005816b578c2b25e6b2d2075",
+    "mounted_file": "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_runner.py",
+    "matches_running_image": true
+  },
+  {
+    "local_file": "patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/cudagraph_utils.py",
+    "sha256": "c231d80889b50b1bd6c9c1aee55ad09f280e983451cfe6afb5cbd24767dbec22",
+    "mounted_file": "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/cudagraph_utils.py",
+    "matches_running_image": true
+  },
+  {
+    "local_file": "patches/vllm-0.31.0/pp-kv-cache-groups/vllm/v1/core/kv_cache_utils.py",
+    "sha256": "4a039dd59b1720aad9bdf796a9ca65fc2dee7314e92552947fb59013be5bdc98",
+    "mounted_file": "/usr/local/lib/python3.12/dist-packages/vllm/v1/core/kv_cache_utils.py",
+    "matches_running_image": true
+  }
+]

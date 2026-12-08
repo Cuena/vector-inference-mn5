@@ -1,0 +1,102 @@
+{
+  "run_id": "20261112T153659Z-e8ad3e96d29a",
+  "suite": {
+    "version": 1,
+    "name": "glm-5-3-fp8-033-c1-c16-initial",
+    "repeats": 2,
+    "seed": 42,
+    "ready_timeout_seconds": 2100,
+    "case_timeout_seconds": 180,
+    "run_timeout_seconds": 2520,
+    "client_threads": 4,
+    "reset_prefix_cache": false,
+    "args": {
+      "--temperature": 0,
+      "--request-rate": "inf",
+      "--extra-body": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "low",
+          "clear_thinking": true
+        }
+      }
+    },
+    "warmup": {
+      "name": "warmup",
+      "args": {
+        "--dataset-name": "random",
+        "--random-input-len": 1024,
+        "--random-output-len": 128,
+        "--random-range-ratio": 0,
+        "--random-prefix-len": 0,
+        "--ignore-eos": true,
+        "--num-prompts": 16,
+        "--max-concurrency": 16
+      }
+    },
+    "cases": [
+      {
+        "name": "fixed-c1",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 512,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 8,
+          "--max-concurrency": 1
+        }
+      },
+      {
+        "name": "fixed-c16",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 512,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      },
+      {
+        "name": "tasks-c1",
+        "args": {
+          "--dataset-name": "custom",
+          "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+          "--custom-output-len": 512,
+          "--skip-chat-template": true,
+          "--no-oversample": true,
+          "--num-prompts": 8,
+          "--max-concurrency": 1
+        }
+      },
+      {
+        "name": "tasks-c16",
+        "args": {
+          "--dataset-name": "custom",
+          "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+          "--custom-output-len": 512,
+          "--skip-chat-template": true,
+          "--no-oversample": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      }
+    ]
+  },
+  "suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "overrides": {
+    "bind": "/home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro",
+    "env": {
+      "PYTHONPATH": "/opt/vec-inf-bench",
+      "VLLM_ENGINE_READY_TIMEOUT_S": "2100"
+    },
+    "time": "00:45:00",
+    "vllm_args": {
+      "--attention-backend": "FLASHINFER_MLA_SPARSE_SM90"
+    }
+  },
+  "source_fingerprint": "d4ac0add0a6f29711d04f3fc1f2b80ef71fdde934ca7d2b784320cc7f32cd4de"
+}

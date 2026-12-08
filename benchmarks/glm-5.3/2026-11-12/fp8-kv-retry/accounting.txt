@@ -1,0 +1,5 @@
+48976866|FAILED|1:0|00:00:21|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48976866.batch|FAILED|1:0|00:00:21|cpu=160,gres/gpu=4,mem=500000M,node=1
+48976866.extern|COMPLETED|0:0|00:00:21|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48976866.0|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1
+48976866.1|FAILED|1:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1

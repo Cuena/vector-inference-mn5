@@ -1,0 +1,30 @@
+{
+  "job_id": "48458878",
+  "slurm_state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:28:50",
+  "started_cet": "2026-11-03T16:52:03+01:00",
+  "ended_cet": "2026-11-03T17:20:53+01:00",
+  "nodes": "as02r1b[04,16]",
+  "official_json_files_cross_checked": 28,
+  "raw_summary_mismatches": 0,
+  "measured_requests": 636,
+  "excluded_warmup_requests": 16,
+  "failed_requests": 0,
+  "cases": 9,
+  "repeats": 3,
+  "task_input_tokens": {
+    "min": 66,
+    "mean": 839.84375,
+    "max": 1340
+  },
+  "task_output_tokens": {
+    "min": 84,
+    "mean": 284.34722222222223,
+    "max": 503,
+    "at_512_cap": 0
+  },
+  "capacity_total_tokens": 262020,
+  "capacity_model_limit": 262144,
+  "quality_status": "Arithmetic spot-check errors; no broad quality/tool/retrieval validation; no matched old-image quality control."
+}

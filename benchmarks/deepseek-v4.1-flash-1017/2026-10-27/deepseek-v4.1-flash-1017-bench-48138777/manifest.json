@@ -1,0 +1,443 @@
+{
+  "job_id": 48138777,
+  "state": "COMPLETED",
+  "successful_measured_requests": 349,
+  "failed_measured_requests": 0,
+  "primary_files": {
+    "serving-config.json": "Current serving configuration, hardware, verified versions, image hash and mounted patch hashes",
+    "job-48138777/per-run-summary.csv": "Official measurements for each measured invocation",
+    "job-48138777/summary.json": "Medians and ranges across runs; methodology and actual input lengths",
+    "benchmark.sbatch": "One allocation starts the server and official benchmark client, saves artifacts, then exits"
+  },
+  "docs": [
+    "https://docs.vllm.ai/en/v0.31.0/cli/bench/serve/",
+    "https://docs.vllm.ai/en/v0.31.0/benchmarking/cli/"
+  ],
+  "reproduction": "sbatch benchmark.sbatch; the script retains the original MN5 account and absolute filesystem paths, which must exist or be adapted on another account. No tunnel is needed.",
+  "notes": [
+    "Short-workload input target is 1024 tokens; server-reported input length is 1028 including the chat wrapper. Output length is fixed to 512.",
+    "All cases use synthetic random-token prompts, temperature=0, thinking=false and ignore_eos. Output throughput includes prefill and aggregates concurrent requests.",
+    "Main workload and long-generation numbers are medians of three official CLI runs with unique seeds. Long-input cases have three requests each; the capacity check has one.",
+    "Prefix cache reset is unavailable on this Rust frontend (404). Cases use distinct random seeds, zero shared random prefix, no CLI ready-check inference and no in-case warmups.",
+    "The Ray worker step is terminated during successful batch cleanup; the batch and head step both exited 0.",
+    "Checkpoint HF revision comes from download metadata. Individual weight-shard hashes were not recomputed during this benchmark."
+  ],
+  "files": {
+    "benchmark.sbatch": {
+      "size_bytes": 11922,
+      "sha256": "4d9f7a239e5dedec5975d8bf2389926cc433cc56fe465a6f6063aa0279d163d8"
+    },
+    "job-48138777/benchmark.sbatch": {
+      "size_bytes": 11922,
+      "sha256": "4d9f7a239e5dedec5975d8bf2389926cc433cc56fe465a6f6063aa0279d163d8"
+    },
+    "job-48138777/checkpoint-download-metadata.json": {
+      "size_bytes": 15878,
+      "sha256": "ab7849e05a05e90b23b98e08ac735e7928a3c1b9da6a2874c11d2bba27ec4efa"
+    },
+    "job-48138777/context-capacity-261888.command.json": {
+      "size_bytes": 1409,
+      "sha256": "77c65a421397e652a9461a534901cb1ce6eeea30ef3cdb8e146f83d1cee8571a"
+    },
+    "job-48138777/context-capacity-261888.command.sh": {
+      "size_bytes": 1094,
+      "sha256": "cb290c570ab8f17b9834951c0ee16b01140f2af57746ad5193f869fd14f514e5"
+    },
+    "job-48138777/context-capacity-261888.json": {
+      "size_bytes": 4597,
+      "sha256": "960b55d2521936261a3f913479417f454bd0e2face66d0684937c05ad17bd0ae"
+    },
+    "job-48138777/context-capacity-261888.log": {
+      "size_bytes": 6273,
+      "sha256": "c664481a75f43fb2b984fc5f747be1e2b215d843cdb63a157a70b251c75f495a"
+    },
+    "job-48138777/driver.log": {
+      "size_bytes": 7128,
+      "sha256": "cf6d4b7ba4f8c070281837339a503fea5998b1e6ad8c5c699fb2ea344207dcdc"
+    },
+    "job-48138777/hardware.txt": {
+      "size_bytes": 8482,
+      "sha256": "763df7b0d9e0b2f8ccb4651e52b83e64bed55e8d5f47f4e919d6fd4220cd5b50"
+    },
+    "job-48138777/head_vllm.sh": {
+      "size_bytes": 2557,
+      "sha256": "5cf878e6d429c65087987e35dd0fe237ed0390102f587a81273443c07162617b"
+    },
+    "job-48138777/long-generation-c1-r1.command.json": {
+      "size_bytes": 1404,
+      "sha256": "5038a3594b4fbdd5b2fd8c7ef76167de07fdd9c1008743ae240905a368cdae4f"
+    },
+    "job-48138777/long-generation-c1-r1.command.sh": {
+      "size_bytes": 1089,
+      "sha256": "6580b08d780a7bdfc1a393c8587f8f0726c0966cd0df0f415fa98c6517e4306b"
+    },
+    "job-48138777/long-generation-c1-r1.json": {
+      "size_bytes": 109424,
+      "sha256": "28ae9148b391dce50dd1d887472f9b35ff23b73ae2649c70973771311f273d8e"
+    },
+    "job-48138777/long-generation-c1-r1.log": {
+      "size_bytes": 6266,
+      "sha256": "27e19ec138c01389553000ec88292231df4056146b305175f4dd797e122e3d7d"
+    },
+    "job-48138777/long-generation-c1-r2.command.json": {
+      "size_bytes": 1404,
+      "sha256": "20889e73c655a15004811247e3f6db93592253c6466440d66394af1077c59aa4"
+    },
+    "job-48138777/long-generation-c1-r2.command.sh": {
+      "size_bytes": 1089,
+      "sha256": "12d8729e35e345cf69d4bdca993301c88ae07cb9b013cdbabed5f27edd8b3db0"
+    },
+    "job-48138777/long-generation-c1-r2.json": {
+      "size_bytes": 116457,
+      "sha256": "5e77af08b483febe8ec65663757c3c2a7598ee63ef70b177a38ed175d5171eae"
+    },
+    "job-48138777/long-generation-c1-r2.log": {
+      "size_bytes": 6266,
+      "sha256": "b0dc45736c875c1461d04f0fad6c94f3b2c4361afab07ce94b7b88f7a32d26c1"
+    },
+    "job-48138777/long-generation-c1-r3.command.json": {
+      "size_bytes": 1404,
+      "sha256": "945f78d96fd10ab2fdfa99e1e97f4969cd54efe41d4aadb3d29f169ecfeb71b0"
+    },
+    "job-48138777/long-generation-c1-r3.command.sh": {
+      "size_bytes": 1089,
+      "sha256": "893be89060d71c8bde5ac374c67aa00ca8ff4429c912f1a03e389efb011c5364"
+    },
+    "job-48138777/long-generation-c1-r3.json": {
+      "size_bytes": 60710,
+      "sha256": "5f4714dec0d1643012d78505ade43bf9e88b966ee284b3094ac33582f0345d8f"
+    },
+    "job-48138777/long-generation-c1-r3.log": {
+      "size_bytes": 6266,
+      "sha256": "094ef386c406f03e74e37aaf4876fb9ce878d99f0131890dc57c40834bab9a80"
+    },
+    "job-48138777/long-input-131072-c1.command.json": {
+      "size_bytes": 1403,
+      "sha256": "3047d81d62966c3b6df48ea7abcfeaef077b4df02532248b5f9d146f9ead3891"
+    },
+    "job-48138777/long-input-131072-c1.command.sh": {
+      "size_bytes": 1088,
+      "sha256": "4b04ec9de5118f0ba8af068d51d09945ffb3bae70f0a534c1c186293b1344b7c"
+    },
+    "job-48138777/long-input-131072-c1.json": {
+      "size_bytes": 16614,
+      "sha256": "7041337a6c644d10e53096cfe4019753177c24aee9ad87e42b4366e900605452"
+    },
+    "job-48138777/long-input-131072-c1.log": {
+      "size_bytes": 6267,
+      "sha256": "d4430ba983dec1742105f50f9396405d5db043bf979243fa1d178acbb6ef6d9a"
+    },
+    "job-48138777/long-input-32768-c1.command.json": {
+      "size_bytes": 1400,
+      "sha256": "bf4e8b71aa2891801ec79b8299aa8c7f0b26e4ee81dee939c14e6a5134d5c43d"
+    },
+    "job-48138777/long-input-32768-c1.command.sh": {
+      "size_bytes": 1085,
+      "sha256": "b9b0386f8882771616e8c9dc713547865ba191c22948d715b9555f1ad46989bf"
+    },
+    "job-48138777/long-input-32768-c1.json": {
+      "size_bytes": 16759,
+      "sha256": "4a4942f545e69f5f448991ac5570db6f62ddc23a9700f24adb4efcd78f34946e"
+    },
+    "job-48138777/long-input-32768-c1.log": {
+      "size_bytes": 6262,
+      "sha256": "5b47700c8c0d636a1de10d5b5273be2920a4c385c3ae7c6a0a2c5b888d0e01e7"
+    },
+    "job-48138777/long-input-8192-c1.command.json": {
+      "size_bytes": 1397,
+      "sha256": "c5b71c8b9635745fafa0895ba476a9c6799c874e69f9d248042594f257af0078"
+    },
+    "job-48138777/long-input-8192-c1.command.sh": {
+      "size_bytes": 1082,
+      "sha256": "c87258e6475f767f25d4f987fb5e0a37671b0bb52198a4e2e2631cd2d530cc4d"
+    },
+    "job-48138777/long-input-8192-c1.json": {
+      "size_bytes": 17339,
+      "sha256": "c8a6970c65b10788639a850a2e3805c39d7c6cb337688779455dbd00d1316a97"
+    },
+    "job-48138777/long-input-8192-c1.log": {
+      "size_bytes": 6257,
+      "sha256": "3224c8a5adbb6ac32cb10a6620a349ef7b01789427cb1b625e92b9abf8639be6"
+    },
+    "job-48138777/matrix.json": {
+      "size_bytes": 3064,
+      "sha256": "fd7fdea3d00e63c8d5cc56254cee8d155fad8730e66be7926bb9e08aa495a58e"
+    },
+    "job-48138777/models.json": {
+      "size_bytes": 253,
+      "sha256": "b41d1e23438a23ff4377f8153ef8eb443af1ca0ea9ad2b14922108899f529a5b"
+    },
+    "job-48138777/per-run-summary.csv": {
+      "size_bytes": 4666,
+      "sha256": "d15a6a10c129c6d26f0aa67df210e687df7dba95a06ee912aef43fa02027cfff"
+    },
+    "job-48138777/provenance.json": {
+      "size_bytes": 5972,
+      "sha256": "0303bebf7d74d028f6c5ce365cc32f0a655c15480bca5c0555fcbc3b7273df78"
+    },
+    "job-48138777/resolved-serving-config.json": {
+      "size_bytes": 3567,
+      "sha256": "a560323e77c30bab73494a5381e8c4913182c7a153f0a6ccac31ffd0aaad48c4"
+    },
+    "job-48138777/run_benchmarks.py": {
+      "size_bytes": 8498,
+      "sha256": "7a150f6698d52611e1ce4a44c36843e35b665549683150749db7ecf4a7c681b8"
+    },
+    "job-48138777/server-48138777.err": {
+      "size_bytes": 77247,
+      "sha256": "3d78c6a5baa8f1fd04500d972fb884d3e7c74e54f0eec1291ecd338f52cd75b5"
+    },
+    "job-48138777/server-48138777.out": {
+      "size_bytes": 61053,
+      "sha256": "cd8ef6dc33728da857ce84a2e19bc7e0d5e0433344f3996aee0e31d569e6820d"
+    },
+    "job-48138777/short-c1-r1.command.json": {
+      "size_bytes": 1384,
+      "sha256": "2c5d0033ec561cd3343c357862fcafffa13b3e97965137cddab606e5cad00d01"
+    },
+    "job-48138777/short-c1-r1.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "876888777af12ac2bf79bf794365d866c9021f340f7801f5107a4bc82b311093"
+    },
+    "job-48138777/short-c1-r1.json": {
+      "size_bytes": 156234,
+      "sha256": "f23d2c56834501407a52a3a469cf195e9218858b7a370a68704c20d1f51ac8d1"
+    },
+    "job-48138777/short-c1-r1.log": {
+      "size_bytes": 6244,
+      "sha256": "b7349f99034b4d61fc20a12b67d438ea2a3d9c47e8c7ba4a7844ff825bc6cdcb"
+    },
+    "job-48138777/short-c1-r2.command.json": {
+      "size_bytes": 1384,
+      "sha256": "9912a6e083cbd9b4a79e6b5e3d057d8f6bcd8647516bb9cd386c43d271920f2c"
+    },
+    "job-48138777/short-c1-r2.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "521a49ce7f0b1a737b2da55e43e82b19b519fec13311b2c59667bef79b643cdb"
+    },
+    "job-48138777/short-c1-r2.json": {
+      "size_bytes": 141075,
+      "sha256": "f9078159be087816612e5fb88cdf308ff904708ebacee711390316fc1c3077cd"
+    },
+    "job-48138777/short-c1-r2.log": {
+      "size_bytes": 6244,
+      "sha256": "dda46c290f34ad08a14c126d763dc32e050d77f5ca549d640ac123c1cbc8ea21"
+    },
+    "job-48138777/short-c1-r3.command.json": {
+      "size_bytes": 1384,
+      "sha256": "30e9309847b345617dfb0b14c5a2efd73a8ca89a4b11de6308dfb67a66d26a19"
+    },
+    "job-48138777/short-c1-r3.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "d8ae075dd9ae7af17275f667d8295d22abc5f9ce40291da332a4b17369963494"
+    },
+    "job-48138777/short-c1-r3.json": {
+      "size_bytes": 160551,
+      "sha256": "2ada96c4739f465cd116c0174d956aef9c2becba153e28853f95d5877bef0bf1"
+    },
+    "job-48138777/short-c1-r3.log": {
+      "size_bytes": 6244,
+      "sha256": "aad97515442f993504dd5fe60d09eecfd6b969a8059e3517acd02d4b6f85c5d2"
+    },
+    "job-48138777/short-c16-r1.command.json": {
+      "size_bytes": 1387,
+      "sha256": "64d78b626dac528ecb2c1f914aae1478ec1790688cd08486e63df20de714965a"
+    },
+    "job-48138777/short-c16-r1.command.sh": {
+      "size_bytes": 1072,
+      "sha256": "6743a4bcb06d5e2f2b5f4fe318cb7f3a5246b71b5bbfa8a7d35341a66c97a7dd"
+    },
+    "job-48138777/short-c16-r1.json": {
+      "size_bytes": 586778,
+      "sha256": "939159b69b4bb428e9667a27e089d61b9aa8048815edf1fe00723f00f5a4925d"
+    },
+    "job-48138777/short-c16-r1.log": {
+      "size_bytes": 6248,
+      "sha256": "190e4069951391c66a0abf7a91632b3a497fc9d7a852f81ba0209a2cc26abe06"
+    },
+    "job-48138777/short-c16-r2.command.json": {
+      "size_bytes": 1387,
+      "sha256": "b19eb6d3b34b09d66fd6b1bee3a3d091a829c2d64a9cbbd5e7c38f012a5d7121"
+    },
+    "job-48138777/short-c16-r2.command.sh": {
+      "size_bytes": 1072,
+      "sha256": "70c4b3a30f039d4450adbc3eed7a85f532809b62040f1590c644f8894c7dbe68"
+    },
+    "job-48138777/short-c16-r2.json": {
+      "size_bytes": 579371,
+      "sha256": "4d14a81ca332461828f8b34c1e72e591a3eb5e08d766eddb3d78bc04a7149fa3"
+    },
+    "job-48138777/short-c16-r2.log": {
+      "size_bytes": 6248,
+      "sha256": "1e4b0be5d365fd75631a0c9977424c91341ccd187b5479f42c3921e8a6f40797"
+    },
+    "job-48138777/short-c16-r3.command.json": {
+      "size_bytes": 1387,
+      "sha256": "3e3b9d1fcdf97eaf0844f8189b3c0ca77ceb93aca121869e57885f5ae0517f3c"
+    },
+    "job-48138777/short-c16-r3.command.sh": {
+      "size_bytes": 1072,
+      "sha256": "76cc1b015e5dbb6e56004ca876b437a5a6e03bd3993071a65c55b52f1a3d07e6"
+    },
+    "job-48138777/short-c16-r3.json": {
+      "size_bytes": 567044,
+      "sha256": "c130281246d3e267c5816bd52441339b69c87d5221785d1378488328ee8130f9"
+    },
+    "job-48138777/short-c16-r3.log": {
+      "size_bytes": 6248,
+      "sha256": "7cf621bde213f6357a751e9d4d4090a8558301b830cdfb74f4bdbed1cbe694ae"
+    },
+    "job-48138777/short-c4-r1.command.json": {
+      "size_bytes": 1384,
+      "sha256": "59eac862b5734487a80a176d4368e6564bc4020b8ae7646ac2c24ab9b0fe5891"
+    },
+    "job-48138777/short-c4-r1.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "f346e109c07c905e5947ee22b7080388bb0c759487a4faf2db6b96deb90cb8a9"
+    },
+    "job-48138777/short-c4-r1.json": {
+      "size_bytes": 294059,
+      "sha256": "f44ba5cc1c0f8a072e9b6c3da06381383f27c7ecbdf50d6e5583c16b61629c21"
+    },
+    "job-48138777/short-c4-r1.log": {
+      "size_bytes": 6244,
+      "sha256": "47d9abf924a66715a5a3f1adfb31707143560b6525e286b0df142dba389c1b4c"
+    },
+    "job-48138777/short-c4-r2.command.json": {
+      "size_bytes": 1384,
+      "sha256": "9cce093542f5a8530de8af250fd93b4afda2cc3e9f3cc718fd2d3b29c16c41c1"
+    },
+    "job-48138777/short-c4-r2.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "63662eec11ab3e2711f407c7647cbfcde574145fd9ef266a0da9185aea2aac40"
+    },
+    "job-48138777/short-c4-r2.json": {
+      "size_bytes": 296349,
+      "sha256": "235ea86a65091feddd132d2036d86d67a4ad8af80ef0c9cbaffec7b868710759"
+    },
+    "job-48138777/short-c4-r2.log": {
+      "size_bytes": 6244,
+      "sha256": "97c9cbac51e2829a506ff9ac031053c12b60d14bc1f02e95ed974069f9b5ba0c"
+    },
+    "job-48138777/short-c4-r3.command.json": {
+      "size_bytes": 1384,
+      "sha256": "be3c49a1af3b9991de4c5f5f880060d3488c6eb3debf6fc695dc5e6d58622f81"
+    },
+    "job-48138777/short-c4-r3.command.sh": {
+      "size_bytes": 1069,
+      "sha256": "df5d07dba0206562211820386d7809358eb7d8fec325d9e2b302edba5c001059"
+    },
+    "job-48138777/short-c4-r3.json": {
+      "size_bytes": 275937,
+      "sha256": "e8cfa251da2a8756b0b8637560dbdcbbeac765a7ca79ecedcb715e8fd68773d2"
+    },
+    "job-48138777/short-c4-r3.log": {
+      "size_bytes": 6244,
+      "sha256": "b4ae69063b3dc328c65ef22c3b1ea05ac7cd74c67a409e803cc9b3f66d8ab394"
+    },
+    "job-48138777/slurm-accounting.txt": {
+      "size_bytes": 1195,
+      "sha256": "83896b4a82b935d922c992e82284a8cb86feab2d72631e53d1d3bf374851e7a7"
+    },
+    "job-48138777/slurm-job.txt": {
+      "size_bytes": 1656,
+      "sha256": "3c216a9138ba97db17a39ed41cf049e2d7faf3c855cd6ba0069c08e6c36b3407"
+    },
+    "job-48138777/status.json": {
+      "size_bytes": 7216,
+      "sha256": "bdeb0c1fbc9fdc9e984896cf7a4337cb7ebdbe1738fbb9312fe80c1d8ff53c4b"
+    },
+    "job-48138777/summary.json": {
+      "size_bytes": 12481,
+      "sha256": "b0d565b99ffab84ba310ee931a605018799a08f0a9df10661bcb1ef248a26721"
+    },
+    "job-48138777/vllm-bench-serve-help.txt": {
+      "size_bytes": 28724,
+      "sha256": "df7924b806d214304b4573a64c20945d947c6674f498dc268a642212a2284c0c"
+    },
+    "job-48138777/warmup.command.json": {
+      "size_bytes": 1375,
+      "sha256": "df1023959f26a52286241f2c51b3535a86f21b8d1b226090b9f3728a584bfc8c"
+    },
+    "job-48138777/warmup.command.sh": {
+      "size_bytes": 1060,
+      "sha256": "23b2130ae719bd60ab716915f8f199a4e00da070beb302ac5c60eb725b9a66dd"
+    },
+    "job-48138777/warmup.json": {
+      "size_bytes": 85593,
+      "sha256": "03b7f0f0488938e755b28f2f99737eb7ca27d5b69b1dcb199f4ed8d85fb615bc"
+    },
+    "job-48138777/warmup.log": {
+      "size_bytes": 6236,
+      "sha256": "ccfd785587512f3fb6dfddc95ea19ed21822e6c12f2b246adeced9327fa6080a"
+    },
+    "mounted-patch-validation.json": {
+      "size_bytes": 951,
+      "sha256": "03ffd8aab929e23ef0c5ccab6688e13be5303721a77719eacc47b356c364f18c"
+    },
+    "replay-validation.json": {
+      "size_bytes": 634,
+      "sha256": "6b2fe4ebe0aa435440c152faf868530530bc3be1a01197ae12cbc195a1666311"
+    },
+    "run_benchmarks.py": {
+      "size_bytes": 8498,
+      "sha256": "7a150f6698d52611e1ce4a44c36843e35b665549683150749db7ecf4a7c681b8"
+    },
+    "serving-config.json": {
+      "size_bytes": 2536,
+      "sha256": "82dbc111596931ee9194c579d824c4cdd4c8eebcf32cf03def916ddf358acfd4"
+    },
+    "source/find_port.sh": {
+      "size_bytes": 1358,
+      "sha256": "1c7c75920f932283d9bb4bb9e52e13e6397c303578fe69ea87863baffaaec96c"
+    },
+    "source/job-48075240.json": {
+      "size_bytes": 3510,
+      "sha256": "bd4b3bcf794dd5be0dd0b9a3a0e2fd4a709d5f0a0b04b4cfc0e23cfbbee1f4cc"
+    },
+    "source/job-48075240.sbatch": {
+      "size_bytes": 9604,
+      "sha256": "b3c07b86b47b08d6a5027c16f05751f6aa3b0effc1423cf993e8afc3fee045e2"
+    },
+    "summarize_results.py": {
+      "size_bytes": 5045,
+      "sha256": "34d9db2daa9331d9c895422895585219bd0815f7fe1c48e59917d709823d3eab"
+    },
+    "containers/vllm_openai_0.31.0-cu130-ray.def": {
+      "size_bytes": 3422,
+      "sha256": "52177407d483f1ccf3b7b0210ac323bf5335246b73e28763aad0245cc0aa8dff"
+    },
+    "patches/vllm-0.31.0/pp-kv-cache-groups/README.md": {
+      "size_bytes": 2520,
+      "sha256": "4bc2d917b5d75ae6b075929e07e44a897d7a16e3fe706539e5675816db4ecc03"
+    },
+    "patches/vllm-0.31.0/pp-kv-cache-groups/planner.patch": {
+      "size_bytes": 582,
+      "sha256": "1b688865f488f291dc743a73952c1f989a6ca7b6253218d27fb259bfc5da7ce0"
+    },
+    "patches/vllm-0.31.0/pp-kv-cache-groups/validate_cpu.py": {
+      "size_bytes": 3440,
+      "sha256": "45a5d2fd5d191017d819e8f85a4d30986b729f43f8f0aaa691d9581c68d4325c"
+    },
+    "patches/vllm-0.31.0/pp-kv-cache-groups/vllm/v1/core/kv_cache_utils.py": {
+      "size_bytes": 117211,
+      "sha256": "4a039dd59b1720aad9bdf796a9ca65fc2dee7314e92552947fb59013be5bdc98"
+    },
+    "patches/vllm-0.31.0/pp-raw-input-ids/README.md": {
+      "size_bytes": 2648,
+      "sha256": "43a20ac652945bb6e587adbab5b888db5daeadeb56e4a6240b038bf07681bc2d"
+    },
+    "patches/vllm-0.31.0/pp-raw-input-ids/runner.patch": {
+      "size_bytes": 1630,
+      "sha256": "532d4288a1948e43a3f185582ebc86dbfa8f6bfba025217343110c643e7ca429"
+    },
+    "patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/cudagraph_utils.py": {
+      "size_bytes": 47280,
+      "sha256": "c231d80889b50b1bd6c9c1aee55ad09f280e983451cfe6afb5cbd24767dbec22"
+    },
+    "patches/vllm-0.31.0/pp-raw-input-ids/vllm/v1/worker/gpu/model_runner.py": {
+      "size_bytes": 107813,
+      "sha256": "9a210422511231bc940024bc7bb9b12b1a9b7c31005816b578c2b25e6b2d2075"
+    }
+  }
+}

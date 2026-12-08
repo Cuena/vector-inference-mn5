@@ -1,0 +1,347 @@
+{
+  "control_job_id": "48873923",
+  "candidate_job_id": "48875958",
+  "suite_sha256": "7971ff8d9a2fcff71d2403f5a7f95db1259abab0da8ea30c39dba85afc97804f",
+  "gpus": [
+    4,
+    2
+  ],
+  "cases": [
+    {
+      "case": "fixed-c1",
+      "metrics": {
+        "output_throughput": {
+          "tp4": {
+            "median": 237.13224803844727,
+            "min": 233.39520005786696,
+            "max": 240.8692960190276
+          },
+          "tp2": {
+            "median": 201.18809264965185,
+            "min": 196.961638658931,
+            "max": 205.4145466403727
+          },
+          "percent_change": -15.157852078797674
+        },
+        "median_ttft_ms": {
+          "tp4": {
+            "median": 94.89462699275464,
+            "min": 93.10084534808993,
+            "max": 96.68840863741934
+          },
+          "tp2": {
+            "median": 101.7326065339148,
+            "min": 101.60818137228489,
+            "max": 101.85703169554472
+          },
+          "percent_change": 7.205865872345174
+        },
+        "median_tpot_ms": {
+          "tp4": {
+            "median": 3.9742348256380593,
+            "min": 3.97415174428308,
+            "max": 3.9743179069930386
+          },
+          "tp2": {
+            "median": 4.681669865004033,
+            "min": 4.678739047082552,
+            "max": 4.684600682925514
+          },
+          "percent_change": 17.80053445262626
+        },
+        "median_e2el_ms": {
+          "tp4": {
+            "median": 2125.3078716108575,
+            "min": 2123.4390665777028,
+            "max": 2127.1766766440123
+          },
+          "tp2": {
+            "median": 2493.8875603256747,
+            "min": 2492.2665897756815,
+            "max": 2495.508530875668
+          },
+          "percent_change": 17.342413945677215
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "tp4_output_tokens": 4096,
+          "tp2_output_tokens": 4096,
+          "identical_responses": 0,
+          "responses": 8
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "tp4_output_tokens": 4096,
+          "tp2_output_tokens": 4096,
+          "identical_responses": 0,
+          "responses": 8
+        }
+      ],
+      "output_tok_s_per_gpu": {
+        "tp4": 59.28306200961182,
+        "tp2": 100.59404632482592,
+        "percent_change": 69.68429584240465
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "metrics": {
+        "output_throughput": {
+          "tp4": {
+            "median": 2065.1203014698767,
+            "min": 1930.269011683833,
+            "max": 2199.971591255921
+          },
+          "tp2": {
+            "median": 1429.2487667675016,
+            "min": 1409.6843537543457,
+            "max": 1448.8131797806575
+          },
+          "percent_change": -30.791016593550758
+        },
+        "median_ttft_ms": {
+          "tp4": {
+            "median": 485.8092189533636,
+            "min": 343.70805881917477,
+            "max": 627.9103790875524
+          },
+          "tp2": {
+            "median": 524.5960056781769,
+            "min": 460.88675898499787,
+            "max": 588.3052523713559
+          },
+          "percent_change": 7.9839544437580345
+        },
+        "median_tpot_ms": {
+          "tp4": {
+            "median": 6.822847694918557,
+            "min": 6.591465164690393,
+            "max": 7.05423022514672
+          },
+          "tp2": {
+            "median": 10.161915430188571,
+            "min": 10.132572708429072,
+            "max": 10.191258151948073
+          },
+          "percent_change": 48.93950274980998
+        },
+        "median_e2el_ms": {
+          "tp4": {
+            "median": 3970.773776061833,
+            "min": 3710.5569939594716,
+            "max": 4230.990558164194
+          },
+          "tp2": {
+            "median": 5716.912143514492,
+            "min": 5636.896119685844,
+            "max": 5796.92816734314
+          },
+          "percent_change": 43.974763255953064
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "tp4_output_tokens": 8192,
+          "tp2_output_tokens": 8192,
+          "identical_responses": 0,
+          "responses": 16
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "tp4_output_tokens": 8192,
+          "tp2_output_tokens": 8192,
+          "identical_responses": 0,
+          "responses": 16
+        }
+      ],
+      "output_tok_s_per_gpu": {
+        "tp4": 516.2800753674692,
+        "tp2": 714.6243833837508,
+        "percent_change": 38.417966812898484
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "metrics": {
+        "output_throughput": {
+          "tp4": {
+            "median": 228.16675540405578,
+            "min": 210.43212262350232,
+            "max": 245.9013881846092
+          },
+          "tp2": {
+            "median": 202.3309914534647,
+            "min": 195.91691018503943,
+            "max": 208.74507272188995
+          },
+          "percent_change": -11.323193821483358
+        },
+        "median_ttft_ms": {
+          "tp4": {
+            "median": 71.44379452802241,
+            "min": 47.519614454358816,
+            "max": 95.367974601686
+          },
+          "tp2": {
+            "median": 78.98479176219553,
+            "min": 56.48793769069016,
+            "max": 101.4816458337009
+          },
+          "percent_change": 10.55514657919705
+        },
+        "median_tpot_ms": {
+          "tp4": {
+            "median": 3.9691457848927683,
+            "min": 3.96448317386662,
+            "max": 3.9738083959189163
+          },
+          "tp2": {
+            "median": 4.673729311454304,
+            "min": 4.672520401215074,
+            "max": 4.674938221693535
+          },
+          "percent_change": 17.75151543295028
+        },
+        "median_e2el_ms": {
+          "tp4": {
+            "median": 2090.0573269464076,
+            "min": 2076.4057904016227,
+            "max": 2103.7088634911925
+          },
+          "tp2": {
+            "median": 2463.0211828043684,
+            "min": 2444.015040528029,
+            "max": 2482.0273250807077
+          },
+          "percent_change": 17.84467110301058
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "tp4_output_tokens": 4045,
+          "tp2_output_tokens": 3962,
+          "identical_responses": 0,
+          "responses": 8
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "tp4_output_tokens": 4096,
+          "tp2_output_tokens": 4092,
+          "identical_responses": 0,
+          "responses": 8
+        }
+      ],
+      "output_tok_s_per_gpu": {
+        "tp4": 57.041688851013944,
+        "tp2": 101.16549572673235,
+        "percent_change": 77.35361235703328
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "metrics": {
+        "output_throughput": {
+          "tp4": {
+            "median": 1690.516875535035,
+            "min": 1515.5706377882555,
+            "max": 1865.4631132818147
+          },
+          "tp2": {
+            "median": 1143.1767973277902,
+            "min": 928.1796061924642,
+            "max": 1358.1739884631163
+          },
+          "percent_change": -32.37708455492443
+        },
+        "median_ttft_ms": {
+          "tp4": {
+            "median": 911.5023398771882,
+            "min": 245.69540028460324,
+            "max": 1577.3092794697732
+          },
+          "tp2": {
+            "median": 1217.7036843495443,
+            "min": 210.14828188344836,
+            "max": 2225.2590868156403
+          },
+          "percent_change": 33.59303987235101
+        },
+        "median_tpot_ms": {
+          "tp4": {
+            "median": 7.40454455772907,
+            "min": 7.4045327063759245,
+            "max": 7.404556409082214
+          },
+          "tp2": {
+            "median": 11.363877786128416,
+            "min": 11.255905259976531,
+            "max": 11.4718503122803
+          },
+          "percent_change": 53.47166456398029
+        },
+        "median_e2el_ms": {
+          "tp4": {
+            "median": 4661.735819885507,
+            "min": 3960.398454917595,
+            "max": 5363.07318485342
+          },
+          "tp2": {
+            "median": 7015.600430662744,
+            "min": 5950.941300019622,
+            "max": 8080.259561305866
+          },
+          "percent_change": 50.493307680293384
+        }
+      },
+      "per_repeat_workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "tp4_output_tokens": 7535,
+          "tp2_output_tokens": 7519,
+          "identical_responses": 0,
+          "responses": 16
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "tp4_output_tokens": 8139,
+          "tp2_output_tokens": 8109,
+          "identical_responses": 0,
+          "responses": 16
+        }
+      ],
+      "output_tok_s_per_gpu": {
+        "tp4": 422.62921888375877,
+        "tp2": 571.5883986638951,
+        "percent_change": 35.24583089015114
+      }
+    }
+  ],
+  "decision": "Retain TP4 for the user target of C1 speed and C16 aggregate throughput. TP2 is an efficiency alternative, not a speed improvement.",
+  "limitations": [
+    "Two screening repeats, not an SLO or exhaustive optimum.",
+    "Task output lengths/texts differ; fixed-token comparison is strict.",
+    "Both use low reasoning effort; thinking/effort alternatives unmeasured.",
+    "Changed GPU allocation and associated CPU allocation are intrinsic to this TP comparison.",
+    "TP2 startup capacity estimate is not a fresh full-context request or tool-correctness test."
+  ]
+}

@@ -1,0 +1,29 @@
+48872792|COMPLETED|0:0|00:14:58|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48872792.batch|COMPLETED|0:0|00:14:58|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.extern|COMPLETED|0:0|00:15:01|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48872792.0|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.1|COMPLETED|0:0|00:14:38|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.2|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.3|CANCELLED by 4840|0:9|00:14:24|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.4|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.5|CANCELLED by 4840|0:9|00:14:17|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.6|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872792.7|CANCELLED by 4840|0:9|00:14:09|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277|COMPLETED|0:0|00:14:38|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48873277.batch|COMPLETED|0:0|00:14:38|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.extern|COMPLETED|0:0|00:14:41|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48873277.0|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.1|COMPLETED|0:0|00:14:18|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.2|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.3|CANCELLED by 4840|0:9|00:14:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.4|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.5|CANCELLED by 4840|0:9|00:13:56|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.6|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873277.7|CANCELLED by 4840|0:9|00:13:49|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873923|COMPLETED|0:0|00:08:38|billing=160,cpu=160,gres/gpu=4,mem=500000M,node=1
+48873923.batch|COMPLETED|0:0|00:08:38|cpu=160,gres/gpu=4,mem=500000M,node=1
+48873923.extern|COMPLETED|0:0|00:08:38|billing=160,cpu=160,gres/gpu=4,mem=500000M,node=1
+48875958|COMPLETED|0:0|00:08:08|billing=80,cpu=80,gres/gpu=2,mem=250000M,node=1
+48875958.batch|COMPLETED|0:0|00:08:08|cpu=80,gres/gpu=2,mem=250000M,node=1
+48875958.extern|COMPLETED|0:0|00:08:08|billing=80,cpu=80,gres/gpu=2,mem=250000M,node=1
+48876446|COMPLETED|0:0|00:04:21|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1

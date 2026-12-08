@@ -1,0 +1,173 @@
+[
+  {
+    "name": "warmup",
+    "input": 1024,
+    "output": 128,
+    "concurrency": 16,
+    "requests": 32,
+    "repeat": 0,
+    "seed": 970001,
+    "measured": false
+  },
+  {
+    "name": "short-c1-r1",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 1,
+    "requests": 16,
+    "repeat": 1,
+    "seed": 270101,
+    "measured": true
+  },
+  {
+    "name": "short-c4-r1",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 4,
+    "requests": 32,
+    "repeat": 1,
+    "seed": 270104,
+    "measured": true
+  },
+  {
+    "name": "short-c16-r1",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 16,
+    "requests": 64,
+    "repeat": 1,
+    "seed": 270116,
+    "measured": true
+  },
+  {
+    "name": "long-generation-c1-r1",
+    "input": 1024,
+    "output": 8192,
+    "concurrency": 1,
+    "requests": 1,
+    "repeat": 1,
+    "seed": 280001,
+    "measured": true
+  },
+  {
+    "name": "short-c1-r2",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 1,
+    "requests": 16,
+    "repeat": 2,
+    "seed": 270201,
+    "measured": true
+  },
+  {
+    "name": "short-c4-r2",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 4,
+    "requests": 32,
+    "repeat": 2,
+    "seed": 270204,
+    "measured": true
+  },
+  {
+    "name": "short-c16-r2",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 16,
+    "requests": 64,
+    "repeat": 2,
+    "seed": 270216,
+    "measured": true
+  },
+  {
+    "name": "long-generation-c1-r2",
+    "input": 1024,
+    "output": 8192,
+    "concurrency": 1,
+    "requests": 1,
+    "repeat": 2,
+    "seed": 280002,
+    "measured": true
+  },
+  {
+    "name": "short-c1-r3",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 1,
+    "requests": 16,
+    "repeat": 3,
+    "seed": 270301,
+    "measured": true
+  },
+  {
+    "name": "short-c4-r3",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 4,
+    "requests": 32,
+    "repeat": 3,
+    "seed": 270304,
+    "measured": true
+  },
+  {
+    "name": "short-c16-r3",
+    "input": 1024,
+    "output": 512,
+    "concurrency": 16,
+    "requests": 64,
+    "repeat": 3,
+    "seed": 270316,
+    "measured": true
+  },
+  {
+    "name": "long-generation-c1-r3",
+    "input": 1024,
+    "output": 8192,
+    "concurrency": 1,
+    "requests": 1,
+    "repeat": 3,
+    "seed": 280003,
+    "measured": true
+  },
+  {
+    "name": "long-input-8192-c1",
+    "input": 8192,
+    "output": 256,
+    "concurrency": 1,
+    "requests": 3,
+    "repeat": 1,
+    "seed": 308192,
+    "measured": true
+  },
+  {
+    "name": "long-input-32768-c1",
+    "input": 32768,
+    "output": 256,
+    "concurrency": 1,
+    "requests": 3,
+    "repeat": 1,
+    "seed": 332768,
+    "measured": true
+  },
+  {
+    "name": "long-input-131072-c1",
+    "input": 131072,
+    "output": 256,
+    "concurrency": 1,
+    "requests": 3,
+    "repeat": 1,
+    "seed": 431072,
+    "measured": true
+  },
+  {
+    "name": "context-capacity-261888",
+    "input": 261888,
+    "output": 128,
+    "concurrency": 1,
+    "requests": 1,
+    "repeat": 1,
+    "seed": 570001,
+    "measured": true,
+    "capacity_check_only": true
+  }
+]

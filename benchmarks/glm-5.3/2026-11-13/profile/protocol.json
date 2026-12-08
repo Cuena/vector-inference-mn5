@@ -1,0 +1,26 @@
+{
+  "job_id": "49010083",
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed_seconds": 409,
+  "cleanup_elapsed_seconds": 412,
+  "gpus": 16,
+  "gpu_hours": 1.8177777777777777,
+  "gpu_hours_with_cleanup": 1.8311111111111111,
+  "instrumented_requests": 18,
+  "excluded_warmups": 16,
+  "performance_comparison_eligible": false,
+  "trace_files": 32,
+  "kernel_tables": 16,
+  "trace_archive_bytes": 274998472,
+  "analysis": "../profile-analysis.json",
+  "verification": "verification.json",
+  "decision": "Retain baseline; test Tree all-reduce without profiling.",
+  "limitations": [
+    "Instrumented short 128-output workload; not a production throughput measurement.",
+    "Collective kernel duration includes synchronization/waiting, not only data transfer.",
+    "Summed kernel duration is not wall time; concurrent kernels can overlap.",
+    "Case mapping follows chronological trace filenames and logged profiler API start/stop order.",
+    "C16 rank 1 has much shorter collective duration than other ranks; communication includes waiting for rank progress and may reflect instrumentation skew."
+  ]
+}

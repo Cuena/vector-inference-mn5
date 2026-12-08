@@ -1,0 +1,6 @@
+149:[36m(RayWorkerProc pid=7223)[0m (Worker_TP0_EP0 pid=7223) INFO 11-03 16:56:30 [__init__.py:1004] Using HummingMxfp8LinearKernel for MXFP8 GEMM
+150:[36m(RayWorkerProc pid=359, ip=10.2.102.16)[0m (Worker_TP4_EP4 pid=359) INFO 11-03 16:56:30 [attention.py:170] Using DeepSeek's fp8_ds_mla KV cache format.
+207:[36m(RayWorkerProc pid=359, ip=10.2.102.16)[0m (Worker_TP4_EP4 pid=359) INFO 11-03 16:56:30 [__init__.py:1004] Using HummingMxfp8LinearKernel for MXFP8 GEMM
+208:[36m(RayWorkerProc pid=7223)[0m (Worker_TP0_EP0 pid=7223) INFO 11-03 16:56:30 [attention.py:170] Using DeepSeek's fp8_ds_mla KV cache format.
+288:(EngineCore pid=2359) INFO 11-03 17:00:13 [kv_cache_utils.py:1147] GPU KV cache size: 5,751,316 tokens, Maximum concurrency for 262,144 tokens per request: 21.94x
+290:(EngineCore pid=2359) INFO 11-03 17:00:13 [kv_cache_utils.py:866] kv lcm block sizes 64

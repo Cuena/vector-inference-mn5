@@ -1,0 +1,26 @@
+{
+  "control_job_id": "48960715",
+  "same_suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "same_runner_checkpoint_image_resources": true,
+  "inference_changes": {
+    "--tensor-parallel-size": [
+      16,
+      8
+    ],
+    "--data-parallel-size": [
+      1,
+      2
+    ],
+    "--data-parallel-backend": [
+      "default",
+      "ray"
+    ]
+  },
+  "environment_change": {
+    "VLLM_RAY_DP_PACK_STRATEGY": "span"
+  },
+  "retained": "16 GPUs, BF16 KV, MTP5, 64K context, EP enabled, batch4096/maxseq16 per engine, prefix cache, low reasoning",
+  "comparison_limitation": "Topology profile comparison: DP partitions KV caches and multiplies aggregate per-engine scheduler capacity; client workload remains C1/C16.",
+  "source": "https://docs.vllm.ai/en/v0.33.0/serving/data_parallel_deployment/",
+  "sbatch_syntax_valid": true
+}

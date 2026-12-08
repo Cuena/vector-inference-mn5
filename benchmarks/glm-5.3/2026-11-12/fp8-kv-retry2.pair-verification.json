@@ -1,0 +1,9 @@
+{
+  "initial_job_id": "48972904",
+  "same_inference_settings_suite_image_resources": true,
+  "diagnostics": "NCCL_DEBUG=INFO, NCCL_DEBUG_SUBSYS=INIT",
+  "container_environment_values_have_no_unescaped_commas": true,
+  "sbatch_syntax_valid": true,
+  "gpus": 16,
+  "slurm_cap_minutes": 45
+}

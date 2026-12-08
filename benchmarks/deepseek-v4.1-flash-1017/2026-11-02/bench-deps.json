@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "2387ca112fbb3d292e4cace972aa5bbd107cd80be588cd9d5384e45d1f16bab8",
+  "wheel_sha256": {
+    "pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": "b3d11d2fda7eb164ef27ffc14b4fcab16a80e1ce67e9f57e19ec0afaf715ba89",
+    "pytz-2026.6-py2.py3-none-any.whl": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+    "tzdata-2026.6-py2.py3-none-any.whl": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+  },
+  "packages": {
+    "pandas": "2.3.3",
+    "pytz": "2026.6",
+    "tzdata": "2026.6"
+  },
+  "base_image_numpy": "2.2.6",
+  "base_image_python_dateutil": "2.9.0.post0",
+  "mn5_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103",
+  "container_mount": "/opt/vec-inf-bench",
+  "scope": "Additive optional benchmark dependencies; no existing image distribution replaced; immutable SIF unchanged.",
+  "mn5_validation": {
+    "custom_dataset_rows": 32,
+    "unique_prompts": 32,
+    "pandas_import": "/opt/vec-inf-bench/pandas/__init__.py",
+    "vllm": "0.33.0",
+    "torch": "2.14.0+cu130",
+    "numpy": "2.2.6",
+    "result": "passed import and actual JSONL parsing in the MN5 SIF, no inference on login node"
+  }
+}

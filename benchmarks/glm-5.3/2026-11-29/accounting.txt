@@ -1,0 +1,12 @@
+JobID|State|ExitCode|Elapsed|AllocTRES|NodeList
+49507208|COMPLETED|0:0|00:18:50|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4|as04r1b[27,30],as04r3b26,as04r4b08
+49507208.batch|COMPLETED|0:0|00:18:50|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b27
+49507208.extern|COMPLETED|0:0|00:18:57|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4|as04r1b[27,30],as04r3b26,as04r4b08
+49507208.0|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b27
+49507208.1|COMPLETED|0:0|00:18:32|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b27
+49507208.2|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b30
+49507208.3|CANCELLED by 4840|0:9|00:18:20|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b30
+49507208.4|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r3b26
+49507208.5|FAILED|1:0|00:18:12|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r3b26
+49507208.6|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r4b08
+49507208.7|FAILED|1:0|00:18:07|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r4b08

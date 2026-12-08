@@ -1,0 +1,11 @@
+{
+  "suite_sha256": "49667a35781b37b009b09d08af21761059fbd40f2bad8f600db62322db5e25e8",
+  "suite_fingerprints_match": true,
+  "engine_arguments_match_except_speculation": true,
+  "binds_match": true,
+  "env_matches": true,
+  "sbatch_syntax_checks": "passed",
+  "completed_control_suite_matches_submitted_eagle": true,
+  "control_job_id": "48872792",
+  "eagle_job_id": "48873277"
+}

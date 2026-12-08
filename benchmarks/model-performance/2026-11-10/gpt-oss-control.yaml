@@ -1,0 +1,9 @@
+time: 00:15:00
+qos: acc_debug
+partition: acc
+bind: /home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro
+env:
+  PYTHONPATH: /opt/vec-inf-bench
+gpus_per_node: 4
+vllm_args:
+  --tensor-parallel-size: 4

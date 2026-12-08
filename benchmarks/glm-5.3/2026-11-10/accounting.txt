@@ -1,0 +1,11 @@
+48881138|FAILED|1:0|00:16:44|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48881138.batch|FAILED|1:0|00:16:44|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.extern|COMPLETED|0:0|00:16:46|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48881138.0|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.1|FAILED|1:0|00:16:25|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.2|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.3|CANCELLED by 4840|0:9|00:16:06|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.4|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.5|CANCELLED by 4840|0:9|00:16:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.6|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1
+48881138.7|CANCELLED by 4840|0:9|00:15:56|cpu=160,gres/gpu=4,mem=500000M,node=1

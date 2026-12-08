@@ -1,0 +1,16 @@
+bind: /home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro
+env:
+  PYTHONPATH: /opt/vec-inf-bench
+  VLLM_ENGINE_READY_TIMEOUT_S: '2100'
+time: 00:45:00
+vllm_args:
+  --profiler-config:
+    profiler: torch
+    torch_profiler_dir: /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/glm53-baseline-profile-20261113/traces
+    torch_profiler_with_stack: false
+    torch_profiler_record_shapes: false
+    torch_profiler_with_memory: false
+    torch_profiler_use_gzip: true
+    ignore_frontend: true
+    delay_iterations: 8
+    max_iterations: 16

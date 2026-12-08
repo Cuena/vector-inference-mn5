@@ -1,0 +1,12 @@
+JobID|State|ExitCode|Elapsed|AllocTRES|NodeList
+49517415|COMPLETED|0:0|00:12:02|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4|as03r4b15,as07r1b26,as07r2b29,as07r3b06
+49517415.batch|COMPLETED|0:0|00:12:02|cpu=160,gres/gpu=4,mem=500000M,node=1|as03r4b15
+49517415.extern|COMPLETED|0:0|00:12:09|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4|as03r4b15,as07r1b26,as07r2b29,as07r3b06
+49517415.0|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1|as03r4b15
+49517415.1|COMPLETED|0:0|00:11:46|cpu=160,gres/gpu=4,mem=500000M,node=1|as03r4b15
+49517415.2|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r1b26
+49517415.3|CANCELLED by 4840|0:9|00:11:32|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r1b26
+49517415.4|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r2b29
+49517415.5|FAILED|1:0|00:11:29|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r2b29
+49517415.6|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r3b06
+49517415.7|CANCELLED by 4840|0:9|00:11:24|cpu=160,gres/gpu=4,mem=500000M,node=1|as07r3b06

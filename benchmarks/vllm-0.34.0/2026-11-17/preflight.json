@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-17",
+  "status": "local_preflight_passed",
+  "gpu_submission": "explicitly prohibited by user; preparation only",
+  "models": [
+    "DeepSeek-V4.1-Flash-1017",
+    "Llama-3.2-3B-Instruct",
+    "GLM-5.3"
+  ],
+  "overrides_validated": 4,
+  "resolved_configs_and_sbatch_syntax": "passed, all four trial overrides and standalone GPU smoke",
+  "existing_tests": "12 passed: benchmark submission CLI and config defaults",
+  "deepseek_suite_sha256": "d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a",
+  "limitations": [
+    "local resolution is not image CLI acceptance",
+    "CPU image checks do not certify GPU kernels, NCCL, multinode Ray, model quality or performance",
+    "no serving catalog promotion",
+    "*.local-preview.sbatch files are local resolution evidence, not directly runnable remote jobs; regenerate through MN5 benchmark CLI"
+  ]
+}

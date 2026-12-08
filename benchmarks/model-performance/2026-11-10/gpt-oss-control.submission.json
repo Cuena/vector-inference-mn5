@@ -1,0 +1,7 @@
+{
+  "job_id": "48873923",
+  "model_name": "gpt-oss-120b-0109",
+  "run_id": "20261110T135508Z-6d54f87b5ff9",
+  "suite_sha256": "7971ff8d9a2fcff71d2403f5a7f95db1259abab0da8ea30c39dba85afc97804f",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261110T135508Z-6d54f87b5ff9/results"
+}

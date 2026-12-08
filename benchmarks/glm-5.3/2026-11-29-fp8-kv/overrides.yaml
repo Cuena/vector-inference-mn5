@@ -1,0 +1,14 @@
+# Single A/B validation + performance trial: full GLM-5.3 on vLLM 0.34.0
+# changing ONLY --kv-cache-dtype from auto (BF16) to fp8_ds_mla vs control 49507208.
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+qos: acc_debug
+partition: acc
+time: "00:45:00"
+bind: /home/bsc/$USER
+env:
+  PYTHONPATH: null
+  VLLM_ENGINE_READY_TIMEOUT_S: "2100"
+vllm_args:
+  --kv-cache-dtype: fp8_ds_mla
+  --block-size: 64
+  --disable-extensible-kv-cache: true

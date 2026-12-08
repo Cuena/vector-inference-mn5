@@ -1,0 +1,95 @@
+{
+  "run_id": "20261110-verify-gpt-oss-033",
+  "suite": {
+    "version": 1,
+    "name": "gpt-oss-033-verify",
+    "repeats": 3,
+    "seed": 42,
+    "ready_timeout_seconds": 1200,
+    "case_timeout_seconds": 600,
+    "run_timeout_seconds": 2400,
+    "client_threads": 4,
+    "reset_prefix_cache": false,
+    "args": {
+      "--dataset-name": "random",
+      "--random-input-len": 1024,
+      "--random-output-len": 512,
+      "--random-range-ratio": 0,
+      "--random-prefix-len": 0,
+      "--temperature": 0,
+      "--ignore-eos": true,
+      "--request-rate": "inf",
+      "--extra-body": {
+        "reasoning_effort": "low"
+      }
+    },
+    "warmup": {
+      "name": "warmup",
+      "args": {
+        "--num-prompts": 16,
+        "--max-concurrency": 16,
+        "--random-output-len": 128
+      }
+    },
+    "cases": [
+      {
+        "name": "c1",
+        "args": {
+          "--num-prompts": 16,
+          "--max-concurrency": 1
+        }
+      },
+      {
+        "name": "c4",
+        "args": {
+          "--num-prompts": 32,
+          "--max-concurrency": 4
+        }
+      },
+      {
+        "name": "c16",
+        "args": {
+          "--num-prompts": 64,
+          "--max-concurrency": 16
+        }
+      },
+      {
+        "name": "long-generation",
+        "args": {
+          "--num-prompts": 1,
+          "--max-concurrency": 1,
+          "--random-output-len": 2048
+        }
+      }
+    ]
+  },
+  "suite_sha256": "43a678052faffde4bf5529ad5a523b97308ba1c88d1ee9df38301b0d418020b7",
+  "overrides": {
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif",
+    "cuda_compat_shim": false,
+    "time": "00:45:00",
+    "qos": "acc_debug",
+    "partition": "acc",
+    "bind": "/home/bsc/$USER",
+    "env": {
+      "XDG_CACHE_HOME": "/cache",
+      "TMPDIR": "/tmp",
+      "TMP": "/tmp",
+      "TEMP": "/tmp",
+      "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+      "TRITON_CACHE_DIR": "/cache/triton",
+      "VLLM_ENGINE_READY_TIMEOUT_S": "3000"
+    },
+    "vllm_args": {
+      "--enable-prefix-caching": true,
+      "--max-num-seqs": 16,
+      "--max-num-batched-tokens": 4096,
+      "--stream-interval": 8,
+      "--config": null,
+      "--reasoning-parser": "openai_gptoss",
+      "--enable-auto-tool-choice": true,
+      "--tool-call-parser": "openai"
+    }
+  },
+  "source_fingerprint": "08f1adce5527d64b9d60ad4ab48704865433350091943f8aa952bc03c838bd3b"
+}

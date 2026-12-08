@@ -1,0 +1,812 @@
+{
+  "baseline_job": "49163013",
+  "candidate_job": "49171959",
+  "matching_checks": {
+    "versions": true,
+    "checkpoint_path": true,
+    "checkpoint_metadata_sha256": true,
+    "checkpoint_revisions": true,
+    "mounted_python_sha256": true,
+    "datasets_sha256": true,
+    "gpu_inventory": true,
+    "gpu_inventory_error": true,
+    "runner_sha256": true,
+    "suite": true,
+    "suite_sha256": true,
+    "only_engine_change_is_prefill_budget": true,
+    "env": true,
+    "image_path": true,
+    "bind": true,
+    "num_nodes": true,
+    "gpus_per_node": true,
+    "time": true
+  },
+  "changed_setting": {
+    "--max-num-batched-tokens": [
+      4096,
+      8192
+    ]
+  },
+  "source_files_sha256": {
+    "deepseek-034-local-cache.results.json": "573f171b302768006e69d1a4e6d709dfadd9a7de81f3ee3aee2eac844fa141e7",
+    "deepseek-034-prefill8192.results.json": "0978c2ab3233510df279e40fa0cc5d361a0d280dde0f54c8f73377310a55a4e7"
+  },
+  "aggregation": "Median/min/max of three official per-run metrics, not pooled percentiles.",
+  "measured_requests": 636,
+  "warmup_requests_excluded": 16,
+  "failed_requests": 0,
+  "raw_validation": "All 28 official result files match exported counts, token lengths, throughput, TTFT and TPOT.",
+  "slurm": {
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed_seconds": 1844,
+    "gpus": 8,
+    "gpu_hours": 4.097777777777778,
+    "extern_elapsed_seconds": 1846,
+    "gpu_hours_including_extern": 4.102222222222222
+  },
+  "memory": {
+    "prefill4096": {
+      "available_kv_gib": 15.02,
+      "kv_tokens": 5845408,
+      "theoretical_262k_concurrency": 22.3,
+      "peak_activation_gib": 2.7
+    },
+    "prefill8192": {
+      "available_kv_gib": 13.75,
+      "kv_tokens": 4021504,
+      "theoretical_262k_concurrency": 15.34,
+      "peak_activation_gib": 3.84
+    },
+    "scope": "Startup log reports, not measured concurrent 262K serving capacity or complete sampled peak memory."
+  },
+  "limitations": [
+    "One allocation per setting, sequential repeats, different node addresses; no randomized crossover or fresh 4096 repeat.",
+    "Cold _block_scores_kernel JIT warning in both runs; natural-EOS task outputs and DSpark acceptance vary.",
+    "Short C1 prompts fit both prefill budgets, so their throughput gain cannot simply be attributed to fewer prefill chunks.",
+    "32K TTFT improvement repeats consistently, but its output-throughput ranges overlap and acceptance differs.",
+    "Suite does not measure sustained mixed long-prefill/decode queueing, prefix-enabled serving, or quality/tools/retrieval.",
+    "Capacity cases are C1; the 8192 cache's theoretical 262K concurrency is below max-num-seqs=16."
+  ],
+  "decision": "Retain 8192 as preferred opt-in 0.34 candidate for long prompts; keep verified 0.33 serving unchanged pending representative serving validation. No additional GPU job.",
+  "results": [
+    {
+      "case": "tasks-c1",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 166.64827887432546,
+          "min": 165.00862686806408,
+          "max": 167.3683823485508
+        },
+        "median_ttft_ms": {
+          "median": 102.53955516964197,
+          "min": 101.37521545402706,
+          "max": 103.43324742279947
+        },
+        "median_tpot_ms": {
+          "median": 5.579394346018493,
+          "min": 5.504717353867407,
+          "max": 5.640373591446755
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 45.11271726036827,
+          "min": 44.01218450826806,
+          "max": 45.162420103318446
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.353381517811048,
+          "min": 2.3203655352480417,
+          "max": 2.3548726030995537
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 464,
+          "total": 26978
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 165.18999077597903,
+          "min": 164.80701274113633,
+          "max": 166.00199524924133
+        },
+        "median_ttft_ms": {
+          "median": 101.41950170509517,
+          "min": 100.16014939174056,
+          "max": 104.95095001533628
+        },
+        "median_tpot_ms": {
+          "median": 5.634060007760146,
+          "min": 5.558021414847944,
+          "max": 5.664840781771597
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 44.47776111944028,
+          "min": 44.06265790803436,
+          "max": 44.75099774423044
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3343328335832085,
+          "min": 2.321879737241031,
+          "max": 2.3425299323269133
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 479,
+          "total": 27541
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": false,
+      "output_throughput_change_pct": -0.8750694025746131,
+      "median_ttft_ms_change_pct": -1.092313559088276,
+      "median_tpot_ms_change_pct": 0.9797777025863708
+    },
+    {
+      "case": "tasks-c4",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 408.600912474252,
+          "min": 402.0155555478078,
+          "max": 411.3510234660006
+        },
+        "median_ttft_ms": {
+          "median": 165.4346224386245,
+          "min": 164.64098845608532,
+          "max": 166.3204652722925
+        },
+        "median_tpot_ms": {
+          "median": 8.91981777612955,
+          "min": 8.58153809946498,
+          "max": 9.021468246045512
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 44.89094968229435,
+          "min": 43.86365558656855,
+          "max": 44.8935245545415
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3467284904688306,
+          "min": 2.3159096675970563,
+          "max": 2.346805736636245
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 482,
+          "total": 27249
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 402.9203253251619,
+          "min": 402.416118144209,
+          "max": 408.9845629843051
+        },
+        "median_ttft_ms": {
+          "median": 161.85262519866228,
+          "min": 161.6075555793941,
+          "max": 164.71760999411345
+        },
+        "median_tpot_ms": {
+          "median": 8.887223503762334,
+          "min": 8.459146911384861,
+          "max": 8.982165153009642
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 44.74386339381003,
+          "min": 44.01081263726981,
+          "max": 44.905052560189894
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3423159018143007,
+          "min": 2.3203243791180945,
+          "max": 2.3471515768056967
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 471,
+          "total": 27174
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": false,
+      "output_throughput_change_pct": -1.390253172635314,
+      "median_ttft_ms_change_pct": -2.165204107315033,
+      "median_tpot_ms_change_pct": -0.3654141058177518
+    },
+    {
+      "case": "tasks-c16",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 810.8329367030402,
+          "min": 807.9539665704161,
+          "max": 823.7186414081119
+        },
+        "median_ttft_ms": {
+          "median": 317.5663505680859,
+          "min": 287.6461185514927,
+          "max": 366.25777487643063
+        },
+        "median_tpot_ms": {
+          "median": 14.593730669124058,
+          "min": 14.213319767921773,
+          "max": 15.884688135930968
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 45.166883398352844,
+          "min": 44.80212893810627,
+          "max": 45.23494666314026
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3550065019505855,
+          "min": 2.3440638681431882,
+          "max": 2.357048399894208
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 511,
+          "total": 27078
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 831.7845667173491,
+          "min": 827.784477320198,
+          "max": 852.6270686718451
+        },
+        "median_ttft_ms": {
+          "median": 314.83780802227557,
+          "min": 307.3800699785352,
+          "max": 319.9280889239162
+        },
+        "median_tpot_ms": {
+          "median": 14.663657384763383,
+          "min": 14.657665892441099,
+          "max": 15.197934447221291
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 45.14713474445018,
+          "min": 44.7826467243943,
+          "max": 45.326780479392994
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3544140423335054,
+          "min": 2.343479401731829,
+          "max": 2.3598034143817896
+        },
+        "input_lens": {
+          "min": 66,
+          "max": 1340,
+          "total": 80625
+        },
+        "output_lens": {
+          "min": 84,
+          "max": 489,
+          "total": 27189
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": false,
+      "output_throughput_change_pct": 2.583963855674276,
+      "median_ttft_ms_change_pct": -0.8592039241340665,
+      "median_tpot_ms_change_pct": 0.47915585962723384
+    },
+    {
+      "case": "fixed-c1",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 140.80029316864483,
+          "min": 136.23828398302265,
+          "max": 142.58845740705684
+        },
+        "median_ttft_ms": {
+          "median": 104.55990908667445,
+          "min": 98.892587935552,
+          "max": 104.81121041812003
+        },
+        "median_tpot_ms": {
+          "median": 6.810948153804631,
+          "min": 6.805052553848482,
+          "max": 6.966753070900643
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 30.554905174432218,
+          "min": 28.717598908594816,
+          "max": 31.636940150614347
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9166471552329665,
+          "min": 1.8615279672578446,
+          "max": 1.9491082045184305
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 49344
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 24576
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 148.30711269389639,
+          "min": 146.29378448819793,
+          "max": 153.90473487345864
+        },
+        "median_ttft_ms": {
+          "median": 95.2170870732516,
+          "min": 95.18857323564589,
+          "max": 102.27883816696703
+        },
+        "median_tpot_ms": {
+          "median": 6.312451522647898,
+          "min": 6.138058882771668,
+          "max": 6.45308818535081
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 34.416873449131515,
+          "min": 33.60313956340447,
+          "max": 37.137447284620016
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.0325062034739454,
+          "min": 2.0080941869021336,
+          "max": 2.1141234185386004
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 49344
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 24576
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": 5.331536857142893,
+      "median_ttft_ms_change_pct": -8.93537694804053,
+      "median_tpot_ms_change_pct": -7.319048976731246
+    },
+    {
+      "case": "fixed-c4",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 362.7664318826261,
+          "min": 362.64306974848876,
+          "max": 385.0558403122882
+        },
+        "median_ttft_ms": {
+          "median": 166.72035492956638,
+          "min": 164.59262487478554,
+          "max": 168.90673898160458
+        },
+        "median_tpot_ms": {
+          "median": 9.837090608676617,
+          "min": 9.405591138757021,
+          "max": 10.267877116536907
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 31.30798689249477,
+          "min": 30.611130611130612,
+          "max": 35.67096285064443
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.939239606774843,
+          "min": 1.9183339183339183,
+          "max": 2.070128885519333
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 98688
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 49152
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 378.23285311606827,
+          "min": 375.6063056538473,
+          "max": 381.65254797490365
+        },
+        "median_ttft_ms": {
+          "median": 162.4092310667038,
+          "min": 162.3328528366983,
+          "max": 165.76254554092884
+        },
+        "median_tpot_ms": {
+          "median": 9.82846707286069,
+          "min": 9.807326385765947,
+          "max": 10.03876585037668
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 34.72481827622014,
+          "min": 32.844622157599254,
+          "max": 35.051718385051714
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.041744548286604,
+          "min": 1.9853386647279776,
+          "max": 2.0515515515515514
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 98688
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 49152
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": 4.2634653799628275,
+      "median_ttft_ms_change_pct": -2.585841341738915,
+      "median_tpot_ms_change_pct": -0.08766347855249101
+    },
+    {
+      "case": "fixed-c16",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 854.7290281570823,
+          "min": 789.1747144755287,
+          "max": 861.5204508682174
+        },
+        "median_ttft_ms": {
+          "median": 179.10657823085785,
+          "min": 178.61962202005088,
+          "max": 182.0010265801102
+        },
+        "median_tpot_ms": {
+          "median": 17.10439567160729,
+          "min": 16.476030776791145,
+          "max": 17.858816391411153
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 33.00328028186126,
+          "min": 29.538561940957425,
+          "max": 34.24465474938661
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9900984084558377,
+          "min": 1.886156858228723,
+          "max": 2.027339642481598
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 197376
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 98304
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 852.3026240195318,
+          "min": 833.1908394311314,
+          "max": 869.1826270827725
+        },
+        "median_ttft_ms": {
+          "median": 175.7052221801132,
+          "min": 175.60151289217174,
+          "max": 177.11429041810334
+        },
+        "median_tpot_ms": {
+          "median": 17.249107260144008,
+          "min": 17.03816223269923,
+          "max": 17.325628475502953
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 32.94284269094588,
+          "min": 32.87056683843589,
+          "max": 33.13457053037217
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9882852807283764,
+          "min": 1.9861170051530768,
+          "max": 1.9940371159111652
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 197376
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 98304
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": -0.2838799265753478,
+      "median_ttft_ms_change_pct": -1.8990681885287852,
+      "median_tpot_ms_change_pct": 0.8460491169351103
+    },
+    {
+      "case": "long-generation",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 260.5873436433735,
+          "min": 260.2484377753985,
+          "max": 265.3445382962579
+        },
+        "median_ttft_ms": {
+          "median": 100.44401930645108,
+          "min": 99.58935109898448,
+          "max": 103.61782694235444
+        },
+        "median_tpot_ms": {
+          "median": 3.8257105763878356,
+          "min": 3.7568012700317115,
+          "max": 3.8302196000449467
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 83.96334478808706,
+          "min": 83.94160583941606,
+          "max": 85.54636482368306
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.5189003436426116,
+          "min": 3.5182481751824817,
+          "max": 3.566390944710492
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 3084
+        },
+        "output_lens": {
+          "min": 8192,
+          "max": 8192,
+          "total": 24576
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 256.20706899483497,
+          "min": 250.5427713497793,
+          "max": 266.24016717654234
+        },
+        "median_ttft_ms": {
+          "median": 96.12209815531969,
+          "min": 96.04689292609692,
+          "max": 97.78576763346791
+        },
+        "median_tpot_ms": {
+          "median": 3.8915395646529665,
+          "min": 3.7446542706796717,
+          "max": 3.9799998092183464
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 82.10763595378981,
+          "min": 79.57833815626292,
+          "max": 86.53789874158619
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.463229078613694,
+          "min": 3.3873501446878875,
+          "max": 3.5961369622475856
+        },
+        "input_lens": {
+          "min": 1028,
+          "max": 1028,
+          "total": 3084
+        },
+        "output_lens": {
+          "min": 8192,
+          "max": 8192,
+          "total": 24576
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": -1.6809237882762118,
+      "median_ttft_ms_change_pct": -4.302815818177653,
+      "median_tpot_ms_change_pct": 1.720699643915169
+    },
+    {
+      "case": "long-input-32k",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 103.5823903990239,
+          "min": 103.54060238552579,
+          "max": 112.0581676151486
+        },
+        "median_ttft_ms": {
+          "median": 1390.5626183841377,
+          "min": 1387.9670149181038,
+          "max": 1415.2814426925033
+        },
+        "median_tpot_ms": {
+          "median": 6.902595660731255,
+          "min": 6.224404840498667,
+          "max": 6.954312225195001
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 30.947897049591965,
+          "min": 30.586766541822723,
+          "max": 38.59649122807017
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.928436911487759,
+          "min": 1.9176029962546817,
+          "max": 2.1578947368421053
+        },
+        "input_lens": {
+          "min": 32772,
+          "max": 32772,
+          "total": 196632
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 3072
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 127.88567608665602,
+          "min": 102.55310793218418,
+          "max": 128.39314620017842
+        },
+        "median_ttft_ms": {
+          "median": 1227.6676474139094,
+          "min": 1222.7820984553546,
+          "max": 1237.6324457582086
+        },
+        "median_tpot_ms": {
+          "median": 5.43145236236621,
+          "min": 5.380932592974571,
+          "max": 7.376254150742363
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 49.556093623890234,
+          "min": 27.450980392156865,
+          "max": 49.91869918699187
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.486682808716707,
+          "min": 1.8235294117647058,
+          "max": 2.497560975609756
+        },
+        "input_lens": {
+          "min": 32772,
+          "max": 32772,
+          "total": 196632
+        },
+        "output_lens": {
+          "min": 512,
+          "max": 512,
+          "total": 3072
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": 23.462758094315173,
+      "median_ttft_ms_change_pct": -11.71432115437675,
+      "median_tpot_ms_change_pct": -21.31289982309631
+    },
+    {
+      "case": "capacity-262k",
+      "prefill4096": {
+        "output_throughput": {
+          "median": 9.774165483702966,
+          "min": 9.74916698125718,
+          "max": 9.840175484539195
+        },
+        "median_ttft_ms": {
+          "median": 12033.890807069838,
+          "min": 12016.619892790914,
+          "max": 12048.995879013091
+        },
+        "median_tpot_ms": {
+          "median": 8.238113983937605,
+          "min": 7.8013105515947965,
+          "max": 8.620907292209976
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 21.645021645021643,
+          "min": 19.34156378600823,
+          "max": 24.65753424657534
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.6493506493506493,
+          "min": 1.5802469135802468,
+          "max": 1.7397260273972601
+        },
+        "input_lens": {
+          "min": 261892,
+          "max": 261892,
+          "total": 785676
+        },
+        "output_lens": {
+          "min": 128,
+          "max": 128,
+          "total": 384
+        }
+      },
+      "prefill8192": {
+        "output_throughput": {
+          "median": 11.095082154928283,
+          "min": 11.082679769906894,
+          "max": 11.293822008850466
+        },
+        "median_ttft_ms": {
+          "median": 10499.419425148517,
+          "min": 10489.76495116949,
+          "max": 10595.107772853225
+        },
+        "median_tpot_ms": {
+          "median": 7.5109976556474765,
+          "min": 6.619218604888503,
+          "max": 8.162961103110097
+        },
+        "spec_decode_acceptance_rate": {
+          "median": 27.142857142857142,
+          "min": 22.36842105263158,
+          "max": 35.483870967741936
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.8142857142857143,
+          "min": 1.6710526315789473,
+          "max": 2.064516129032258
+        },
+        "input_lens": {
+          "min": 261892,
+          "max": 261892,
+          "total": 785676
+        },
+        "output_lens": {
+          "min": 128,
+          "max": 128,
+          "total": 384
+        }
+      },
+      "same_input_lens_per_repeat": true,
+      "same_output_lens_per_repeat": true,
+      "output_throughput_change_pct": 13.514367783395521,
+      "median_ttft_ms_change_pct": -12.751249006014154,
+      "median_tpot_ms_change_pct": -8.826247484652871
+    }
+  ]
+}

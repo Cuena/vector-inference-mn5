@@ -1,0 +1,37 @@
+version: 1
+name: llama-033-chat-confirm
+repeats: 1
+seed: 42
+ready_timeout_seconds: 420
+case_timeout_seconds: 120
+run_timeout_seconds: 600
+reset_prefix_cache: false
+args:
+  --dataset-name: random
+  --random-input-len: 1024
+  --random-output-len: 128
+  --random-range-ratio: 0
+  --random-prefix-len: 0
+  --temperature: 0
+  --ignore-eos: true
+  --request-rate: inf
+  --extra-body: {}
+warmup:
+  name: warmup
+  args:
+    --num-prompts: 16
+    --max-concurrency: 16
+    --random-output-len: 128
+cases:
+- name: c1
+  args:
+    --num-prompts: 4
+    --max-concurrency: 1
+- name: c4
+  args:
+    --num-prompts: 8
+    --max-concurrency: 4
+- name: c16
+  args:
+    --num-prompts: 16
+    --max-concurrency: 16

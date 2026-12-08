@@ -1,0 +1,13 @@
+{
+  "previous_job_id": "49005797",
+  "same_inference_settings_except_context_limit": true,
+  "same_suite_image_resources_environment": true,
+  "max_model_len": [
+    65536,
+    16384
+  ],
+  "observed_previous_capacity_tokens": 20736,
+  "reason": "64K requires 5.73 GiB KV; previous engine had 1.82 GiB, enough for estimated 20K maximum.",
+  "sbatch_syntax_valid": true,
+  "comparison_limitation": "TP16 baseline has 64K configured context; this profile has 16K. Actual benchmark token lengths and request controls remain unchanged."
+}

@@ -1,0 +1,13 @@
+{
+  "job_id": "49005797",
+  "phase": "DP engine KV capacity validation",
+  "error": "DP engine KV capacity validation failed: 65536 context needs 5.73 GiB; available 1.82 GiB, estimated max 20736 tokens.",
+  "benchmark_requests": 0,
+  "allocation_action": "cancelled by agent after user requested status, because one DP engine had already raised a fatal ValueError while API server kept waiting",
+  "slurm_state": "CANCELLED",
+  "elapsed_seconds": 1889,
+  "elapsed_seconds_including_extern": 1893,
+  "gpu_hours_conservative": 8.413333333333334,
+  "model_memory_gib_per_gpu": 50.21,
+  "correction": "same topology/workload at max_model_len=16384; baseline context is 65536"
+}

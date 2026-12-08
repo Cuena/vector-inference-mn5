@@ -1,0 +1,25 @@
+{
+  "versions": {
+    "vllm": "0.33.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3"
+  },
+  "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/Llama-3.2-3B-Instruct",
+  "checkpoint_metadata_sha256": {
+    "config.json": "39fb36dc5416f445ebc4e71cb71fbcf6727e80a35836d8ba1a1474c318467b7a",
+    "tokenizer_config.json": "9823dcfdc1121869029da45192238e85cf44f0b232a6d9dc20e4fe6f4242a14e"
+  },
+  "checkpoint_revisions": [
+    "0cb88a4f764b7a12671c53f0838cd831a0843b95"
+  ],
+  "mounted_python_sha256": {},
+  "datasets_sha256": {
+    "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+  },
+  "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0",
+  "gpu_inventory_error": "",
+  "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+}

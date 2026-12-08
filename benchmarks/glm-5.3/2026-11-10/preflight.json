@@ -1,0 +1,9 @@
+{
+  "configuration_valid": true,
+  "sbatch_syntax_valid": true,
+  "gpus": 16,
+  "nodes": 4,
+  "time": "00:20:00",
+  "suite_sha256": "23fbbc3c26ee6e2fde635d65315b7bd826590bede4315b3bb5bacef29e92eca1",
+  "download_check_skipped_per_user": true
+}

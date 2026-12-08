@@ -1,0 +1,173 @@
+{
+  "baseline_job": "48460944",
+  "candidate_job": "48458878",
+  "same_suite": true,
+  "same_runner": true,
+  "same_checkpoint_metadata": true,
+  "same_corpus": true,
+  "limits": "Whole deployment comparison; client/Torch/kernel stack, source patch mounts and allocated nodes differ. Natural task output lengths vary. Three repeats, no randomized image order.",
+  "results": [
+    {
+      "case": "tasks-c1",
+      "baseline_tok_s": {
+        "median": 158.56767706305183,
+        "min": 158.56476923827285,
+        "max": 158.8191893663385
+      },
+      "candidate_tok_s": {
+        "median": 166.23311225106144,
+        "min": 163.83935004628466,
+        "max": 166.77662852495814
+      },
+      "candidate_median_change_pct": 4.834172594305941,
+      "baseline_ttft_ms": 137.56895251572132,
+      "candidate_ttft_ms": 99.86037644557655,
+      "baseline_tpot_ms": 5.722134516917446,
+      "candidate_tpot_ms": 5.579992908515116
+    },
+    {
+      "case": "tasks-c4",
+      "baseline_tok_s": {
+        "median": 396.6309767851218,
+        "min": 396.61282261857707,
+        "max": 397.3043921453863
+      },
+      "candidate_tok_s": {
+        "median": 406.5024011179235,
+        "min": 398.1386647798715,
+        "max": 412.49250973852406
+      },
+      "candidate_median_change_pct": 2.4888182997743202,
+      "baseline_ttft_ms": 158.75987173058093,
+      "candidate_ttft_ms": 162.91035944595933,
+      "baseline_tpot_ms": 9.224044880187574,
+      "candidate_tpot_ms": 8.70527016922525
+    },
+    {
+      "case": "tasks-c16",
+      "baseline_tok_s": {
+        "median": 766.8833148577276,
+        "min": 762.4976154266966,
+        "max": 784.7748313301124
+      },
+      "candidate_tok_s": {
+        "median": 851.4339157193176,
+        "min": 819.0397918502108,
+        "max": 857.1769462397979
+      },
+      "candidate_median_change_pct": 11.025223684424002,
+      "baseline_ttft_ms": 298.97586605511606,
+      "candidate_ttft_ms": 256.67209341190755,
+      "baseline_tpot_ms": 15.20055492028503,
+      "candidate_tpot_ms": 14.172900068259889
+    },
+    {
+      "case": "fixed-c1",
+      "baseline_tok_s": {
+        "median": 141.0531041342854,
+        "min": 140.92945588944565,
+        "max": 141.70595311783225
+      },
+      "candidate_tok_s": {
+        "median": 149.56505834585164,
+        "min": 142.7334032137321,
+        "max": 151.01168111786143
+      },
+      "candidate_median_change_pct": 6.03457418665716,
+      "baseline_ttft_ms": 137.67049787566066,
+      "candidate_ttft_ms": 100.82592419348657,
+      "baseline_tpot_ms": 6.746528614148382,
+      "candidate_tpot_ms": 6.39814523198148
+    },
+    {
+      "case": "fixed-c4",
+      "baseline_tok_s": {
+        "median": 367.45509969616154,
+        "min": 361.3454900644335,
+        "max": 370.0686826094207
+      },
+      "candidate_tok_s": {
+        "median": 377.288328995974,
+        "min": 377.2079954716446,
+        "max": 381.43493743343396
+      },
+      "candidate_median_change_pct": 2.676035604878879,
+      "baseline_ttft_ms": 152.06949645653367,
+      "candidate_ttft_ms": 162.69181994721293,
+      "baseline_tpot_ms": 9.816013271564985,
+      "candidate_tpot_ms": 9.986124201468147
+    },
+    {
+      "case": "fixed-c16",
+      "baseline_tok_s": {
+        "median": 806.4056819657308,
+        "min": 799.9468040280789,
+        "max": 816.4806302830888
+      },
+      "candidate_tok_s": {
+        "median": 855.3650801150231,
+        "min": 840.480454307258,
+        "max": 870.2820652929971
+      },
+      "candidate_median_change_pct": 6.071311158168768,
+      "baseline_ttft_ms": 172.8665621485561,
+      "candidate_ttft_ms": 175.31828908249736,
+      "baseline_tpot_ms": 17.753406871591356,
+      "candidate_tpot_ms": 16.98470408636384
+    },
+    {
+      "case": "long-generation",
+      "baseline_tok_s": {
+        "median": 267.50167149117374,
+        "min": 238.98050723260496,
+        "max": 279.1847585878455
+      },
+      "candidate_tok_s": {
+        "median": 241.89831587663653,
+        "min": 240.56890015726353,
+        "max": 244.1417377757275
+      },
+      "candidate_median_change_pct": -9.571288086467899,
+      "baseline_ttft_ms": 134.807538241148,
+      "candidate_ttft_ms": 95.19179491326213,
+      "baseline_tpot_ms": 3.7221704898378216,
+      "candidate_tpot_ms": 4.122855756481846
+    },
+    {
+      "case": "long-input-32k",
+      "baseline_tok_s": {
+        "median": 85.48112232324206,
+        "min": 77.96834917662544,
+        "max": 91.9777612955921
+      },
+      "candidate_tok_s": {
+        "median": 115.50740042930042,
+        "min": 102.70678107754888,
+        "max": 119.67705828106071
+      },
+      "candidate_median_change_pct": 35.126209495139385,
+      "baseline_ttft_ms": 2598.7911811098456,
+      "candidate_ttft_ms": 1400.8714964147657,
+      "baseline_tpot_ms": 6.620946867890845,
+      "candidate_tpot_ms": 5.935726665897175
+    },
+    {
+      "case": "capacity-262k",
+      "baseline_tok_s": {
+        "median": 4.964529904332339,
+        "min": 4.947085612194254,
+        "max": 4.9698853689870734
+      },
+      "candidate_tok_s": {
+        "median": 9.745289219855628,
+        "min": 9.734604161231626,
+        "max": 9.80362215270525
+      },
+      "candidate_median_change_pct": 96.29832849533888,
+      "baseline_ttft_ms": 24790.01519130543,
+      "candidate_ttft_ms": 12178.769395686686,
+      "baseline_tpot_ms": 7.814260228999018,
+      "candidate_tpot_ms": 7.635148110117499
+    }
+  ]
+}

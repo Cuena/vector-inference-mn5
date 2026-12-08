@@ -1,0 +1,21 @@
+{
+  "job_id": "49161891",
+  "state": "failed",
+  "slurm_state": "CANCELLED",
+  "failure_time_madrid": "2026-11-17 16:52:42",
+  "error": "Humming MXFP8 linear JIT failed during startup: FileNotFoundError renaming shared-HOME kernel_tmp.cubin to kernel.cubin; remaining engine waited, then allocation cancelled.",
+  "measured_requests": 0,
+  "warmup_requests": 0,
+  "elapsed_seconds": 1093,
+  "allocated_gpus": 8,
+  "gpu_hours": 2.428888888888889,
+  "cleanup_inclusive_seconds": 1114,
+  "cleanup_inclusive_gpu_hours": 2.4755555555555557,
+  "decision": "Stop failed allocation, preserve baseline and prepare node-local Humming cache override; no retry submitted",
+  "hypothesis": "Concurrent writers to shared-HOME Humming JIT cache; exact mechanism unproven",
+  "precedent": "0.32 failure 47533558, node-local cache mitigation passed in 47534351",
+  "proposed_change": {
+    "HUMMING_CACHE_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID",
+    "HUMMING_TMP_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp"
+  }
+}

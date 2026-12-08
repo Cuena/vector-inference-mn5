@@ -1,0 +1,30 @@
+JobId=48138777 JobName=DS41-1017-official-bench
+   UserId=bsc070916(4840) GroupId=bsc(50000) MCS_label=N/A
+   Priority=106350 Nice=0 Account=bsc70 QOS=acc_debug
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:15 TimeLimit=02:00:00 TimeMin=N/A
+   SubmitTime=2026-10-27T15:26:44 EligibleTime=2026-10-27T15:26:44
+   AccrueTime=2026-10-27T15:26:44
+   StartTime=2026-10-27T15:27:22 EndTime=2026-10-27T17:27:22 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-27T15:27:22 Scheduler=Main
+   Partition=acc AllocNode:Sid=alogin1:1603517
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=as01r4b07,as02r4b28
+   BatchHost=as01r4b07
+   NumNodes=2 NumCPUs=320 NumTasks=2 CPUs/Task=80 ReqB:S:C:T=0:0:*:1
+   ReqTRES=cpu=160,mem=1000000M,node=2,billing=160,gres/gpu=8
+   AllocTRES=cpu=320,mem=1000000M,node=2,billing=320,gres/gpu=8
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=80 MinMemoryCPU=6250M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/deepseek-v4.1-flash-1017/2026-10-27/benchmark.sbatch
+   WorkDir=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work
+   StdErr=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/deepseek-v4.1-flash-1017/2026-10-27/server-48138777.err
+   StdIn=/dev/null
+   StdOut=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/deepseek-v4.1-flash-1017/2026-10-27/server-48138777.out
+   TresPerNode=gres/gpu:4
+   TresPerTask=cpu=80
+   
+

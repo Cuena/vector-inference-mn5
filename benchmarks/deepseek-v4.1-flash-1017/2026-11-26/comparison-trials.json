@@ -1,0 +1,1120 @@
+{
+  "control": "v034_8192_ctrl_49171959",
+  "production_ref": "v033_4096_48458878",
+  "jobs": {
+    "v033_4096_48458878": "48458878",
+    "v034_8192_ctrl_49171959": "49171959",
+    "t1_nccl_ib_tree_49494457": "49494457",
+    "t2_marlin_linear_49494462": "49494462",
+    "t3_flashinfer_cutlass_49494466": "49494466"
+  },
+  "results": [
+    {
+      "case": "tasks-c1",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 166.23311225106144,
+          "min": 163.83935004628466,
+          "max": 166.77662852495814
+        },
+        "delta_vs_ctrl_pct": 0.63,
+        "median_ttft_ms": {
+          "median": 99.86037644557655,
+          "min": 99.04806083068252,
+          "max": 100.22266255691648
+        },
+        "median_tpot_ms": {
+          "median": 5.579992908515116,
+          "min": 5.558308091477306,
+          "max": 5.886017146498549
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3467573221757325,
+          "min": 2.3363205060622034,
+          "max": 2.3556701030927836
+        },
+        "implied_step_ms": 13.09
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 165.18999077597903,
+          "min": 164.80701274113633,
+          "max": 166.00199524924133
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 101.41950170509517,
+          "min": 100.16014939174056,
+          "max": 104.95095001533628
+        },
+        "median_tpot_ms": {
+          "median": 5.634060007760146,
+          "min": 5.558021414847944,
+          "max": 5.664840781771597
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3343328335832085,
+          "min": 2.321879737241031,
+          "max": 2.3425299323269133
+        },
+        "implied_step_ms": 13.15
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 167.83429965874106,
+          "min": 167.22555501876627,
+          "max": 168.63203212017115
+        },
+        "delta_vs_ctrl_pct": 1.6,
+        "median_ttft_ms": {
+          "median": 99.47989275678992,
+          "min": 99.43420998752117,
+          "max": 100.55633541196585
+        },
+        "median_tpot_ms": {
+          "median": 5.543739775550695,
+          "min": 5.445302265131562,
+          "max": 5.590837645440034
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3452320244773075,
+          "min": 2.3451530612244897,
+          "max": 2.355687387155017
+        },
+        "implied_step_ms": 13.0
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 168.2346274083824,
+          "min": 167.5381919163589,
+          "max": 168.7703871757998
+        },
+        "delta_vs_ctrl_pct": 1.84,
+        "median_ttft_ms": {
+          "median": 97.56680019199848,
+          "min": 96.55823884531856,
+          "max": 99.49424862861633
+        },
+        "median_tpot_ms": {
+          "median": 5.617059002231274,
+          "min": 5.564783637742258,
+          "max": 5.658111132752641
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3503686753114668,
+          "min": 2.340782122905028,
+          "max": 2.3547478884054263
+        },
+        "implied_step_ms": 13.2
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 155.7548703065561,
+          "min": 155.69480716812174,
+          "max": 156.62847370689008
+        },
+        "delta_vs_ctrl_pct": -5.71,
+        "median_ttft_ms": {
+          "median": 102.58771013468504,
+          "min": 101.25951655209064,
+          "max": 103.92956295982003
+        },
+        "median_tpot_ms": {
+          "median": 6.046682662137143,
+          "min": 5.982593259054532,
+          "max": 6.118348327037126
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.345578920699265,
+          "min": 2.3392626965712813,
+          "max": 2.348855158219707
+        },
+        "implied_step_ms": 14.18
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 406.5024011179235,
+          "min": 398.1386647798715,
+          "max": 412.49250973852406
+        },
+        "delta_vs_ctrl_pct": 0.89,
+        "median_ttft_ms": {
+          "median": 162.91035944595933,
+          "min": 162.81317546963692,
+          "max": 163.24457805603743
+        },
+        "median_tpot_ms": {
+          "median": 8.70527016922525,
+          "min": 8.574737020265545,
+          "max": 8.748227841965386
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3414450577019568,
+          "min": 2.305768249106687,
+          "max": 2.365439093484419
+        },
+        "implied_step_ms": 20.38
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 402.9203253251619,
+          "min": 402.416118144209,
+          "max": 408.9845629843051
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 161.85262519866228,
+          "min": 161.6075555793941,
+          "max": 164.71760999411345
+        },
+        "median_tpot_ms": {
+          "median": 8.887223503762334,
+          "min": 8.459146911384861,
+          "max": 8.982165153009642
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3423159018143007,
+          "min": 2.3203243791180945,
+          "max": 2.3471515768056967
+        },
+        "implied_step_ms": 20.82
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 428.9941970932948,
+          "min": 425.23618041046166,
+          "max": 438.6626672829459
+        },
+        "delta_vs_ctrl_pct": 6.47,
+        "median_ttft_ms": {
+          "median": 162.2439781203866,
+          "min": 160.27904208749533,
+          "max": 162.8851555287838
+        },
+        "median_tpot_ms": {
+          "median": 8.316656951021091,
+          "min": 8.159974434533567,
+          "max": 8.467561729629443
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3378413524057216,
+          "min": 2.327066701004378,
+          "max": 2.3570696721311473
+        },
+        "implied_step_ms": 19.44
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 409.7293194787818,
+          "min": 403.22777970376814,
+          "max": 415.7271629526289
+        },
+        "delta_vs_ctrl_pct": 1.69,
+        "median_ttft_ms": {
+          "median": 157.42775844410062,
+          "min": 156.46071825176477,
+          "max": 158.14854484051466
+        },
+        "median_tpot_ms": {
+          "median": 8.669889172629793,
+          "min": 8.669615717772936,
+          "max": 9.33148596896588
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3316221765913756,
+          "min": 2.3289639526090244,
+          "max": 2.3842119066351954
+        },
+        "implied_step_ms": 20.21
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 394.10138656744624,
+          "min": 391.02265661148186,
+          "max": 394.13837102602923
+        },
+        "delta_vs_ctrl_pct": -2.19,
+        "median_ttft_ms": {
+          "median": 165.68303387612104,
+          "min": 164.8204936645925,
+          "max": 165.959810372442
+        },
+        "median_tpot_ms": {
+          "median": 9.023477726558891,
+          "min": 8.975368521995923,
+          "max": 9.403876139920675
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.33022533022533,
+          "min": 2.3274161735700196,
+          "max": 2.3488194973343486
+        },
+        "implied_step_ms": 21.03
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 851.4339157193176,
+          "min": 819.0397918502108,
+          "max": 857.1769462397979
+        },
+        "delta_vs_ctrl_pct": 2.36,
+        "median_ttft_ms": {
+          "median": 256.67209341190755,
+          "min": 225.03635822795331,
+          "max": 282.5218699872494
+        },
+        "median_tpot_ms": {
+          "median": 14.172900068259889,
+          "min": 13.996889232693558,
+          "max": 14.99392373019228
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.349378881987578,
+          "min": 2.33366935483871,
+          "max": 2.352864242741303
+        },
+        "implied_step_ms": 33.3
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 831.7845667173491,
+          "min": 827.784477320198,
+          "max": 852.6270686718451
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 314.83780802227557,
+          "min": 307.3800699785352,
+          "max": 319.9280889239162
+        },
+        "median_tpot_ms": {
+          "median": 14.663657384763383,
+          "min": 14.657665892441099,
+          "max": 15.197934447221291
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3544140423335054,
+          "min": 2.343479401731829,
+          "max": 2.3598034143817896
+        },
+        "implied_step_ms": 34.52
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 896.9091201496217,
+          "min": 849.4661090926221,
+          "max": 907.2397938958942
+        },
+        "delta_vs_ctrl_pct": 7.83,
+        "median_ttft_ms": {
+          "median": 347.0248319208622,
+          "min": 331.1248095706105,
+          "max": 360.2137342095375
+        },
+        "median_tpot_ms": {
+          "median": 13.969722244163142,
+          "min": 13.570936676782413,
+          "max": 14.264559544511473
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3515323203708474,
+          "min": 2.329417645588603,
+          "max": 2.355692624004112
+        },
+        "implied_step_ms": 32.85
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 814.375541106359,
+          "min": 810.4757741775451,
+          "max": 860.8494026779654
+        },
+        "delta_vs_ctrl_pct": -2.09,
+        "median_ttft_ms": {
+          "median": 308.6896031163633,
+          "min": 280.4498076438904,
+          "max": 372.54577735438943
+        },
+        "median_tpot_ms": {
+          "median": 14.416233489148473,
+          "min": 14.295997235118518,
+          "max": 14.43097730390783
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.348527528809219,
+          "min": 2.345606907059421,
+          "max": 2.3509214844736177
+        },
+        "implied_step_ms": 33.86
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 826.4493372462655,
+          "min": 814.4079234900568,
+          "max": 826.624855237888
+        },
+        "delta_vs_ctrl_pct": -0.64,
+        "median_ttft_ms": {
+          "median": 332.661016844213,
+          "min": 287.6937105320394,
+          "max": 357.48735442757607
+        },
+        "median_tpot_ms": {
+          "median": 14.677238701575726,
+          "min": 14.577538236706488,
+          "max": 15.54405914365212
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.3589194971917626,
+          "min": 2.3531725222863136,
+          "max": 2.3627300613496933
+        },
+        "implied_step_ms": 34.62
+      }
+    },
+    {
+      "case": "fixed-c1",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 149.56505834585164,
+          "min": 142.7334032137321,
+          "max": 151.01168111786143
+        },
+        "delta_vs_ctrl_pct": 0.85,
+        "median_ttft_ms": {
+          "median": 100.82592419348657,
+          "min": 100.60247452929616,
+          "max": 100.96776229329407
+        },
+        "median_tpot_ms": {
+          "median": 6.39814523198148,
+          "min": 6.291137858787861,
+          "max": 6.502307971498388
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.059045226130653,
+          "min": 1.9633445136559655,
+          "max": 2.080182694747526
+        },
+        "implied_step_ms": 13.17
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 148.30711269389639,
+          "min": 146.29378448819793,
+          "max": 153.90473487345864
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 95.2170870732516,
+          "min": 95.18857323564589,
+          "max": 102.27883816696703
+        },
+        "median_tpot_ms": {
+          "median": 6.312451522647898,
+          "min": 6.138058882771668,
+          "max": 6.45308818535081
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.0325062034739454,
+          "min": 2.0080941869021336,
+          "max": 2.1141234185386004
+        },
+        "implied_step_ms": 12.83
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 153.1127965016547,
+          "min": 136.914979473318,
+          "max": 153.9579032142647
+        },
+        "delta_vs_ctrl_pct": 3.24,
+        "median_ttft_ms": {
+          "median": 96.11086081713438,
+          "min": 95.92862473800778,
+          "max": 100.75635090470314
+        },
+        "median_tpot_ms": {
+          "median": 6.3078371295796565,
+          "min": 6.26891110741229,
+          "max": 7.063699784140065
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.081746636202082,
+          "min": 1.8551052750735795,
+          "max": 2.103386351975372
+        },
+        "implied_step_ms": 13.13
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 148.16690607000155,
+          "min": 146.39045263165497,
+          "max": 153.46901990553755
+        },
+        "delta_vs_ctrl_pct": -0.09,
+        "median_ttft_ms": {
+          "median": 97.69403655081987,
+          "min": 90.67587787285447,
+          "max": 97.71723998710513
+        },
+        "median_tpot_ms": {
+          "median": 6.352589554982642,
+          "min": 6.064257944465675,
+          "max": 6.533208065310862
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.012036354704004,
+          "min": 1.9869027407227748,
+          "max": 2.0876656472986745
+        },
+        "implied_step_ms": 12.78
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 132.5943999226352,
+          "min": 126.9430123054827,
+          "max": 141.33000222396538
+        },
+        "delta_vs_ctrl_pct": -10.59,
+        "median_ttft_ms": {
+          "median": 100.64152488484979,
+          "min": 93.00863090902567,
+          "max": 101.58363310620189
+        },
+        "median_tpot_ms": {
+          "median": 7.154250563962527,
+          "min": 6.998134782417529,
+          "max": 7.328794118191923
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9324834749763928,
+          "min": 1.856172140430351,
+          "max": 2.061368209255533
+        },
+        "implied_step_ms": 13.83
+      }
+    },
+    {
+      "case": "fixed-c4",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 377.288328995974,
+          "min": 377.2079954716446,
+          "max": 381.43493743343396
+        },
+        "delta_vs_ctrl_pct": -0.25,
+        "median_ttft_ms": {
+          "median": 162.69181994721293,
+          "min": 160.18378408625722,
+          "max": 163.00076339393854
+        },
+        "median_tpot_ms": {
+          "median": 9.986124201468147,
+          "min": 9.943412978169297,
+          "max": 10.489468243148053
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.010677466863034,
+          "min": 2.0003661662394725,
+          "max": 2.0219644619940773
+        },
+        "implied_step_ms": 20.08
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 378.23285311606827,
+          "min": 375.6063056538473,
+          "max": 381.65254797490365
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 162.4092310667038,
+          "min": 162.3328528366983,
+          "max": 165.76254554092884
+        },
+        "median_tpot_ms": {
+          "median": 9.82846707286069,
+          "min": 9.807326385765947,
+          "max": 10.03876585037668
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.041744548286604,
+          "min": 1.9853386647279776,
+          "max": 2.0515515515515514
+        },
+        "implied_step_ms": 20.07
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 388.6887012176322,
+          "min": 373.96984566956496,
+          "max": 414.3319933472633
+        },
+        "delta_vs_ctrl_pct": 2.76,
+        "median_ttft_ms": {
+          "median": 162.17937134206295,
+          "min": 162.02131239697337,
+          "max": 162.3029848560691
+        },
+        "median_tpot_ms": {
+          "median": 9.402353568057258,
+          "min": 9.112320345536663,
+          "max": 9.815579462512133
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.990161545001822,
+          "min": 1.882745143119899,
+          "max": 2.0712751168962464
+        },
+        "implied_step_ms": 18.71
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 370.59695899245406,
+          "min": 360.675011098508,
+          "max": 389.300198897914
+        },
+        "delta_vs_ctrl_pct": -2.02,
+        "median_ttft_ms": {
+          "median": 155.86326317861676,
+          "min": 155.34997452050447,
+          "max": 156.51575895026326
+        },
+        "median_tpot_ms": {
+          "median": 10.234019092107356,
+          "min": 9.749359173295607,
+          "max": 10.392865036667095
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9659390741184937,
+          "min": 1.9650869826034794,
+          "max": 2.0491741741741745
+        },
+        "implied_step_ms": 20.12
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 360.4684713690107,
+          "min": 355.1298720967187,
+          "max": 364.98528332225976
+        },
+        "delta_vs_ctrl_pct": -4.7,
+        "median_ttft_ms": {
+          "median": 164.60311971604824,
+          "min": 164.29016087204218,
+          "max": 164.92922231554985
+        },
+        "median_tpot_ms": {
+          "median": 10.238778162310211,
+          "min": 10.107783875892892,
+          "max": 10.296475750060639
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.008330270733799,
+          "min": 1.9942822384428225,
+          "max": 2.0453296703296706
+        },
+        "implied_step_ms": 20.56
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 855.3650801150231,
+          "min": 840.480454307258,
+          "max": 870.2820652929971
+        },
+        "delta_vs_ctrl_pct": 0.36,
+        "median_ttft_ms": {
+          "median": 175.31828908249736,
+          "min": 174.07235293649137,
+          "max": 175.59360736049712
+        },
+        "median_tpot_ms": {
+          "median": 16.98470408636384,
+          "min": 16.718912602232773,
+          "max": 17.1391959762321
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9804692223969043,
+          "min": 1.9772535296247136,
+          "max": 2.0247142415817114
+        },
+        "implied_step_ms": 33.64
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 852.3026240195318,
+          "min": 833.1908394311314,
+          "max": 869.1826270827725
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 175.7052221801132,
+          "min": 175.60151289217174,
+          "max": 177.11429041810334
+        },
+        "median_tpot_ms": {
+          "median": 17.249107260144008,
+          "min": 17.03816223269923,
+          "max": 17.325628475502953
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9882852807283764,
+          "min": 1.9861170051530768,
+          "max": 1.9940371159111652
+        },
+        "implied_step_ms": 34.3
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 894.2770383345347,
+          "min": 879.1655051444206,
+          "max": 898.1546733365903
+        },
+        "delta_vs_ctrl_pct": 4.92,
+        "median_ttft_ms": {
+          "median": 175.4801538772881,
+          "min": 173.55736577883363,
+          "max": 175.83416774868965
+        },
+        "median_tpot_ms": {
+          "median": 15.909272393689228,
+          "min": 15.545741957475645,
+          "max": 15.955179279083257
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.977191818017257,
+          "min": 1.9449753665341012,
+          "max": 1.9913117443344066
+        },
+        "implied_step_ms": 31.46
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 820.0804223809996,
+          "min": 809.1676297228547,
+          "max": 820.9500573156214
+        },
+        "delta_vs_ctrl_pct": -3.78,
+        "median_ttft_ms": {
+          "median": 169.13879057392478,
+          "min": 168.7552137300372,
+          "max": 169.9332594871521
+        },
+        "median_tpot_ms": {
+          "median": 17.45428122605567,
+          "min": 16.87754262985986,
+          "max": 17.91207897595318
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9586895438512584,
+          "min": 1.8931646154735078,
+          "max": 1.9645105209519813
+        },
+        "implied_step_ms": 34.19
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 820.7883273452525,
+          "min": 818.1040724873866,
+          "max": 826.2823350591851
+        },
+        "delta_vs_ctrl_pct": -3.7,
+        "median_ttft_ms": {
+          "median": 176.69824184849858,
+          "min": 175.84777111187577,
+          "max": 176.69902089983225
+        },
+        "median_tpot_ms": {
+          "median": 17.83077168568181,
+          "min": 17.192157123915834,
+          "max": 17.852621672423503
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.9782123242199288,
+          "min": 1.9748071359691417,
+          "max": 2.021832983841125
+        },
+        "implied_step_ms": 35.27
+      }
+    },
+    {
+      "case": "long-generation",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 241.89831587663653,
+          "min": 240.56890015726353,
+          "max": 244.1417377757275
+        },
+        "delta_vs_ctrl_pct": -5.58,
+        "median_ttft_ms": {
+          "median": 95.19179491326213,
+          "min": 94.35295592993498,
+          "max": 96.3069498538971
+        },
+        "median_tpot_ms": {
+          "median": 4.122855756481846,
+          "min": 4.084789997917031,
+          "max": 4.145487969459929
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.28995983935743,
+          "min": 3.272872552936476,
+          "max": 3.3116410670978174
+        },
+        "implied_step_ms": 13.56
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 256.20706899483497,
+          "min": 250.5427713497793,
+          "max": 266.24016717654234
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 96.12209815531969,
+          "min": 96.04689292609692,
+          "max": 97.78576763346791
+        },
+        "median_tpot_ms": {
+          "median": 3.8915395646529665,
+          "min": 3.7446542706796717,
+          "max": 3.9799998092183464
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.463229078613694,
+          "min": 3.3873501446878875,
+          "max": 3.5961369622475856
+        },
+        "implied_step_ms": 13.48
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 243.06687161513247,
+          "min": 239.16311327420334,
+          "max": 265.01727883577377
+        },
+        "delta_vs_ctrl_pct": -5.13,
+        "median_ttft_ms": {
+          "median": 96.33947629481554,
+          "min": 95.15146911144257,
+          "max": 97.30189573019743
+        },
+        "median_tpot_ms": {
+          "median": 4.102649127953313,
+          "min": 3.761970263873646,
+          "max": 4.1700629110387455
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.2563593004769475,
+          "min": 3.2033633163863904,
+          "max": 3.5504984828781967
+        },
+        "implied_step_ms": 13.36
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 260.7149190033631,
+          "min": 256.24199814300266,
+          "max": 262.781548352617
+        },
+        "delta_vs_ctrl_pct": 1.76,
+        "median_ttft_ms": {
+          "median": 90.32219648361206,
+          "min": 89.18941672891378,
+          "max": 92.352538369596
+        },
+        "median_tpot_ms": {
+          "median": 3.8247268407956585,
+          "min": 3.7949543961139263,
+          "max": 3.8919343162037388
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.5012820512820513,
+          "min": 3.438706968933669,
+          "max": 3.530603448275862
+        },
+        "implied_step_ms": 13.39
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 243.6714076818614,
+          "min": 241.55330387488115,
+          "max": 255.9046505045455
+        },
+        "delta_vs_ctrl_pct": -4.89,
+        "median_ttft_ms": {
+          "median": 97.62505441904068,
+          "min": 95.20797803997993,
+          "max": 99.87728856503963
+        },
+        "median_tpot_ms": {
+          "median": 4.092395390795382,
+          "min": 3.8964701346855666,
+          "max": 4.128098126399424
+        },
+        "spec_decode_acceptance_length": {
+          "median": 3.527335342229875,
+          "min": 3.499786416061512,
+          "max": 3.707239819004525
+        },
+        "implied_step_ms": 14.44
+      }
+    },
+    {
+      "case": "long-input-32k",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 115.50740042930042,
+          "min": 102.70678107754888,
+          "max": 119.67705828106071
+        },
+        "delta_vs_ctrl_pct": -9.68,
+        "median_ttft_ms": {
+          "median": 1400.8714964147657,
+          "min": 1398.9144552033395,
+          "max": 1413.0893859546632
+        },
+        "median_tpot_ms": {
+          "median": 5.935726665897175,
+          "min": 5.62950426442895,
+          "max": 6.989347546155439
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.2828507795100226,
+          "min": 1.9210526315789473,
+          "max": 2.4150943396226414
+        },
+        "implied_step_ms": 13.55
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 127.88567608665602,
+          "min": 102.55310793218418,
+          "max": 128.39314620017842
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 1227.6676474139094,
+          "min": 1222.7820984553546,
+          "max": 1237.6324457582086
+        },
+        "median_tpot_ms": {
+          "median": 5.43145236236621,
+          "min": 5.380932592974571,
+          "max": 7.376254150742363
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.486682808716707,
+          "min": 1.8235294117647058,
+          "max": 2.497560975609756
+        },
+        "implied_step_ms": 13.51
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 117.37782424126402,
+          "min": 112.75488661717506,
+          "max": 124.43100659494517
+        },
+        "delta_vs_ctrl_pct": -8.22,
+        "median_ttft_ms": {
+          "median": 1223.9959025755525,
+          "min": 1221.6376615688205,
+          "max": 1230.2862578071654
+        },
+        "median_tpot_ms": {
+          "median": 6.139879479435675,
+          "min": 5.66063758346695,
+          "max": 6.4776733585081105
+        },
+        "spec_decode_acceptance_length": {
+          "median": 2.169491525423729,
+          "min": 2.0602409638554215,
+          "max": 2.349425287356322
+        },
+        "implied_step_ms": 13.32
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 103.57544170164786,
+          "min": 101.32273850066504,
+          "max": 123.36220557870156
+        },
+        "delta_vs_ctrl_pct": -19.01,
+        "median_ttft_ms": {
+          "median": 1309.5887149684131,
+          "min": 1306.900801602751,
+          "max": 1321.4272311888635
+        },
+        "median_tpot_ms": {
+          "median": 7.085270263845148,
+          "min": 5.558435458857603,
+          "max": 7.3304052543033595
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.8825688073394495,
+          "min": 1.8270944741532977,
+          "max": 2.4004683840749417
+        },
+        "implied_step_ms": 13.34
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 92.5417613259978,
+          "min": 87.61607452330702,
+          "max": 118.57750636077556
+        },
+        "delta_vs_ctrl_pct": -27.64,
+        "median_ttft_ms": {
+          "median": 1143.2520747184753,
+          "min": 1138.4986587800086,
+          "max": 1152.925583999604
+        },
+        "median_tpot_ms": {
+          "median": 8.570018009357373,
+          "min": 6.211699582563455,
+          "max": 9.206763571656788
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.66721044045677,
+          "min": 1.550834597875569,
+          "max": 2.2930648769574944
+        },
+        "implied_step_ms": 14.29
+      }
+    },
+    {
+      "case": "capacity-262k",
+      "v033_4096_48458878": {
+        "output_throughput": {
+          "median": 9.745289219855628,
+          "min": 9.734604161231626,
+          "max": 9.80362215270525
+        },
+        "delta_vs_ctrl_pct": -12.17,
+        "median_ttft_ms": {
+          "median": 12178.769395686686,
+          "min": 12120.986056048423,
+          "max": 12189.185095019639
+        },
+        "median_tpot_ms": {
+          "median": 7.635148110117499,
+          "min": 6.824688472616391,
+          "max": 7.976701615128929
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.788732394366197,
+          "min": 1.7297297297297298,
+          "max": 2.0476190476190474
+        },
+        "implied_step_ms": 13.66
+      },
+      "v034_8192_ctrl_49171959": {
+        "output_throughput": {
+          "median": 11.095082154928283,
+          "min": 11.082679769906894,
+          "max": 11.293822008850466
+        },
+        "delta_vs_ctrl_pct": 0.0,
+        "median_ttft_ms": {
+          "median": 10499.419425148517,
+          "min": 10489.76495116949,
+          "max": 10595.107772853225
+        },
+        "median_tpot_ms": {
+          "median": 7.5109976556474765,
+          "min": 6.619218604888503,
+          "max": 8.162961103110097
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.8142857142857143,
+          "min": 1.6710526315789473,
+          "max": 2.064516129032258
+        },
+        "implied_step_ms": 13.63
+      },
+      "t1_nccl_ib_tree_49494457": {
+        "output_throughput": {
+          "median": 11.172208968650814,
+          "min": 11.157434027272512,
+          "max": 11.283749255993259
+        },
+        "delta_vs_ctrl_pct": 0.7,
+        "median_ttft_ms": {
+          "median": 10480.748412199318,
+          "min": 10466.020029969513,
+          "max": 10493.499509990215
+        },
+        "median_tpot_ms": {
+          "median": 7.682887705292289,
+          "min": 6.9069358718207505,
+          "max": 7.70205557786339
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.7916666666666665,
+          "min": 1.7638888888888888,
+          "max": 1.953846153846154
+        },
+        "implied_step_ms": 13.77
+      },
+      "t2_marlin_linear_49494462": {
+        "output_throughput": {
+          "median": 10.501844052659482,
+          "min": 10.41732489292404,
+          "max": 10.502231004835132
+        },
+        "delta_vs_ctrl_pct": -5.35,
+        "median_ttft_ms": {
+          "median": 11238.883653655648,
+          "min": 11237.626377493143,
+          "max": 11253.778948448598
+        },
+        "median_tpot_ms": {
+          "median": 7.481768448639104,
+          "min": 7.3512086615435726,
+          "max": 8.250756599889026
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.8285714285714287,
+          "min": 1.6493506493506493,
+          "max": 1.8405797101449275
+        },
+        "implied_step_ms": 13.68
+      },
+      "t3_flashinfer_cutlass_49494466": {
+        "output_throughput": {
+          "median": 11.717901432893333,
+          "min": 11.578502501671782,
+          "max": 11.92340524168403
+        },
+        "delta_vs_ctrl_pct": 5.61,
+        "median_ttft_ms": {
+          "median": 9828.633377328515,
+          "min": 9819.834291003644,
+          "max": 9839.118434116244
+        },
+        "median_tpot_ms": {
+          "median": 8.53438060144036,
+          "min": 7.203717298043055,
+          "max": 9.652258109623991
+        },
+        "spec_decode_acceptance_length": {
+          "median": 1.72,
+          "min": 1.5119047619047619,
+          "max": 2.0634920634920633
+        },
+        "implied_step_ms": 14.68
+      }
+    }
+  ]
+}

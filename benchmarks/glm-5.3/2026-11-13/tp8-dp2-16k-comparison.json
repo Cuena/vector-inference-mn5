@@ -1,0 +1,318 @@
+{
+  "control_job_id": "48960715",
+  "candidate_job_id": "49007626",
+  "same_checkpoint_software_runner_suite_inputs": true,
+  "changed_profile": {
+    "topology": [
+      "TP16/DP1",
+      "TP8/DP2"
+    ],
+    "context_limit": [
+      65536,
+      16384
+    ],
+    "cache": "independent per DP engine",
+    "scheduler_capacity": "batch4096/maxseq16 per DP engine"
+  },
+  "cases": [
+    {
+      "case": "fixed-c1",
+      "metrics": {
+        "output_throughput": {
+          "tp16": {
+            "median": 98.09674346192168,
+            "min": 93.26159339923572,
+            "max": 102.93189352460762
+          },
+          "tp8_dp2_16k": {
+            "median": 65.16737416796299,
+            "min": 62.904610487597004,
+            "max": 67.43013784832898
+          },
+          "percent_change": -33.568259385430984
+        },
+        "median_ttft_ms": {
+          "tp16": {
+            "median": 229.00513338390738,
+            "min": 226.35245858691633,
+            "max": 231.65780818089843
+          },
+          "tp8_dp2_16k": {
+            "median": 300.8913150988519,
+            "min": 300.05530919879675,
+            "max": 301.7273209989071
+          },
+          "percent_change": 31.3906420579811
+        },
+        "median_tpot_ms": {
+          "tp16": {
+            "median": 9.922663374793025,
+            "min": 9.498635433165907,
+            "max": 10.346691316420143
+          },
+          "tp8_dp2_16k": {
+            "median": 14.743084581650852,
+            "min": 14.130924816048338,
+            "max": 15.355244347253365
+          },
+          "percent_change": 48.57991271883064
+        },
+        "median_e2el_ms": {
+          "tp16": {
+            "median": 5305.980077013373,
+            "min": 5091.866222443059,
+            "max": 5520.093931583688
+          },
+          "tp8_dp2_16k": {
+            "median": 7826.794650987722,
+            "min": 7506.253588479012,
+            "max": 8147.335713496432
+          },
+          "percent_change": 47.50893402135168
+        }
+      },
+      "workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "baseline_output_tokens": 4096,
+          "candidate_output_tokens": 4096
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "baseline_output_tokens": 4096,
+          "candidate_output_tokens": 4096
+        }
+      ]
+    },
+    {
+      "case": "fixed-c16",
+      "metrics": {
+        "output_throughput": {
+          "tp16": {
+            "median": 202.16851712770097,
+            "min": 199.6190178937607,
+            "max": 204.71801636164122
+          },
+          "tp8_dp2_16k": {
+            "median": 194.24156382663801,
+            "min": 187.82370649659066,
+            "max": 200.65942115668537
+          },
+          "percent_change": -3.9209632704858
+        },
+        "median_ttft_ms": {
+          "tp16": {
+            "median": 1294.784682104364,
+            "min": 1294.7721278760582,
+            "max": 1294.7972363326699
+          },
+          "tp8_dp2_16k": {
+            "median": 1318.558587692678,
+            "min": 1313.1696262862533,
+            "max": 1323.9475490991026
+          },
+          "percent_change": 1.8361281158868037
+        },
+        "median_tpot_ms": {
+          "tp16": {
+            "median": 64.40923210104049,
+            "min": 62.446124711822996,
+            "max": 66.37233949025797
+          },
+          "tp8_dp2_16k": {
+            "median": 70.76658258226439,
+            "min": 69.17169181322005,
+            "max": 72.36147335130875
+          },
+          "percent_change": 9.870247282642586
+        },
+        "median_e2el_ms": {
+          "tp16": {
+            "median": 33951.645609224215,
+            "min": 32791.29030625336,
+            "max": 35112.00091219507
+          },
+          "tp8_dp2_16k": {
+            "median": 36966.233995510265,
+            "min": 36167.979665566236,
+            "max": 37764.488325454295
+          },
+          "percent_change": 8.879064128388015
+        }
+      },
+      "workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "baseline_output_tokens": 8192,
+          "candidate_output_tokens": 8192
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": true,
+          "baseline_output_tokens": 8192,
+          "candidate_output_tokens": 8192
+        }
+      ]
+    },
+    {
+      "case": "tasks-c1",
+      "metrics": {
+        "output_throughput": {
+          "tp16": {
+            "median": 107.33762395655094,
+            "min": 104.00434829815212,
+            "max": 110.67089961494978
+          },
+          "tp8_dp2_16k": {
+            "median": 74.00443164221173,
+            "min": 72.92503974122684,
+            "max": 75.0838235431966
+          },
+          "percent_change": -31.05452783996049
+        },
+        "median_ttft_ms": {
+          "tp16": {
+            "median": 292.38338174764067,
+            "min": 251.05643644928932,
+            "max": 333.710327045992
+          },
+          "tp8_dp2_16k": {
+            "median": 365.01269578002393,
+            "min": 335.1120084989816,
+            "max": 394.91338306106627
+          },
+          "percent_change": 24.840438467556414
+        },
+        "median_tpot_ms": {
+          "tp16": {
+            "median": 8.544075633891687,
+            "min": 8.374209800147263,
+            "max": 8.71394146763611
+          },
+          "tp8_dp2_16k": {
+            "median": 12.55739296458508,
+            "min": 12.335925792169842,
+            "max": 12.77886013700032
+          },
+          "percent_change": 46.97193122651926
+        },
+        "median_e2el_ms": {
+          "tp16": {
+            "median": 3819.5581735344604,
+            "min": 3698.2821205165237,
+            "max": 3940.834226552397
+          },
+          "tp8_dp2_16k": {
+            "median": 5932.1066566044465,
+            "min": 5848.42539508827,
+            "max": 6015.787918120623
+          },
+          "percent_change": 55.30871339276191
+        }
+      },
+      "workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "baseline_output_tokens": 3239,
+          "candidate_output_tokens": 3354
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "baseline_output_tokens": 3376,
+          "candidate_output_tokens": 3508
+        }
+      ]
+    },
+    {
+      "case": "tasks-c16",
+      "metrics": {
+        "output_throughput": {
+          "tp16": {
+            "median": 186.86085336761803,
+            "min": 175.99708842544732,
+            "max": 197.72461830978875
+          },
+          "tp8_dp2_16k": {
+            "median": 185.07564713136327,
+            "min": 180.9071271682508,
+            "max": 189.24416709447576
+          },
+          "percent_change": -0.9553666292760998
+        },
+        "median_ttft_ms": {
+          "tp16": {
+            "median": 2693.8302929047495,
+            "min": 1090.6127453781664,
+            "max": 4297.047840431333
+          },
+          "tp8_dp2_16k": {
+            "median": 1618.8274604501203,
+            "min": 1178.8789760321379,
+            "max": 2058.7759448681027
+          },
+          "percent_change": -39.90610823874346
+        },
+        "median_tpot_ms": {
+          "tp16": {
+            "median": 64.82197515427299,
+            "min": 63.8187841224229,
+            "max": 65.82516618612307
+          },
+          "tp8_dp2_16k": {
+            "median": 68.46416871722559,
+            "min": 65.58860262300327,
+            "max": 71.3397348114479
+          },
+          "percent_change": 5.618763628051071
+        },
+        "median_e2el_ms": {
+          "tp16": {
+            "median": 28449.87387699075,
+            "min": 26535.739585524425,
+            "max": 30364.008168457076
+          },
+          "tp8_dp2_16k": {
+            "median": 30543.30798960291,
+            "min": 30039.080319693312,
+            "max": 31047.535659512505
+          },
+          "percent_change": 7.3583247562487575
+        }
+      },
+      "workload_checks": [
+        {
+          "repeat": 1,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "baseline_output_tokens": 6817,
+          "candidate_output_tokens": 6535
+        },
+        {
+          "repeat": 2,
+          "input_lens_match": true,
+          "output_lens_match": false,
+          "baseline_output_tokens": 6675,
+          "candidate_output_tokens": 7031
+        }
+      ]
+    }
+  ],
+  "decision": "Retain TP16 baseline: TP8/DP2 lost C1 speed without improving C16 throughput.",
+  "limitations": [
+    "Context limits and aggregate cache/scheduler capacity differ. This is a whole-profile comparison.",
+    "Two screening repeats.",
+    "Inference-time Triton JIT and FlashInfer tuning fallback were logged; impact not isolated.",
+    "Task output lengths/texts differ."
+  ]
+}

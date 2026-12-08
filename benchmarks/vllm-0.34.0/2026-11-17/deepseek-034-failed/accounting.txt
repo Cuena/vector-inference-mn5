@@ -1,0 +1,9 @@
+49161891|CANCELLED by 4840|00:18:13|1093|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|0:0
+49161891.batch|FAILED|00:18:14|1094|cpu=160,gres/gpu=4,mem=500000M,node=1|15:0
+49161891.extern|COMPLETED|00:18:34|1114|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|0:0
+49161891.0|COMPLETED|00:00:02|2|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49161891.1|FAILED|00:18:07|1087|cpu=160,gres/gpu=4,mem=500000M,node=1|15:0
+49161891.2|COMPLETED|00:00:02|2|cpu=160,gres/gpu=4,mem=500000M,node=1|0:0
+49161891.3|FAILED|00:17:49|1069|cpu=160,gres/gpu=4,mem=500000M,node=1|1:0
+             JOBID    STATE       TIME               NODELIST(REASON)
+          49161891 COMPLETI      18:13                 as02r2b[21-22]

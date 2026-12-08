@@ -1,0 +1,103 @@
+{
+  "baseline_job": "49163013",
+  "only_engine_change": {
+    "--max-num-batched-tokens": {
+      "baseline": 4096,
+      "trial": 8192
+    }
+  },
+  "same_env": true,
+  "same_image_checkpoint_resources_bind": true,
+  "shell_syntax": "passed",
+  "resolved_changes": {
+    "err_file": {
+      "baseline": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/server-%j.err",
+      "trial": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/server-%j.err"
+    },
+    "out_file": {
+      "baseline": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/server-%j.out",
+      "trial": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/server-%j.out"
+    },
+    "server_address": {
+      "baseline": "http://10.2.104.140:61874/v1",
+      "trial": null
+    },
+    "engine_args": {
+      "baseline": {
+        "--distributed-executor-backend": "ray",
+        "--tensor-parallel-size": 8,
+        "--pipeline-parallel-size": 1,
+        "--enable-expert-parallel": true,
+        "--enable-ep-weight-filter": true,
+        "--safetensors-load-strategy": "lazy",
+        "--trust-remote-code": true,
+        "--language-model-only": true,
+        "--engram-config": "{\"cpu_offload\":true}",
+        "--max-model-len": 262144,
+        "--gpu-memory-utilization": 0.9,
+        "--enable-chunked-prefill": true,
+        "--max-num-batched-tokens": 4096,
+        "--max-num-seqs": 16,
+        "--tokenizer-mode": "deepseek_v41",
+        "--reasoning-parser": "deepseek_v41",
+        "--enable-auto-tool-choice": true,
+        "--tool-call-parser": "deepseek_v41",
+        "--speculative-config": "{\"method\":\"dspark\",\"num_speculative_tokens\":3,\"draft_sample_method\":\"greedy\",\"enable_adaptive_verification\":false}",
+        "--moe-backend": "marlin",
+        "--disable-prefix-caching": true,
+        "--disable-extensible-kv-cache": true
+      },
+      "trial": {
+        "--distributed-executor-backend": "ray",
+        "--tensor-parallel-size": 8,
+        "--pipeline-parallel-size": 1,
+        "--enable-expert-parallel": true,
+        "--enable-ep-weight-filter": true,
+        "--safetensors-load-strategy": "lazy",
+        "--trust-remote-code": true,
+        "--language-model-only": true,
+        "--engram-config": "{\"cpu_offload\":true}",
+        "--max-model-len": 262144,
+        "--gpu-memory-utilization": 0.9,
+        "--enable-chunked-prefill": true,
+        "--max-num-batched-tokens": 8192,
+        "--max-num-seqs": 16,
+        "--tokenizer-mode": "deepseek_v41",
+        "--reasoning-parser": "deepseek_v41",
+        "--enable-auto-tool-choice": true,
+        "--tool-call-parser": "deepseek_v41",
+        "--speculative-config": "{\"method\":\"dspark\",\"num_speculative_tokens\":3,\"draft_sample_method\":\"greedy\",\"enable_adaptive_verification\":false}",
+        "--moe-backend": "marlin",
+        "--disable-prefix-caching": true,
+        "--disable-extensible-kv-cache": true
+      }
+    },
+    "benchmark": {
+      "baseline": {
+        "run_id": "20261117T160942Z-21fc42af7c99",
+        "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99",
+        "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/request.json",
+        "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/serving-config.json",
+        "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/runtime.py",
+        "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T160942Z-21fc42af7c99/results",
+        "experimental": false
+      },
+      "trial": {
+        "run_id": "20261117T202300Z-6c9735a1fb19",
+        "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19",
+        "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/request.json",
+        "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/serving-config.json",
+        "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/runtime.py",
+        "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202300Z-6c9735a1fb19/results",
+        "experimental": false
+      }
+    },
+    "slurm_job_id": {
+      "baseline": "49163013",
+      "trial": null
+    }
+  },
+  "frozen_submitted_inputs_verified": true,
+  "same_suite_as_49163013": true,
+  "submitted_job": "49171959"
+}

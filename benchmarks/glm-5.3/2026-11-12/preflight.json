@@ -1,0 +1,9 @@
+{
+  "same_inference_settings": true,
+  "same_image_and_binds": true,
+  "only_environment_change": "VLLM_ENGINE_READY_TIMEOUT_S: 900 -> 2100",
+  "slurm_cap_minutes": 45,
+  "runner_cap_seconds": 2520,
+  "readiness_seconds": 2100,
+  "sbatch_syntax_valid": true
+}

@@ -1,0 +1,25 @@
+{
+  "baseline_job_id": "48960715",
+  "same_baseline_inference_settings_except_profiler": true,
+  "same_runner_image_checkpoint_resources_environment": true,
+  "profiler_config": {
+    "profiler": "torch",
+    "torch_profiler_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/glm53-baseline-profile-20261113/traces",
+    "torch_profiler_with_stack": false,
+    "torch_profiler_record_shapes": false,
+    "torch_profiler_with_memory": false,
+    "torch_profiler_use_gzip": true,
+    "ignore_frontend": true,
+    "delay_iterations": 8,
+    "max_iterations": 16
+  },
+  "purpose": "Identify GPU kernel, communication and CPU scheduling bottlenecks before more tuning.",
+  "diagnostic_only": true,
+  "performance_comparison_eligible": false,
+  "requests": 18,
+  "excluded_warmups": 16,
+  "gpus": 16,
+  "slurm_cap_minutes": 45,
+  "source": "https://docs.vllm.ai/en/v0.33.0/contributing/profiling/",
+  "sbatch_syntax_valid": true
+}

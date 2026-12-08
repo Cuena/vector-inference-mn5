@@ -1,0 +1,25 @@
+{
+  "versions": {
+    "vllm": "0.33.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3"
+  },
+  "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/gpt-oss-120b-0109",
+  "checkpoint_metadata_sha256": {
+    "config.json": "933aeb666a3fd851133ddd7686414f369bc564c4185fb5704416550879f10566",
+    "tokenizer_config.json": "9279e942392b742d633c7adbb89ebe002c98399db8926a7af5125c726f404070"
+  },
+  "checkpoint_revisions": [
+    "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+  ],
+  "mounted_python_sha256": {},
+  "datasets_sha256": {
+    "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+  },
+  "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+  "gpu_inventory_error": "",
+  "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+}

@@ -1,0 +1,20 @@
+48869045|COMPLETED|0:0|00:08:20|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1
+48869045.batch|COMPLETED|0:0|00:08:20|cpu=40,gres/gpu=1,mem=125000M,node=1
+48869045.extern|COMPLETED|0:0|00:08:20|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1
+48870020|COMPLETED|0:0|00:13:10|billing=160,cpu=160,gres/gpu=4,mem=500000M,node=1
+48870020.batch|COMPLETED|0:0|00:13:10|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870020.extern|COMPLETED|0:0|00:13:10|billing=160,cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833|COMPLETED|0:0|00:26:27|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48870833.batch|COMPLETED|0:0|00:26:27|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.extern|COMPLETED|0:0|00:26:35|billing=640,cpu=640,gres/gpu=16,mem=2000000M,node=4
+48870833.0|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.1|COMPLETED|0:0|00:26:10|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.2|COMPLETED|0:0|00:00:02|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.3|CANCELLED by 4840|0:9|00:26:00|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.4|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.5|CANCELLED by 4840|0:9|00:25:55|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.6|COMPLETED|0:0|00:00:03|cpu=160,gres/gpu=4,mem=500000M,node=1
+48870833.7|CANCELLED by 4840|0:9|00:25:47|cpu=160,gres/gpu=4,mem=500000M,node=1
+48872378|COMPLETED|0:0|00:02:13|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1
+48872378.batch|COMPLETED|0:0|00:02:13|cpu=40,gres/gpu=1,mem=125000M,node=1
+48872378.extern|COMPLETED|0:0|00:02:13|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1

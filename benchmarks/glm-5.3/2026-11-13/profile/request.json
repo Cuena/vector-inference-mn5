@@ -1,0 +1,90 @@
+{
+  "run_id": "20261113T130834Z-5ec3aec5fde7",
+  "suite": {
+    "version": 1,
+    "name": "glm-5-3-baseline-profile",
+    "repeats": 1,
+    "seed": 42,
+    "ready_timeout_seconds": 2100,
+    "case_timeout_seconds": 300,
+    "run_timeout_seconds": 2520,
+    "client_threads": 4,
+    "reset_prefix_cache": false,
+    "args": {
+      "--temperature": 0,
+      "--request-rate": "inf",
+      "--extra-body": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "low",
+          "clear_thinking": true
+        }
+      }
+    },
+    "warmup": {
+      "name": "warmup",
+      "args": {
+        "--dataset-name": "random",
+        "--random-input-len": 1024,
+        "--random-output-len": 128,
+        "--random-range-ratio": 0,
+        "--random-prefix-len": 0,
+        "--ignore-eos": true,
+        "--num-prompts": 16,
+        "--max-concurrency": 16
+      }
+    },
+    "cases": [
+      {
+        "name": "profile-c1",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 128,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 2,
+          "--max-concurrency": 1,
+          "--profile": true
+        }
+      },
+      {
+        "name": "profile-c16",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 128,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16,
+          "--profile": true
+        }
+      }
+    ]
+  },
+  "suite_sha256": "b9f74eca44335c6df7a20b01f5d1e53739ab896106b3e89dc31b6b2597853e44",
+  "overrides": {
+    "bind": "/home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro",
+    "env": {
+      "PYTHONPATH": "/opt/vec-inf-bench",
+      "VLLM_ENGINE_READY_TIMEOUT_S": "2100"
+    },
+    "time": "00:45:00",
+    "vllm_args": {
+      "--profiler-config": {
+        "profiler": "torch",
+        "torch_profiler_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/glm53-baseline-profile-20261113/traces",
+        "torch_profiler_with_stack": false,
+        "torch_profiler_record_shapes": false,
+        "torch_profiler_with_memory": false,
+        "torch_profiler_use_gzip": true,
+        "ignore_frontend": true,
+        "delay_iterations": 8,
+        "max_iterations": 16
+      }
+    }
+  },
+  "source_fingerprint": "d1d06314d10de328a24b020ebb804ccbe142ab15d23b277c9f38c3200a81b526"
+}

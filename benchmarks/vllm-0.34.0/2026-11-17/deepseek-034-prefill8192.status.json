@@ -1,0 +1,9 @@
+{
+  "job_id": "49171959",
+  "model_name": "DeepSeek-V4.1-Flash-1017",
+  "slurm_state": "PENDING",
+  "state": "queued",
+  "reason": "(Priority)",
+  "runtime": null,
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261117T202342Z-068a43abca14/results"
+}

@@ -1,0 +1,12 @@
+{
+  "trials": 14,
+  "cases": 66,
+  "deduplication": "passed",
+  "legacy_metadata": "passed",
+  "failure_and_capacity_exclusion": "passed",
+  "quality_warning_retention": "passed",
+  "known_unarchived_submission": "passed",
+  "kimi_metric_crosscheck": "passed",
+  "post_runtime_slurm_failure": "passed",
+  "evidence_links": "passed"
+}

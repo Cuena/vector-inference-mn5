@@ -1,0 +1,249 @@
+{
+  "checks": [
+    {
+      "name": "arithmetic",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-897eb43e2b3c8bb5",
+        "object": "chat.completion",
+        "created": 1794310766,
+        "model": "gpt-oss-120b-0109",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": "Just compute. 17*23 = 391."
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp4-9daf7db2",
+        "usage": {
+          "prompt_tokens": 80,
+          "total_tokens": 102,
+          "completion_tokens": 22,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "instruction",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-b640e0f1437a0322",
+        "object": "chat.completion",
+        "created": 1794310766,
+        "model": "gpt-oss-120b-0109",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "marenostrum",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": "We need to output exactly \"marenostrum\"."
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp4-9daf7db2",
+        "usage": {
+          "prompt_tokens": 80,
+          "total_tokens": 105,
+          "completion_tokens": 25,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "automatic-tool-roundtrip",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-a4dba1f2279968a8",
+        "object": "chat.completion",
+        "created": 1794310766,
+        "model": "gpt-oss-120b-0109",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [
+                {
+                  "id": "chatcmpl-tool-958608e8c856fc8e",
+                  "type": "function",
+                  "function": {
+                    "name": "get_weather",
+                    "arguments": "{\"city\": \"Barcelona\"}"
+                  }
+                }
+              ],
+              "reasoning": "We need to call function."
+            },
+            "logprobs": null,
+            "finish_reason": "tool_calls",
+            "stop_reason": 200012,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp4-9daf7db2",
+        "usage": {
+          "prompt_tokens": 138,
+          "total_tokens": 172,
+          "completion_tokens": 34,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": {
+            "reasoning_tokens": 15
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      },
+      "followup": {
+        "id": "chatcmpl-8046c8ee13765534",
+        "object": "chat.completion",
+        "created": 1794310766,
+        "model": "gpt-oss-120b-0109",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The current weather in Barcelona is **sunny** with a temperature of **19\u202f\u00b0C**.",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp4-9daf7db2",
+        "usage": {
+          "prompt_tokens": 196,
+          "total_tokens": 220,
+          "completion_tokens": 24,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    },
+    {
+      "name": "near-limit-context-capacity",
+      "passed": true,
+      "response": {
+        "id": "chatcmpl-a46976ec95c6021a",
+        "object": "chat.completion",
+        "created": 1794310767,
+        "model": "gpt-oss-120b-0109",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "capacity-ok",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": "The user wants a reply with exactly \"capacity-ok\"."
+            },
+            "logprobs": null,
+            "finish_reason": "stop",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null,
+            "weight_versions": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp4-9daf7db2",
+        "usage": {
+          "prompt_tokens": 65280,
+          "total_tokens": 65303,
+          "completion_tokens": 23,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11
+          }
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      },
+      "configured_context": 65536,
+      "filler_repetitions": 65206,
+      "answer_matches": true
+    }
+  ],
+  "passed": true
+}

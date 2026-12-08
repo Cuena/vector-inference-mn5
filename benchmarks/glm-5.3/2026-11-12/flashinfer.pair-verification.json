@@ -1,0 +1,10 @@
+{
+  "control_job_id": "48960715",
+  "same_suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "same_runner_model_image_resources_environment": true,
+  "same_inference_settings_except_attention_backend": true,
+  "only_change": "auto (runtime FLASH_ATTN_MLA_SPARSE) -> FLASHINFER_MLA_SPARSE_SM90",
+  "sbatch_syntax_valid": true,
+  "source": "https://raw.githubusercontent.com/vllm-project/vllm/v0.33.0/vllm/v1/attention/backends/mla/flashinfer_mla_sparse_sm90.py",
+  "rationale": "Versioned backend supports SM90, BF16/auto KV, kv_lora_rank 512 and qk_rope_head_dim 64; performance benefit is unmeasured."
+}

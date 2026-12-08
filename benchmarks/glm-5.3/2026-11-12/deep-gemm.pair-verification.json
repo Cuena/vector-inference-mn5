@@ -1,0 +1,11 @@
+{
+  "control_job_id": "48960715",
+  "same_suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "same_inference_settings_except_moe_backend": true,
+  "same_runner_sha256": true,
+  "same_model_image_resources_environment": true,
+  "sbatch_syntax_valid": true,
+  "only_change": "auto (runtime FLASHINFER_CUTLASS) -> deep_gemm",
+  "source": "https://docs.vllm.ai/en/v0.33.0/api/vllm/config/kernel/",
+  "launcher": "existing remote .venv; no dependency refresh; prior high-level sync failed only on unreachable alogin4"
+}

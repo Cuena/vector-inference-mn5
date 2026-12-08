@@ -1,0 +1,84 @@
+Bootstrap: docker
+# Official vLLM v0.34.0 CUDA 13 amd64 image for the MN5 R595 driver.
+# Adds Ray for MN5 multinode serving and official benchmark extras.
+# Reviewed derivative of the project 0.33.0-cu130-ray recipe.
+# Source: vllm/vllm-openai:v0.34.0, linux/amd64 manifest verified 2026-11-17.
+From: vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484
+
+%labels
+    Maintainer MN5-vLLM-Singularity-Skill
+    BaseImage vllm/vllm-openai:v0.34.0
+    RecipeVersion 0.34.0-cu130-ray
+    VLLMVersion 0.34.0
+    RayVersion 2.55.1
+    CUDAVariant cu130
+    SourceDigest sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484
+    SourceIndexDigest sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    SourceDigestStatus verified-linux-amd64-2026-11-17
+    SourceCommit 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+    CUDAUserspaceVersion 13.0.2
+    TargetDriverBranch R595
+    Purpose "Official vLLM 0.34.0 image for MN5 H100 nodes with the R595 driver"
+
+%help
+    Local build from the project root (disk-backed temporary space):
+        mkdir -p build/apptainer-tmp build/apptainer-cache
+        APPTAINER_TMPDIR="$PWD/build/apptainer-tmp" APPTAINER_CACHEDIR="$PWD/build/apptainer-cache" apptainer build --arch amd64 --mksquashfs-args "-processors 4 -mem 1G" build/vllm_openai_0.34.0-cu130-ray.sif containers/vllm_openai_0.34.0-cu130-ray.def
+
+    MN5 destination after transfer:
+        /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+
+    Recommended run pattern:
+        singularity exec --cleanenv --nv vllm_openai_0.34.0-cu130-ray.sif vllm serve <MODEL_PATH> ...
+
+    This is the R595-native recipe:
+        - adds ray[default]==2.55.1 and official benchmark extras with base packages constrained
+        - uses the official vLLM v0.34.0 image and its supported dependency set
+        - uses the official cu130 userspace with the host's R595 NVIDIA driver
+        - relies on Singularity --nv for host driver injection
+        - keeps CUDA compatibility mode disabled
+        - does not preload a CUDA compatibility PTX JIT library
+        - does not replace the image's Torch, Triton, FlashInfer, or DeepGEMM stack
+
+    Post-build GPU-node verification:
+        singularity exec --cleanenv --nv vllm_openai_0.34.0-cu130-ray.sif bash --noprofile --norc -lc '
+          nvidia-smi
+          ray --version
+          test "${VLLM_ENABLE_CUDA_COMPATIBILITY:-}" = 0
+          test -z "${VLLM_CUDA_COMPATIBILITY_PATH:-}"
+          test -z "${LD_PRELOAD:-}"
+          python3 -c "import torch, vllm; print(\"vllm\", vllm.__version__); print(\"torch\", torch.__version__); print(\"torch_cuda\", torch.version.cuda); print(\"cuda_available\", torch.cuda.is_available()); print(\"device\", torch.cuda.get_device_name(0))"
+        '
+
+%post
+    set -eu
+    mkdir -p /opt/vec-inf
+    # Freeze the official stack before adding Ray and benchmark-only packages.
+    python3 -m pip list --format=freeze > /opt/vec-inf/base-constraints.txt
+    python3 -c 'import importlib.metadata as m, json; print(json.dumps({d.metadata["Name"]:d.version for d in m.distributions()}, sort_keys=True))' > /opt/vec-inf/base-packages.json
+    # Install only the extra requirements from the official wheel metadata.
+    # Asking pip to resolve vllm[bench] also revisits inconsistent upstream core
+    # metadata (OpenTelemetry); do not upgrade the inference stack to repair it.
+    python3 -c 'import importlib.metadata as m; from packaging.requirements import Requirement; reqs=[Requirement(r) for r in m.requires("vllm")]; extras=[r for r in reqs if r.marker and r.marker.evaluate({"extra":"bench"}) and not r.marker.evaluate({"extra":""})]; assert extras; [setattr(r,"marker",None) for r in extras]; print("\n".join(map(str,extras)))' > /opt/vec-inf/benchmark-requirements.txt
+    python3 -m pip install --no-cache-dir \
+        --constraint /opt/vec-inf/base-constraints.txt \
+        --requirement /opt/vec-inf/benchmark-requirements.txt 'ray[default]==2.55.1'
+    python3 -c 'import importlib.metadata as m, json; before=json.load(open("/opt/vec-inf/base-packages.json")); changed={k:(v,m.version(k)) for k,v in before.items() if m.version(k)!=v}; assert not changed, changed'
+    python3 -m pip list --format=json > /opt/vec-inf/packages.json
+
+%test
+    ray --version
+    python3 -c 'import ray, torch, vllm; assert ray.__version__ == "2.55.1"; assert vllm.__version__.split("+")[0] == "0.34.0"; assert torch.version.cuda == "13.0"'
+    # Exercise pandas JSONL parsing as well as imports; 0.33 lacked this extra.
+    python3 -c 'import io, pandas as pd, datasets, scipy, matplotlib, seaborn, plotly; frame=pd.read_json(io.StringIO("{\"prompt\":\"ping\",\"output\":\"pong\"}\n"), lines=True); assert frame.iloc[0]["prompt"] == "ping"'
+
+%environment
+    # R595 natively supports the CUDA 13 userspace in this image. Compatibility
+    # mode and compat-library preloading were workarounds for the older driver.
+    export VLLM_ENABLE_CUDA_COMPATIBILITY=0
+    unset VLLM_CUDA_COMPATIBILITY_PATH
+    unset LD_PRELOAD
+    export PYTHONNOUSERSITE=1
+
+%runscript
+    exec vllm serve "$@"

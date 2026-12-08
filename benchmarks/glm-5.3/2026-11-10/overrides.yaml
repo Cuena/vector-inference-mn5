@@ -1,0 +1,3 @@
+bind: /home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro
+env:
+  PYTHONPATH: /opt/vec-inf-bench

@@ -1,0 +1,18 @@
+# Trial 2 vs 49171959 (0.34 Marlin, 8192 batch): Marlin MXFP8 dense linear kernels.
+# Targets #3 profiled bottleneck: HummingMxfp8LinearKernel (14.5% C1 / 14.2% C4 / 12.2% C16).
+# Disables HummingMxfp8LinearKernel so dense MXFP8 GEMMs use MarlinMxfp8LinearKernel (with atomic add).
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+qos: acc_bsccs
+time: 00:50:00
+bind: /home/bsc/$USER
+env:
+  PYTHONPATH: null
+  HUMMING_CACHE_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID
+  HUMMING_TMP_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID-tmp
+  VLLM_DISABLED_KERNELS: "HummingMxfp8LinearKernel"
+vllm_args:
+  --moe-backend: marlin
+  --enable-prefix-caching: null
+  --disable-prefix-caching: true
+  --disable-extensible-kv-cache: true
+  --max-num-batched-tokens: 8192

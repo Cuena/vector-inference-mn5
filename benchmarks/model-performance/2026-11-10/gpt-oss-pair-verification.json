@@ -1,0 +1,14 @@
+{
+  "suite_sha256": "7971ff8d9a2fcff71d2403f5a7f95db1259abab0da8ea30c39dba85afc97804f",
+  "matching_suite_env_bind_and_args_except_tp": true,
+  "gpus": [
+    4,
+    2
+  ],
+  "slurm_hard_caps_minutes": [
+    15,
+    15
+  ],
+  "maximum_gpu_hours": 1.5,
+  "sbatch_syntax_checks": "passed"
+}

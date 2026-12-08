@@ -1,0 +1,7 @@
+{
+  "job_id": "48881138",
+  "model_name": "GLM-5.3",
+  "run_id": "20261110T171941Z-8e1850960a77",
+  "suite_sha256": "23fbbc3c26ee6e2fde635d65315b7bd826590bede4315b3bb5bacef29e92eca1",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261110T171941Z-8e1850960a77/results"
+}

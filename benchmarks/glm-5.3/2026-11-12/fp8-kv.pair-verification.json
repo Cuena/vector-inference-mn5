@@ -1,0 +1,10 @@
+{
+  "control_job_id": "48960715",
+  "same_suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+  "same_runner_model_image_resources_environment": true,
+  "only_explicit_inference_change": "KV dtype auto (BF16) -> fp8_ds_mla",
+  "sbatch_syntax_valid": true,
+  "expected_effect": "Automatic backend selection may change; record actual runtime backend. This tests the cache/kernel combination, not an isolated precision effect.",
+  "source": "https://raw.githubusercontent.com/vllm-project/vllm/v0.33.0/vllm/v1/attention/backends/mla/flashmla_sparse.py",
+  "precision_limitation": "Correctness/quality must be checked before promoting FP8 KV."
+}

@@ -1,0 +1,10 @@
+{
+  "state": "failed",
+  "measured_requests": 0,
+  "warmup_requests": 0,
+  "eligible_for_comparison": false,
+  "failure_phase": "NCCL communicator initialization, before weights loaded",
+  "error": "NCCL unhandled cuda error; last error: Cuda failure 'out of memory'",
+  "precision_conclusion": "No evidence of FP8 cache performance or incompatibility; cache was not exercised.",
+  "evidence": "server-48972904.out lines 166-172"
+}

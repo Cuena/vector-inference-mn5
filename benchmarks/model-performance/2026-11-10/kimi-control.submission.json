@@ -1,0 +1,7 @@
+{
+  "job_id": "48872792",
+  "model_name": "Kimi-K2.6",
+  "run_id": "20261110T131207Z-b28b523bb873",
+  "suite_sha256": "49667a35781b37b009b09d08af21761059fbd40f2bad8f600db62322db5e25e8",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261110T131207Z-b28b523bb873/results"
+}

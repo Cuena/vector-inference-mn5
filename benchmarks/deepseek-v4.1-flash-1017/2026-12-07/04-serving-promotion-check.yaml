@@ -1,0 +1,24 @@
+# Exp D (promotion pre-check): normal serving intent on 0.34 + Marlin + 8192 + nccl-ib-tree + extensible KV.
+# Keeps prefix caching ON (production intent), adds --stream-interval 8, drops --gpu-memory-utilization.
+# Add NCCL_PROTO=LL128 / VLLM_USE_NCCL_SYMM_MEM=1 here only if Exp B / Exp C win first.
+# Uses acc_debug (submit one job at a time).
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.34.0-cu130-ray.sif
+qos: acc_debug
+time: 00:50:00
+bind: /home/bsc/$USER
+env:
+  PYTHONPATH: null
+  HUMMING_CACHE_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID
+  HUMMING_TMP_DIR: /tmp/vec-inf-humming-$SLURM_JOB_ID-tmp
+  NCCL_IB_HCA: "^mlx5_2"
+  NCCL_IB_GID_INDEX: "0"
+  NCCL_ALGO: "allreduce:Tree"
+  NCCL_IB_QPS_PER_CONNECTION: "2"
+  NCCL_IB_PCI_RELAXED_ORDERING: "1"
+  NCCL_DEBUG: "WARN"
+vllm_args:
+  --moe-backend: marlin
+  --gpu-memory-utilization: null
+  --enable-prefix-caching: true
+  --max-num-batched-tokens: 8192
+  --stream-interval: 8

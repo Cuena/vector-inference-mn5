@@ -1,0 +1,24 @@
+{
+  "serving": {
+    "deepseek-1017-extensible-kv.local-resolved.json": {
+      "flags_checked": 22,
+      "missing": []
+    },
+    "deepseek-1017-marlin.local-resolved.json": {
+      "flags_checked": 22,
+      "missing": []
+    },
+    "glm-5.3.local-resolved.json": {
+      "flags_checked": 22,
+      "missing": []
+    },
+    "llama-3b.local-resolved.json": {
+      "flags_checked": 9,
+      "missing": []
+    }
+  },
+  "benchmark": {
+    "flags_checked": 32,
+    "missing": []
+  }
+}

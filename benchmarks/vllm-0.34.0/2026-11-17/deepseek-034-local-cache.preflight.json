@@ -1,0 +1,10 @@
+{
+  "suite_sha256": "d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a",
+  "engine_and_resource_settings_identical_to_failed_trial": true,
+  "only_added_environment": {
+    "HUMMING_CACHE_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID",
+    "HUMMING_TMP_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp"
+  },
+  "head_and_worker_container_env_checked": true,
+  "shell_syntax": "passed"
+}

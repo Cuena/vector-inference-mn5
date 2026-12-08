@@ -1,0 +1,274 @@
+[
+  {
+    "case": "warmup",
+    "returncode": 0,
+    "wall_seconds": 30.01277494430542,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 32,
+    "completed": 32,
+    "failed": 0,
+    "duration": 8.714345647022128,
+    "output_throughput": 470.02955424423493,
+    "total_output_tokens": 4096,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c1-r1",
+    "returncode": 0,
+    "wall_seconds": 82.72890973091125,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 16,
+    "completed": 16,
+    "failed": 0,
+    "duration": 61.61174908699468,
+    "output_throughput": 132.9616529540988,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c4-r1",
+    "returncode": 0,
+    "wall_seconds": 71.16041445732117,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 32,
+    "completed": 32,
+    "failed": 0,
+    "duration": 49.9751632300904,
+    "output_throughput": 327.84285114921,
+    "total_output_tokens": 16384,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c16-r1",
+    "returncode": 0,
+    "wall_seconds": 65.80927205085754,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 64,
+    "completed": 64,
+    "failed": 0,
+    "duration": 44.35362165700644,
+    "output_throughput": 738.7897262009428,
+    "total_output_tokens": 32768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-generation-c1-r1",
+    "returncode": 0,
+    "wall_seconds": 54.38575625419617,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 1,
+    "completed": 1,
+    "failed": 0,
+    "duration": 33.51603651093319,
+    "output_throughput": 244.42030898634766,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c1-r2",
+    "returncode": 0,
+    "wall_seconds": 80.16596484184265,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 16,
+    "completed": 16,
+    "failed": 0,
+    "duration": 59.08598654996604,
+    "output_throughput": 138.64539594464483,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c4-r2",
+    "returncode": 0,
+    "wall_seconds": 70.3125581741333,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 32,
+    "completed": 32,
+    "failed": 0,
+    "duration": 49.192499511060305,
+    "output_throughput": 333.05890456564964,
+    "total_output_tokens": 16384,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c16-r2",
+    "returncode": 0,
+    "wall_seconds": 66.1029782295227,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 64,
+    "completed": 64,
+    "failed": 0,
+    "duration": 44.59450625104364,
+    "output_throughput": 734.7990314217939,
+    "total_output_tokens": 32768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-generation-c1-r2",
+    "returncode": 0,
+    "wall_seconds": 56.24280500411987,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 1,
+    "completed": 1,
+    "failed": 0,
+    "duration": 35.32732214301359,
+    "output_throughput": 231.88850733822372,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c1-r3",
+    "returncode": 0,
+    "wall_seconds": 86.37697458267212,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 16,
+    "completed": 16,
+    "failed": 0,
+    "duration": 65.34787171904463,
+    "output_throughput": 125.35985923490401,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c4-r3",
+    "returncode": 0,
+    "wall_seconds": 66.15025973320007,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 32,
+    "completed": 32,
+    "failed": 0,
+    "duration": 45.19301616202574,
+    "output_throughput": 362.5338911052136,
+    "total_output_tokens": 16384,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "short-c16-r3",
+    "returncode": 0,
+    "wall_seconds": 66.4157361984253,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 64,
+    "completed": 64,
+    "failed": 0,
+    "duration": 45.06338369299192,
+    "output_throughput": 727.1535627071863,
+    "total_output_tokens": 32768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-generation-c1-r3",
+    "returncode": 0,
+    "wall_seconds": 50.437607526779175,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 1,
+    "completed": 1,
+    "failed": 0,
+    "duration": 29.66525138099678,
+    "output_throughput": 276.14800544881615,
+    "total_output_tokens": 8192,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-input-8192-c1",
+    "returncode": 0,
+    "wall_seconds": 29.308335781097412,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 3,
+    "completed": 3,
+    "failed": 0,
+    "duration": 8.416319628013298,
+    "output_throughput": 91.25128725431844,
+    "total_output_tokens": 768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-input-32768-c1",
+    "returncode": 0,
+    "wall_seconds": 35.11609220504761,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 3,
+    "completed": 3,
+    "failed": 0,
+    "duration": 13.579685817938298,
+    "output_throughput": 56.55506396072127,
+    "total_output_tokens": 768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "long-input-131072-c1",
+    "returncode": 0,
+    "wall_seconds": 63.60708785057068,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 3,
+    "completed": 3,
+    "failed": 0,
+    "duration": 40.13917002500966,
+    "output_throughput": 19.13343000170356,
+    "total_output_tokens": 768,
+    "fixed_output_lengths_verified": true
+  },
+  {
+    "case": "context-capacity-261888",
+    "returncode": 0,
+    "wall_seconds": 49.47596788406372,
+    "prefix_cache_reset": {
+      "supported": false,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "expected_requests": 1,
+    "completed": 1,
+    "failed": 0,
+    "duration": 26.46628749195952,
+    "output_throughput": 4.83634132814761,
+    "total_output_tokens": 128,
+    "fixed_output_lengths_verified": true
+  }
+]

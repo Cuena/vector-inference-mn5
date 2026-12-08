@@ -1,0 +1,7 @@
+{
+  "job_id": "48563953",
+  "model_name": "DeepSeek-V4.1-Flash-1017",
+  "run_id": "20261105T134107Z-0b618a18a0eb",
+  "suite_sha256": "d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261105T134107Z-0b618a18a0eb/results"
+}

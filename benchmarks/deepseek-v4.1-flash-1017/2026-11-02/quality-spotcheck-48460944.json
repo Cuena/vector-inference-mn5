@@ -1,0 +1,3611 @@
+{
+  "job_id": "48460944",
+  "purpose": "Same limited thinking-off arithmetic diagnostic as 0.33. Eight related prompts repeated; not an independent standardized accuracy evaluation.",
+  "responses_checked": 72,
+  "responses_passing_all_groups": 0,
+  "correct_groups": 202,
+  "total_groups": 360,
+  "tolerance_absolute_tokens_per_second": 0.011,
+  "checks": [
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          319.69
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.68
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          299.27
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.98
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          320.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.15
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.17
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          315.69
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.21
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.33
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.03
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 1,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          308.15
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.67
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.28
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.21
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          321.26
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.68
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          409.6
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.39
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.03
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.24
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          307.69
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.04
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 1,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          470.59
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          377.42
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          300.15
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.03
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          321.89
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.68
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.88
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          308.6
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.06
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          512.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.4
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.15
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.28
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.55
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 1,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          297.96
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.86
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          317.89
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.68
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          512.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          297.23
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          377.24
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.76
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.24
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.28
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.55
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 2,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          307.2
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.67
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          482.19
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          377.42
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          335.25
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          314.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.04
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.24
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          320.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          318.15
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          308.6
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.06
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 2,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.15
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.28
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.03
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.24
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.28
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.21
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          501.54
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.47
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.65
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          320.0
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.05
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          308.15
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.06
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 2,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          297.96
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.98
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          315.69
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.41
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          324.19
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          308.75
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.06
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          327.2
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.47
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          300.15
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.15
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          411.96
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c1",
+      "repeat": 3,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          299.27
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.98
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          333.17
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          411.96
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.33
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.64
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.17
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          307.69
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.06
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          482.19
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          377.42
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          317.19
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          320.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.79
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c4",
+      "repeat": 3,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          316.28
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.55
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-5",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          391.34
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          312.31
+        ],
+        "('control', 4)": [
+          1,
+          355.56
+        ],
+        "('control', 16)": [
+          2,
+          390.64
+        ],
+        "('candidate', 1)": [
+          1,
+          312.67
+        ],
+        "('candidate', 4)": [
+          2,
+          355.56
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-8",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          376.93
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          482.35
+        ],
+        "('control', 4)": [
+          1,
+          341.33
+        ],
+        "('control', 16)": [
+          2,
+          377.36
+        ],
+        "('candidate', 1)": [
+          1,
+          298.98
+        ],
+        "('candidate', 4)": [
+          2,
+          341.33
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-1",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.35
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          335.25
+        ],
+        "('control', 4)": [
+          1,
+          376.47
+        ],
+        "('control', 16)": [
+          2,
+          412.16
+        ],
+        "('candidate', 1)": [
+          1,
+          333.01
+        ],
+        "('candidate', 4)": [
+          2,
+          376.47
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-3",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.57
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          322.24
+        ],
+        "('control', 4)": [
+          1,
+          365.71
+        ],
+        "('control', 16)": [
+          2,
+          401.05
+        ],
+        "('candidate', 1)": [
+          1,
+          322.52
+        ],
+        "('candidate', 4)": [
+          2,
+          365.71
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-7",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.61
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          301.04
+        ],
+        "('control', 4)": [
+          1,
+          345.95
+        ],
+        "('control', 16)": [
+          2,
+          381.99
+        ],
+        "('candidate', 1)": [
+          1,
+          303.41
+        ],
+        "('candidate', 4)": [
+          2,
+          346.24
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-2",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          406.89
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          512.0
+        ],
+        "('control', 4)": [
+          1,
+          371.01
+        ],
+        "('control', 16)": [
+          2,
+          407.58
+        ],
+        "('candidate', 1)": [
+          1,
+          327.68
+        ],
+        "('candidate', 4)": [
+          2,
+          370.75
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-6",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.42
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          307.97
+        ],
+        "('control', 4)": [
+          1,
+          350.68
+        ],
+        "('control', 16)": [
+          2,
+          386.04
+        ],
+        "('candidate', 1)": [
+          1,
+          307.97
+        ],
+        "('candidate', 4)": [
+          2,
+          350.68
+        ]
+      }
+    },
+    {
+      "case": "tasks-c16",
+      "repeat": 3,
+      "id": "extract-4",
+      "passed_all_groups": false,
+      "expected": {
+        "('control', 1)": [
+          2,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.39
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ]
+      },
+      "actual": {
+        "('control', 1)": [
+          2,
+          317.83
+        ],
+        "('control', 4)": [
+          1,
+          360.56
+        ],
+        "('control', 16)": [
+          2,
+          396.21
+        ],
+        "('candidate', 1)": [
+          1,
+          317.52
+        ],
+        "('candidate', 4)": [
+          2,
+          360.56
+        ]
+      }
+    }
+  ]
+}

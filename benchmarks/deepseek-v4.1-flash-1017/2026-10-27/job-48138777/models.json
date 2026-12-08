@@ -1,0 +1,1 @@
+{"object":"list","data":[{"id":"DeepSeek-V4.1-Flash-1017","object":"model","created":1793111731,"owned_by":"vllm-frontend-rs","root":"/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1017","parent":null,"max_model_len":262144}]}

@@ -1,0 +1,213 @@
+{
+  "collection_note": "Derived failure export from archived DP actor stderr and Slurm accounting. The original runner summary stayed in starting state; no benchmark ran.",
+  "job": {
+    "job_id": "49005797",
+    "slurm_state": "CANCELLED"
+  },
+  "configuration": {
+    "model_name": "GLM-5.3",
+    "model_family": "GLM-5.3",
+    "model_variant": "FP8-v0.33-TP16-MTP5",
+    "model_type": "LLM",
+    "gpus_per_node": "4",
+    "num_nodes": "4",
+    "cpus_per_task": "80",
+    "vocab_size": "154880",
+    "account": "bsc70",
+    "work_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work",
+    "qos": "acc_debug",
+    "time": "00:45:00",
+    "partition": "acc",
+    "exclude": "",
+    "nodelist": "",
+    "bind": "/home/bsc/bsc070916,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro",
+    "venv": "singularity",
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif",
+    "log_dir": "/home/bsc/bsc070916/.vec-inf-logs/GLM-5.3",
+    "model_weights_parent_dir": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models",
+    "model_weights_dir_name": "GLM-5.3",
+    "engine": "vllm",
+    "env": {
+      "VLLM_ENGINE_READY_TIMEOUT_S": "2100",
+      "VLLM_USE_RUST_FRONTEND": "0",
+      "VLLM_ALLREDUCE_USE_SYMM_MEM": "0",
+      "VLLM_ALLREDUCE_USE_FLASHINFER": "0",
+      "XDG_CACHE_HOME": "/cache",
+      "TMPDIR": "/tmp",
+      "TMP": "/tmp",
+      "TEMP": "/tmp",
+      "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+      "TRITON_CACHE_DIR": "/cache/triton",
+      "HUMMING_CACHE_DIR": "/tmp/vec-inf-glm53-humming-$SLURM_JOB_ID",
+      "HUMMING_TMP_DIR": "/tmp/vec-inf-glm53-humming-$SLURM_JOB_ID-tmp",
+      "PYTHONPATH": "/opt/vec-inf-bench",
+      "VLLM_RAY_DP_PACK_STRATEGY": "span"
+    },
+    "unset_env_vars": "[]",
+    "engine_args": {
+      "--distributed-executor-backend": "ray",
+      "--tensor-parallel-size": 8,
+      "--enable-expert-parallel": true,
+      "--enable-ep-weight-filter": true,
+      "--safetensors-load-strategy": "lazy",
+      "--max-model-len": 65536,
+      "--gpu-memory-utilization": 0.9,
+      "--kv-cache-dtype": "auto",
+      "--dtype": "bfloat16",
+      "--tokenizer-mode": "auto",
+      "--enable-chunked-prefill": true,
+      "--enable-prefix-caching": true,
+      "--max-num-batched-tokens": 4096,
+      "--max-num-seqs": 16,
+      "--max-cudagraph-capture-size": 16,
+      "--stream-interval": 8,
+      "--enable-auto-tool-choice": true,
+      "--tool-call-parser": "glm47",
+      "--reasoning-parser": "glm47",
+      "--speculative-config": "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+      "--data-parallel-size": 2,
+      "--data-parallel-backend": "ray"
+    },
+    "config": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf/config/marenostrum5/experimental-models.yaml",
+    "gres": "gpu:4",
+    "model_weights_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/GLM-5.3",
+    "src_dir": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf",
+    "out_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/server-%j.out",
+    "err_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/server-%j.err",
+    "json_file": "/home/bsc/bsc070916/.vec-inf-logs/GLM-5.3/GLM-5.3.$SLURM_JOB_ID/GLM-5.3.$SLURM_JOB_ID.json",
+    "benchmark": {
+      "run_id": "20261113T110608Z-dbbc497d4bd5",
+      "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5",
+      "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/request.json",
+      "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/serving-config.json",
+      "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/runtime.py",
+      "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261113T110608Z-dbbc497d4bd5/results",
+      "experimental": true
+    },
+    "server_address": "http://10.2.107.8:53484/v1",
+    "slurm_job_id": "49005797"
+  },
+  "provenance": {
+    "versions": {
+      "vllm": "0.33.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.20.2",
+      "numpy": "2.2.6",
+      "pandas": "2.3.3"
+    },
+    "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/GLM-5.3",
+    "checkpoint_metadata_sha256": {
+      "config.json": "3ac72612095574542f7fff847ada8e59d9199dd8af44bdf625d7e02615572e69",
+      "tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc"
+    },
+    "checkpoint_revisions": [
+      "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+    ],
+    "mounted_python_sha256": {},
+    "datasets_sha256": {
+      "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+    },
+    "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+    "gpu_inventory_error": "",
+    "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+  },
+  "summary": {
+    "job_id": "49005797",
+    "model_name": "GLM-5.3",
+    "state": "failed",
+    "started_at": "2026-11-13T11:16:34.534206+00:00",
+    "updated_at": "2026-11-13T11:49:15.335976+00:00",
+    "suite": {
+      "version": 1,
+      "name": "glm-5-3-fp8-033-c1-c16-initial",
+      "repeats": 2,
+      "seed": 42,
+      "ready_timeout_seconds": 2100,
+      "case_timeout_seconds": 180,
+      "run_timeout_seconds": 2520,
+      "client_threads": 4,
+      "reset_prefix_cache": false,
+      "args": {
+        "--temperature": 0,
+        "--request-rate": "inf",
+        "--extra-body": {
+          "chat_template_kwargs": {
+            "reasoning_effort": "low",
+            "clear_thinking": true
+          }
+        }
+      },
+      "warmup": {
+        "name": "warmup",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 128,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      },
+      "cases": [
+        {
+          "name": "fixed-c1",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 8,
+            "--max-concurrency": 1
+          }
+        },
+        {
+          "name": "fixed-c16",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 16,
+            "--max-concurrency": 16
+          }
+        },
+        {
+          "name": "tasks-c1",
+          "args": {
+            "--dataset-name": "custom",
+            "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+            "--custom-output-len": 512,
+            "--skip-chat-template": true,
+            "--no-oversample": true,
+            "--num-prompts": 8,
+            "--max-concurrency": 1
+          }
+        },
+        {
+          "name": "tasks-c16",
+          "args": {
+            "--dataset-name": "custom",
+            "--dataset-path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/model-performance-20261110/prompts.jsonl",
+            "--custom-output-len": 512,
+            "--skip-chat-template": true,
+            "--no-oversample": true,
+            "--num-prompts": 16,
+            "--max-concurrency": 16
+          }
+        }
+      ]
+    },
+    "suite_sha256": "ba105168c44d6e14d9b5f51e1ea7ca0d3669322fc5ba5b0a5a592c73b1a2d527",
+    "cases": [],
+    "results": [],
+    "eligible_for_comparison": false,
+    "error": "DP engine KV capacity validation failed: 65536 context needs 5.73 GiB; available 1.82 GiB, estimated max 20736 tokens."
+  }
+}

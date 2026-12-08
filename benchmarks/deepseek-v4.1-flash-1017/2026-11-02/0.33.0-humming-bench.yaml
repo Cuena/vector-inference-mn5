@@ -1,0 +1,13 @@
+# Change only the MoE backend from successful 0.33 Marlin job 48458878.
+# Separate Humming cache/temp locations avoid long compiler socket paths.
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.33.0-cu130-ray.sif
+time: 00:50:00
+vllm_args:
+  --moe-backend: humming
+  --enable-prefix-caching: null
+  --no-enable-prefix-caching: true
+bind: /home/bsc/$USER,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/bench-deps/vllm033-pandas233-20261103:/opt/vec-inf-bench:ro
+env:
+  HUMMING_CACHE_DIR: /tmp/vec-inf-ds-humming-$SLURM_JOB_ID
+  HUMMING_TMP_DIR: /tmp/vec-inf-ds-humming-$SLURM_JOB_ID-tmp
+  PYTHONPATH: /opt/vec-inf-bench
