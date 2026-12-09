@@ -1,0 +1,57 @@
+server-49918623.out:Ray Head IP: 10.2.101.35:45684
+server-49918623.out:(RayWorkerProc pid=359, ip=10.2.101.36) (Worker pid=359) INFO 12-09 13:35:36 [parallel_state.py:2461] rank 4 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 4, ETP rank 4, EP rank 4, EPLB rank N/A
+server-49918623.out:(RayWorkerProc pid=6744) (Worker pid=6744) INFO 12-09 13:35:36 [parallel_state.py:2461] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+server-49918623.out:(RayWorkerProc pid=359, ip=10.2.101.36) (Worker_TP4_EP4 pid=359) INFO 12-09 13:36:33 [model_runner.py:461] Model loading took 39.68 GiB memory and 56.300773 seconds
+server-49918623.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_TP5_EP5 pid=360) INFO 12-09 13:36:34 [model_runner.py:461] Model loading took 39.68 GiB memory and 57.213036 seconds
+server-49918623.out:(RayWorkerProc pid=6745) (Worker_TP3_EP3 pid=6745) INFO 12-09 13:36:41 [model_runner.py:461] Model loading took 39.68 GiB memory and 63.605044 seconds
+server-49918623.out:(RayWorkerProc pid=6744) (Worker_TP0_EP0 pid=6744) INFO 12-09 13:36:50 [gpu_worker.py:866] Available KV cache memory: 19.13 GiB
+server-49918623.out:(RayWorkerProc pid=6744) (Worker_TP0_EP0 pid=6744) INFO 12-09 13:36:50 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=4, use_fp4_cache=False)
+server-49918623.out:(RayWorkerProc pid=6744) (Worker_TP0_EP0 pid=6744) INFO 12-09 13:36:43 [model_runner.py:461] Model loading took 39.68 GiB memory and 65.590207 seconds [repeated 5x across cluster]
+server-49918623.out:(RayWorkerProc pid=359, ip=10.2.101.36) (Worker_TP4_EP4 pid=359) INFO 12-09 13:36:50 [gpu_worker.py:866] Available KV cache memory: 19.13 GiB
+server-49918623.out:(RayWorkerProc pid=359, ip=10.2.101.36) (Worker_TP4_EP4 pid=359) INFO 12-09 13:36:50 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=4, use_fp4_cache=False)
+server-49918623.out:(EngineCore pid=1936) INFO 12-09 13:37:27 [kv_cache_utils.py:1218] GPU KV cache size: 4,108,875 tokens, Maximum concurrency for 262,144 tokens per request: 15.67x
+(EngineCore pid=1936) INFO 12-09 13:37:27 [core.py:452] init engine (profile, create kv cache, warmup model) took 43.76 s
+(RayWorkerProc pid=361, ip=10.2.101.36) (Worker_TP6_EP6 pid=361) INFO 12-09 13:37:27 [extensible_kv_cache.py:546] Extended KV cache to 129045 blocks (14.05 GiB).
+(EngineCore pid=1936) INFO 12-09 13:37:29 [vllm.py:1604] Resolved Engram configuration: EngramConfig(cpu_offload=True, disk_offload=False, embedding_across_dp=False, dp_shared_memory=False, use_thp=False, peer_group_size=0, peer_group_transport='nvlink', peer_group_fetch='sync', peer_group_rdma_inflight=8, peer_group_thp_dir=None, peer_group_store=None)
+(EngineCore pid=1936) INFO 12-09 13:37:29 [vllm.py:936] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(MainProcess pid=1178) INFO 12-09 13:37:29 [utils.py:664] Waiting for API servers to complete ...
+(EngineCore pid=1936) INFO 12-09 13:37:29 [kernel.py:601] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+(EngineCore pid=1936) INFO 12-09 13:37:29 [compilation.py:446] Enabled custom fusions: norm_quant, act_quant, allreduce_rms
+(RayWorkerProc pid=6744) (Worker_TP0_EP0 pid=6744) INFO 12-09 13:37:53 [indexer_topk.py:542] Sparse indexer decode top-k backend: persistent
+(RayWorkerProc pid=362, ip=10.2.101.36) (Worker_TP7_EP7 pid=362) INFO 12-09 13:37:24 [speculator.py:170] Capturing model for DSpark speculator... [repeated 7x across cluster]
+(RayWorkerProc pid=6745) (Worker_TP3_EP3 pid=6745) INFO 12-09 13:37:26 [model_runner.py:1247] Graph capturing finished in 11 secs, took 0.95 GiB [repeated 7x across cluster]
+(RayWorkerProc pid=6745) (Worker_TP3_EP3 pid=6745) INFO 12-09 13:37:26 [gpu_worker.py:1237] Free memory on device (61.78/63.29 GiB) on startup. Desired GPU memory utilization is (1.0, 63.29 GiB). Actual usage is 42.27 GiB for consumed memory (weights + non-torch), 1.87 GiB for peak activation, and 0.95 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=19379773952` (18.05 GiB) to fit into requested memory, or `--kv-cache-memory=17760641536` (16.54 GiB) to fully utilize gpu memory. Current kv cache memory in use is 19.15 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=6745) (Worker_TP3_EP3 pid=6745) INFO 12-09 13:37:26 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn. [repeated 7x across cluster]
+(RayWorkerProc pid=6744) (Worker_TP0_EP0 pid=6744) INFO 12-09 13:37:27 [extensible_kv_cache.py:710] Memory after warmup: 18.23 GiB free, 0.0 GiB committed to the KV cache, 2.75 GiB kept for transient activations (1.87 GiB allocated at peak, 2.75 GiB of torch reservation growth); 129242 KV cache blocks (14.07 GiB) fit within the requested 63.29 GiB. Torch may reserve up to 46.5 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=6745) (Worker_TP3_EP3 pid=6745) INFO 12-09 13:37:27 [extensible_kv_cache.py:546] Extended KV cache to 129045 blocks (14.05 GiB). [repeated 7x across cluster]
+(EngineCore pid=1936) INFO 12-09 13:37:53 [core.py:1749] [shutdown] EngineCore: trigger received signal=SIGTERM
+(MainProcess pid=1178) INFO 12-09 13:37:53 [serve.py:419] Waiting up to 0 seconds for processes to exit
+(EngineCore pid=1936) INFO 12-09 13:37:53 [core.py:1962] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=1936) INFO 12-09 13:37:53 [core.py:1993] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=1936) INFO 12-09 13:37:53 [core.py:1797] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=1178) INFO 12-09 13:37:53 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+(MainProcess pid=1178) WARNING 12-09 13:37:53 [utils.py:761] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=1178) WARNING 12-09 13:37:53 [utils.py:766] [shutdown] Process manager: force killing remaining process EngineCore pid 1936
+server-49918623.err:(RustFrontend pid=1937) INFO 12-09 13:37:29 [server/src/lib.rs:538] OpenAI server is ready to accept requests bind_address="127.0.0.1:61790" scheme="http" model="DeepSeek-V4.1-Flash-1017"
+(RustFrontend pid=1937) INFO 12-09 13:37:29 [access_log.rs:47] HTTP response client=127.0.0.1:33438 method=GET uri="/health" version=HTTP/1.1 status=200 latency=3.726908ms
+(RustFrontend pid=1937) INFO 12-09 13:37:29 [runtime.rs:48] capping request runtime worker threads, set VLLM_RS_REQUEST_WORKER_THREADS to override available_parallelism=80 capped_worker_threads=32
+(RustFrontend pid=1937) INFO 12-09 13:37:29 [access_log.rs:47] HTTP response client=127.0.0.1:33450 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=84.739887ms
+(RustFrontend pid=1937) INFO 12-09 13:37:30 [access_log.rs:47] HTTP response client=127.0.0.1:33454 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=1.541487ms
+(RustFrontend pid=1937) INFO 12-09 13:37:30 [access_log.rs:47] HTTP response client=127.0.0.1:33458 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=293.57µs
+(RustFrontend pid=1937) INFO 12-09 13:37:30 [access_log.rs:47] HTTP response client=127.0.0.1:33470 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=957.643µs
+(RustFrontend pid=1937) INFO 12-09 13:37:31 [access_log.rs:47] HTTP response client=127.0.0.1:33480 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=238.255µs
+(RustFrontend pid=1937) INFO 12-09 13:37:31 [access_log.rs:47] HTTP response client=127.0.0.1:44658 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=244.041µs
+[transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+(RustFrontend pid=1937) INFO 12-09 13:37:36 [access_log.rs:47] HTTP response client=127.0.0.1:44670 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=1.156578281s
+[transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+(RustFrontend pid=1937) INFO 12-09 13:37:39 [log_stats.rs:322] Avg prompt tput: 3303.6 toks/s, Avg generation tput: 34.1 toks/s, Reqs Running: 0, Waiting: 0, Finished: 7 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 2.8%
+(RustFrontend pid=1937) INFO 12-09 13:37:39 [log_stats.rs:353] SpecDecoding metrics: Mean acceptance length: 2.22, Accepted throughput: 18.70 tokens/s, Drafted throughput: 45.90 tokens/s, Accepted: 187 tokens, Drafted: 459 tokens, Verified: 459 tokens, Per-position acceptance rate: 0.614, 0.366, 0.242, Avg Draft acceptance rate: 40.7%
+(RustFrontend pid=1937) INFO 12-09 13:37:49 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 0.0 toks/s, Reqs Running: 1, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 4.7%, Prefix cache hit rate: 1.2%
+(RustFrontend pid=1937) INFO 12-09 13:37:53 [access_log.rs:47] HTTP response client=127.0.0.1:49572 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=7.980509111s
+(RustFrontend pid=1937) INFO 12-09 13:37:53 [cmd/src/main.rs:82] received shutdown signal (SIGTERM), shutting down...
+(RustFrontend pid=1937) WARNING 12-09 13:37:53 [server/src/lib.rs:548] HTTP graceful shutdown deadline elapsed; aborting server
+(RustFrontend pid=1937) INFO 12-09 13:37:53 [client.rs:1256] shutting down engine-core client
+(RustFrontend pid=1937) INFO 12-09 13:37:53 [client.rs:1277] engine-core client shut down
+(RustFrontend pid=1937) WARNING 12-09 13:37:53  Could not delete unix socket at /tmp/ced7f566-3dac-4cac-a428-ed914d37380f: background task failed
+(RustFrontend pid=1937) WARNING 12-09 13:37:53  Could not delete unix socket at /tmp/f89e5ad4-9e2e-44b0-a42c-db8747bcfbf0: background task failed
+srun: forcing job termination

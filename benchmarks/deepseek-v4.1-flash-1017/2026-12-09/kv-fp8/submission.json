@@ -1,0 +1,12 @@
+{
+  "job_id": "49900709",
+  "model_name": "DeepSeek-V4.1-Flash-1017",
+  "submitted_at": "2026-12-09T00:33:34.988097+00:00",
+  "remote_host": "bsc070916@alogin1.bsc.es",
+  "remote_log_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T003333Z-df17a2d653aa",
+  "remote_json_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T003333Z-df17a2d653aa/results/summary.json",
+  "base_url": null,
+  "source_fingerprint": "373c4cdd2d00d918e4ee4827b4291d5b82ab3567a49ebe0da9dda4f50ddb3552",
+  "local_port": null,
+  "tunnel_pid": null
+}

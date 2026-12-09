@@ -1,0 +1,7 @@
+49894947|COMPLETED|0:0|00:24:49|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|as04r1b[26-27]
+49894947.batch|COMPLETED|0:0|00:24:49|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b26
+49894947.extern|COMPLETED|0:0|00:24:52|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|as04r1b[26-27]
+49894947.0|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b26
+49894947.1|COMPLETED|0:0|00:24:33|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b26
+49894947.2|COMPLETED|0:0|00:00:00|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b27
+49894947.3|CANCELLED by 4840|0:9|00:24:25|cpu=160,gres/gpu=4,mem=500000M,node=1|as04r1b27

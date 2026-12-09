@@ -1,0 +1,2 @@
+JobID|JobName|State|Elapsed|AllocTRES|NodeList|Start|End|ExitCode
+49919006|flash1017-no-dspark-topology-ab|FAILED|00:28:33|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|as01r2b[03-04]|2026-12-09T13:38:39|2026-12-09T14:07:12|1:0

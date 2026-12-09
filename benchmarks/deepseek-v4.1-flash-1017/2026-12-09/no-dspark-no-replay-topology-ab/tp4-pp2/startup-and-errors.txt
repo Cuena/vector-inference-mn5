@@ -1,0 +1,180 @@
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         + (self.world_size * input_size[dim],)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         + input_size[dim + 1 :]
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 400.00 MiB. GPU 2 has a total capacity of 63.29 GiB of which 840.75 MiB is free. Including non-PyTorch memory, this process has 62.33 GiB memory in use. 41.76 GiB allowed; Of the allocated memory 40.69 GiB is allocated by PyTorch, with 64.00 MiB allocated in private pools (e.g., CUDA Graphs), and 758.76 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235] Traceback (most recent call last):
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 1223, in _execute_worker_rpc
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     output = func(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/worker_base.py", line 445, in execute_model
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self.worker.execute_model(scheduler_output)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return func(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/iteration_timing.py", line 156, in wrapper
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return execute_model(self, scheduler_output, *args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu_worker.py", line 1558, in execute_model
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     output = self.model_runner.execute_model(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         scheduler_output, intermediate_tensors
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return func(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 2219, in execute_model
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     model_output = self.model(**model_inputs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/vl_model.py", line 312, in forward
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self.language_model(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         input_ids,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ...<3 lines>...
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         lookback_token_ids=lookback_token_ids,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 2021, in forward
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     hidden_states = self.model(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         input_ids,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ...<4 lines>...
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         decode_step=step,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1330, in forward
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     hidden_states, residual, post_mix, res_mix, pre_mix = self._run_layers(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]                                                           ~~~~~~~~~~~~~~~~^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         range(self.start_layer, self.decoder_replay_start),
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ...<9 lines>...
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         engram_mask,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1451, in _run_layers
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     self.layers[idx](
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ~~~~~~~~~~~~~~~~^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         hidden_states,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ...<9 lines>...
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         mega_gate_metadata=mega_gate_metadata,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 692, in forward
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     residual = self.engram(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         previous_post,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         engram_hashes[:, self.engram.layer_hash_index],
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         engram_mask,
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/common/engram.py", line 1907, in forward
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     kv = self._gather_columns(kv)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/specialized_decode/ampere/columns.py", line 98, in all_gather_columns
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return tensor_model_parallel_all_gather(x)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/distributed/communication_op.py", line 21, in tensor_model_parallel_all_gather
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return get_tp_group().all_gather(input_, dim)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/distributed/parallel_state.py", line 783, in all_gather
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return torch.ops.vllm.all_gather(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~~~~~^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         input_, dim, world_size, group_name=self.unique_name
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/_ops.py", line 1350, in __call__
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self._op(*args, **kwargs)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/distributed/parallel_state.py", line 236, in all_gather
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return group._all_gather_out_place(tensor, dim)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/distributed/parallel_state.py", line 792, in _all_gather_out_place
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return self.device_communicator.all_gather(input_, dim)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/distributed/device_communicators/cuda_communicator.py", line 533, in all_gather
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     return output_tensor.reshape(
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~~~^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         input_size[:dim]
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         + (self.world_size * input_size[dim],)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         + input_size[dim + 1 :]
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     )
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]     ^
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 400.00 MiB. GPU 2 has a total capacity of 63.29 GiB of which 840.75 MiB is free. Including non-PyTorch memory, this process has 62.33 GiB memory in use. 41.76 GiB allowed; Of the allocated memory 40.69 GiB is allocated by PyTorch, with 64.00 MiB allocated in private pools (e.g., CUDA Graphs), and 758.76 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) ERROR 12-09 14:26:35 [multiproc_executor.py:1235]
+server-49919712.out:(RayWorkerProc pid=6549) (Worker_PP0_TP0_EP0 pid=6549) ERROR 12-09 14:26:35 [multiproc_executor.py:1235] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 400.00 MiB. GPU 0 has a total capacity of 63.29 GiB of which 1.11 GiB is free. Including non-PyTorch memory, this process has 62.04 GiB memory in use. 41.76 GiB allowed; Of the allocated memory 40.69 GiB is allocated by PyTorch, with 64.00 MiB allocated in private pools (e.g., CUDA Graphs), and 758.76 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+server-49919712.out:(RayWorkerProc pid=6549) (Worker_PP0_TP0_EP0 pid=6549) ERROR 12-09 14:26:35 [multiproc_executor.py:1235] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 400.00 MiB. GPU 0 has a total capacity of 63.29 GiB of which 1.11 GiB is free. Including non-PyTorch memory, this process has 62.04 GiB memory in use. 41.76 GiB allowed; Of the allocated memory 40.69 GiB is allocated by PyTorch, with 64.00 MiB allocated in private pools (e.g., CUDA Graphs), and 758.76 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+server-49919712.out:(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810] Traceback (most recent call last):
+server-49919712.out:(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810] RuntimeError: Worker failed with error 'The size of tensor a (8192) must match the size of tensor b (4098) at non-singleton dimension 0', please check the stack trace above for the root cause
+server-49919712.out:(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712] Traceback (most recent call last):
+server-49919712.out:(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712] RuntimeError: Process RustFrontend (PID: 1743) died with exit code 1
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]            ~~~~~~~~~~~~~~^^
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]   File "/usr/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     return self.__get_result()
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]            ~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]   File "/usr/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     raise self._exception
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 142, in _wait_for_response
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     response = self.aggregate(self.get_response())
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]                               ~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 550, in get_response
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     raise RuntimeError(
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     ...<2 lines>...
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810]     )
+(EngineCore pid=1742) ERROR 12-09 14:26:35 [core.py:1810] RuntimeError: Worker failed with error 'The size of tensor a (8192) must match the size of tensor b (4098) at non-singleton dimension 0', please check the stack trace above for the root cause
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712] Exception occurred while running API servers: Process RustFrontend (PID: 1743) died with exit code 1
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712] Traceback (most recent call last):
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/utils.py", line 699, in wait_for_completion_or_failure
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712]     raise RuntimeError(
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712]     ...<2 lines>...
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712]     )
+(MainProcess pid=1433) ERROR 12-09 14:26:36 [utils.py:712] RuntimeError: Process RustFrontend (PID: 1743) died with exit code 1
+(MainProcess pid=1433) INFO 12-09 14:26:36 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+server-49919712.err:(RustFrontend pid=1743) INFO 12-09 14:20:42 [server/src/lib.rs:538] OpenAI server is ready to accept requests bind_address="127.0.0.1:26364" scheme="http" model="DeepSeek-V4.1-Flash-1017"
+(RustFrontend pid=1743) INFO 12-09 14:26:12 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 126.4 toks/s, Reqs Running: 1, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 0.1%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1743) INFO 12-09 14:26:18 [access_log.rs:47] HTTP response client=127.0.0.1:56296 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=714.667µs
+(RustFrontend pid=1743) INFO 12-09 14:26:18 [access_log.rs:47] HTTP response client=127.0.0.1:56296 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=149.272µs
+(RustFrontend pid=1743) INFO 12-09 14:26:22 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 80.7 toks/s, Reqs Running: 0, Waiting: 0, Finished: 1 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1743) INFO 12-09 14:26:28 [access_log.rs:47] HTTP response client=127.0.0.1:47722 method=POST uri="/tokenize" version=HTTP/1.1 status=404 latency=3.238232ms
+(RustFrontend pid=1743) INFO 12-09 14:26:29 [access_log.rs:47] HTTP response client=127.0.0.1:47736 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=234.878µs
+(RustFrontend pid=1743) INFO 12-09 14:26:29 [access_log.rs:47] HTTP response client=127.0.0.1:47736 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=131.948µs
+(RustFrontend pid=1743) INFO 12-09 14:26:29 [access_log.rs:47] HTTP response client=127.0.0.1:47736 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=30.361803ms
+(RustFrontend pid=1743) INFO 12-09 14:26:32 [log_stats.rs:322] Avg prompt tput: 3277.9 toks/s, Avg generation tput: 20.1 toks/s, Reqs Running: 1, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1743) INFO 12-09 14:26:34 [access_log.rs:47] HTTP response client=127.0.0.1:47736 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=14.219188ms
+(RustFrontend pid=1743) WARNING 12-09 14:26:35 [transport.rs:744] received ENGINE_CORE_DEAD sentinel from engine
+(RustFrontend pid=1743) WARNING 12-09 14:26:35 [imp.rs:702] output dispatcher exiting with error error=engine core reported fatal failure
+(RustFrontend pid=1743) WARNING 12-09 14:26:35 [stream.rs:196] chat_completions{request_id=chatcmpl-bench-ad0d8119-1 engine_request_id="chatcmpl-bench-ad0d8119-1-5d215e1e"}: request encountered an error self.request_id="chatcmpl-bench-ad0d8119-1-5d215e1e" error=engine core reported fatal failure
+(RustFrontend pid=1743) ERROR 12-09 14:26:35 [chat_completions.rs:682] chat_completions{request_id=chatcmpl-bench-ad0d8119-1 engine_request_id="chatcmpl-bench-ad0d8119-1-5d215e1e"}: chat stream failed error=engine-core error: engine core reported fatal failure
+(RustFrontend pid=1743) WARNING 12-09 14:26:35 [server/src/lib.rs:548] HTTP graceful shutdown deadline elapsed; aborting server
+(RustFrontend pid=1743) WARNING 12-09 14:26:35 [state.rs:386] shutdown deadline elapsed before app state became idle; skipping engine-client shutdown ref_count=210
+(RustFrontend pid=1743) ERROR 12-09 14:26:36 [cmd/src/main.rs:158] process failed with error: LLM became permanently unhealthy
+srun: error: as03r4b02: task 0: Exited with exit code 1
+srun: Terminating StepId=49919712.1
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete

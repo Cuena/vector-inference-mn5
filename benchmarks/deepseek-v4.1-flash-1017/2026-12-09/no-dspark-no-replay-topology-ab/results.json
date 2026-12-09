@@ -1,0 +1,877 @@
+{
+  "job": {
+    "job_id": "49919712",
+    "slurm_state": "FAILED",
+    "state": "failed",
+    "exit_code": "1:0",
+    "elapsed": "00:32:21"
+  },
+  "summary": {
+    "schema_version": 1,
+    "state": "failed",
+    "started_at": "2026-12-09T13:13:04.306943+00:00",
+    "job_id": "49919712",
+    "model_name": "DeepSeek-V4.1-Flash-1017",
+    "run_id": "20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2",
+    "suite_sha256": "4d16fd037008020e5f6b00da88fe0c4975f39421367378eb6e6bbce7f87bdea2",
+    "source_fingerprint": null,
+    "overrides": {
+      "time": "00:45:00",
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+      "vllm_args": {
+        "--tensor-parallel-size": 4,
+        "--pipeline-parallel-size": 2,
+        "--speculative-config": null,
+        "--no-swa-bounded-replay": true
+      }
+    },
+    "cases": [
+      {
+        "case": "warmup",
+        "repeat": 0,
+        "measured": false,
+        "seed": 1000045,
+        "valid": true,
+        "returncode": 0,
+        "metrics": {
+          "completed": 16,
+          "failed": 0,
+          "duration": 4.843808036064729,
+          "total_input_tokens": 16448,
+          "total_output_tokens": 2048,
+          "output_throughput": 422.80783729486177,
+          "request_throughput": 3.3031862288661076,
+          "input_lens": [
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028
+          ],
+          "output_lens": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ],
+          "mean_ttft_ms": 1290.9642886079382,
+          "median_ttft_ms": 1268.8094350742176,
+          "p95_ttft_ms": 1677.69463598961,
+          "median_tpot_ms": 27.98232584953396,
+          "p95_tpot_ms": 31.651641965447745,
+          "median_e2el_ms": 4822.531485115178,
+          "p95_e2el_ms": 4841.606736707035,
+          "spec_decode_acceptance_rate": null,
+          "spec_decode_acceptance_length": null
+        }
+      },
+      {
+        "case": "fixed-c1",
+        "repeat": 1,
+        "measured": true,
+        "seed": 1045,
+        "valid": true,
+        "returncode": 0,
+        "metrics": {
+          "completed": 16,
+          "failed": 0,
+          "duration": 66.40990566299297,
+          "total_input_tokens": 16448,
+          "total_output_tokens": 8192,
+          "output_throughput": 123.35509165713219,
+          "request_throughput": 0.2409279133928363,
+          "input_lens": [
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028
+          ],
+          "output_lens": [
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512
+          ],
+          "mean_ttft_ms": 122.91257675678935,
+          "median_ttft_ms": 120.0334953609854,
+          "p95_ttft_ms": 132.95884570106864,
+          "median_tpot_ms": 7.882215581112587,
+          "p95_tpot_ms": 7.894648879870349,
+          "median_e2el_ms": 4147.6604614872485,
+          "p95_e2el_ms": 4166.251861432102,
+          "spec_decode_acceptance_rate": null,
+          "spec_decode_acceptance_length": null
+        }
+      },
+      {
+        "case": "fixed-c4",
+        "repeat": 1,
+        "measured": true,
+        "seed": 1046,
+        "valid": true,
+        "returncode": 0,
+        "metrics": {
+          "completed": 32,
+          "failed": 0,
+          "duration": 73.44208263396285,
+          "total_input_tokens": 32904,
+          "total_output_tokens": 16384,
+          "output_throughput": 223.08735553780875,
+          "request_throughput": 0.4357174912847827,
+          "input_lens": [
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1036,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028
+          ],
+          "output_lens": [
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512
+          ],
+          "mean_ttft_ms": 253.6757858688361,
+          "median_ttft_ms": 278.1735600437969,
+          "p95_ttft_ms": 348.745122726541,
+          "median_tpot_ms": 17.425412354296448,
+          "p95_tpot_ms": 17.75770520927191,
+          "median_e2el_ms": 9167.695399024524,
+          "p95_e2el_ms": 9256.024725572206,
+          "spec_decode_acceptance_rate": null,
+          "spec_decode_acceptance_length": null
+        }
+      },
+      {
+        "case": "fixed-c16",
+        "repeat": 1,
+        "measured": true,
+        "seed": 1047,
+        "valid": true,
+        "returncode": 0,
+        "metrics": {
+          "completed": 64,
+          "failed": 0,
+          "duration": 56.719631653046235,
+          "total_input_tokens": 65800,
+          "total_output_tokens": 32768,
+          "output_throughput": 577.7188434586764,
+          "request_throughput": 1.1283571161302273,
+          "input_lens": [
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1036,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028,
+            1028
+          ],
+          "output_lens": [
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512,
+            512
+          ],
+          "mean_ttft_ms": 549.2477047628199,
+          "median_ttft_ms": 558.325196034275,
+          "p95_ttft_ms": 861.5311483037658,
+          "median_tpot_ms": 26.606410989217068,
+          "p95_tpot_ms": 27.250574459116763,
+          "median_e2el_ms": 14193.90756310895,
+          "p95_e2el_ms": 14447.84922185354,
+          "spec_decode_acceptance_rate": null,
+          "spec_decode_acceptance_length": null
+        }
+      },
+      {
+        "case": "long-generation",
+        "repeat": 1,
+        "measured": true,
+        "seed": 1048,
+        "valid": true,
+        "returncode": 0,
+        "metrics": {
+          "completed": 1,
+          "failed": 0,
+          "duration": 64.93302859808318,
+          "total_input_tokens": 1028,
+          "total_output_tokens": 8192,
+          "output_throughput": 126.16075634953252,
+          "request_throughput": 0.015400482952823794,
+          "input_lens": [
+            1028
+          ],
+          "output_lens": [
+            8192
+          ],
+          "mean_ttft_ms": 132.90722598321736,
+          "median_ttft_ms": 132.90722598321736,
+          "p95_ttft_ms": 132.90722598321736,
+          "median_tpot_ms": 7.911065467210909,
+          "p95_tpot_ms": 7.911065467210909,
+          "median_e2el_ms": 64932.44446790777,
+          "p95_e2el_ms": 64932.44446790777,
+          "spec_decode_acceptance_rate": null,
+          "spec_decode_acceptance_length": null
+        }
+      },
+      {
+        "case": "long-input-32k",
+        "repeat": 1,
+        "measured": true,
+        "seed": 1049,
+        "valid": false,
+        "returncode": 0
+      }
+    ],
+    "updated_at": "2026-12-09T13:26:39.426509+00:00",
+    "current_case": "long-input-32k-r1",
+    "error": "RuntimeError: Incomplete or failed benchmark requests: long-input-32k-r1",
+    "finished_at": "2026-12-09T13:26:36.459142+00:00",
+    "eligible_for_comparison": false,
+    "suite": {
+      "version": 1,
+      "name": "deepseek-1017-no-dspark-no-replay-topology-ab",
+      "repeats": 2,
+      "seed": 45,
+      "ready_timeout_seconds": 1200,
+      "case_timeout_seconds": 600,
+      "run_timeout_seconds": 1200,
+      "client_threads": 4,
+      "reset_prefix_cache": false,
+      "args": {
+        "--temperature": 0,
+        "--request-rate": "inf",
+        "--extra-body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      },
+      "warmup": {
+        "name": "warmup",
+        "args": {
+          "--dataset-name": "random",
+          "--random-input-len": 1024,
+          "--random-output-len": 128,
+          "--random-range-ratio": 0,
+          "--random-prefix-len": 0,
+          "--ignore-eos": true,
+          "--num-prompts": 16,
+          "--max-concurrency": 16
+        }
+      },
+      "cases": [
+        {
+          "name": "fixed-c1",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 16,
+            "--max-concurrency": 1
+          }
+        },
+        {
+          "name": "fixed-c4",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 32,
+            "--max-concurrency": 4
+          }
+        },
+        {
+          "name": "fixed-c16",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 64,
+            "--max-concurrency": 16
+          }
+        },
+        {
+          "name": "long-generation",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 1024,
+            "--random-output-len": 8192,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 1,
+            "--max-concurrency": 1
+          }
+        },
+        {
+          "name": "long-input-32k",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 32768,
+            "--random-output-len": 512,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 2,
+            "--max-concurrency": 1
+          }
+        },
+        {
+          "name": "capacity-262k",
+          "args": {
+            "--dataset-name": "random",
+            "--random-input-len": 261888,
+            "--random-output-len": 128,
+            "--random-range-ratio": 0,
+            "--random-prefix-len": 0,
+            "--ignore-eos": true,
+            "--num-prompts": 1,
+            "--max-concurrency": 1
+          }
+        }
+      ]
+    },
+    "results": [
+      {
+        "case": "fixed-c1",
+        "runs": 1,
+        "completed": 16,
+        "output_throughput": {
+          "median": 123.35509165713219,
+          "min": 123.35509165713219,
+          "max": 123.35509165713219
+        },
+        "request_throughput": {
+          "median": 0.2409279133928363,
+          "min": 0.2409279133928363,
+          "max": 0.2409279133928363
+        },
+        "mean_ttft_ms": {
+          "median": 122.91257675678935,
+          "min": 122.91257675678935,
+          "max": 122.91257675678935
+        },
+        "median_ttft_ms": {
+          "median": 120.0334953609854,
+          "min": 120.0334953609854,
+          "max": 120.0334953609854
+        },
+        "p95_ttft_ms": {
+          "median": 132.95884570106864,
+          "min": 132.95884570106864,
+          "max": 132.95884570106864
+        },
+        "median_tpot_ms": {
+          "median": 7.882215581112587,
+          "min": 7.882215581112587,
+          "max": 7.882215581112587
+        },
+        "p95_tpot_ms": {
+          "median": 7.894648879870349,
+          "min": 7.894648879870349,
+          "max": 7.894648879870349
+        },
+        "median_e2el_ms": {
+          "median": 4147.6604614872485,
+          "min": 4147.6604614872485,
+          "max": 4147.6604614872485
+        },
+        "p95_e2el_ms": {
+          "median": 4166.251861432102,
+          "min": 4166.251861432102,
+          "max": 4166.251861432102
+        }
+      },
+      {
+        "case": "fixed-c4",
+        "runs": 1,
+        "completed": 32,
+        "output_throughput": {
+          "median": 223.08735553780875,
+          "min": 223.08735553780875,
+          "max": 223.08735553780875
+        },
+        "request_throughput": {
+          "median": 0.4357174912847827,
+          "min": 0.4357174912847827,
+          "max": 0.4357174912847827
+        },
+        "mean_ttft_ms": {
+          "median": 253.6757858688361,
+          "min": 253.6757858688361,
+          "max": 253.6757858688361
+        },
+        "median_ttft_ms": {
+          "median": 278.1735600437969,
+          "min": 278.1735600437969,
+          "max": 278.1735600437969
+        },
+        "p95_ttft_ms": {
+          "median": 348.745122726541,
+          "min": 348.745122726541,
+          "max": 348.745122726541
+        },
+        "median_tpot_ms": {
+          "median": 17.425412354296448,
+          "min": 17.425412354296448,
+          "max": 17.425412354296448
+        },
+        "p95_tpot_ms": {
+          "median": 17.75770520927191,
+          "min": 17.75770520927191,
+          "max": 17.75770520927191
+        },
+        "median_e2el_ms": {
+          "median": 9167.695399024524,
+          "min": 9167.695399024524,
+          "max": 9167.695399024524
+        },
+        "p95_e2el_ms": {
+          "median": 9256.024725572206,
+          "min": 9256.024725572206,
+          "max": 9256.024725572206
+        }
+      },
+      {
+        "case": "fixed-c16",
+        "runs": 1,
+        "completed": 64,
+        "output_throughput": {
+          "median": 577.7188434586764,
+          "min": 577.7188434586764,
+          "max": 577.7188434586764
+        },
+        "request_throughput": {
+          "median": 1.1283571161302273,
+          "min": 1.1283571161302273,
+          "max": 1.1283571161302273
+        },
+        "mean_ttft_ms": {
+          "median": 549.2477047628199,
+          "min": 549.2477047628199,
+          "max": 549.2477047628199
+        },
+        "median_ttft_ms": {
+          "median": 558.325196034275,
+          "min": 558.325196034275,
+          "max": 558.325196034275
+        },
+        "p95_ttft_ms": {
+          "median": 861.5311483037658,
+          "min": 861.5311483037658,
+          "max": 861.5311483037658
+        },
+        "median_tpot_ms": {
+          "median": 26.606410989217068,
+          "min": 26.606410989217068,
+          "max": 26.606410989217068
+        },
+        "p95_tpot_ms": {
+          "median": 27.250574459116763,
+          "min": 27.250574459116763,
+          "max": 27.250574459116763
+        },
+        "median_e2el_ms": {
+          "median": 14193.90756310895,
+          "min": 14193.90756310895,
+          "max": 14193.90756310895
+        },
+        "p95_e2el_ms": {
+          "median": 14447.84922185354,
+          "min": 14447.84922185354,
+          "max": 14447.84922185354
+        }
+      },
+      {
+        "case": "long-generation",
+        "runs": 1,
+        "completed": 1,
+        "output_throughput": {
+          "median": 126.16075634953252,
+          "min": 126.16075634953252,
+          "max": 126.16075634953252
+        },
+        "request_throughput": {
+          "median": 0.015400482952823794,
+          "min": 0.015400482952823794,
+          "max": 0.015400482952823794
+        },
+        "mean_ttft_ms": {
+          "median": 132.90722598321736,
+          "min": 132.90722598321736,
+          "max": 132.90722598321736
+        },
+        "median_ttft_ms": {
+          "median": 132.90722598321736,
+          "min": 132.90722598321736,
+          "max": 132.90722598321736
+        },
+        "p95_ttft_ms": {
+          "median": 132.90722598321736,
+          "min": 132.90722598321736,
+          "max": 132.90722598321736
+        },
+        "median_tpot_ms": {
+          "median": 7.911065467210909,
+          "min": 7.911065467210909,
+          "max": 7.911065467210909
+        },
+        "p95_tpot_ms": {
+          "median": 7.911065467210909,
+          "min": 7.911065467210909,
+          "max": 7.911065467210909
+        },
+        "median_e2el_ms": {
+          "median": 64932.44446790777,
+          "min": 64932.44446790777,
+          "max": 64932.44446790777
+        },
+        "p95_e2el_ms": {
+          "median": 64932.44446790777,
+          "min": 64932.44446790777,
+          "max": 64932.44446790777
+        }
+      }
+    ],
+    "aggregation": "Median/min/max of official per-run metrics; percentiles are not pooled."
+  },
+  "configuration": {
+    "model_name": "DeepSeek-V4.1-Flash-1017",
+    "model_family": "DeepSeek-V4.1",
+    "model_variant": "Flash-1017-Text-v0.34.0-TP8-DSpark3-Atomic-IB-Tree",
+    "model_type": "LLM",
+    "gpus_per_node": "4",
+    "num_nodes": "2",
+    "cpus_per_task": "80",
+    "vocab_size": "129280",
+    "account": "bsc70",
+    "work_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work",
+    "qos": "acc_debug",
+    "time": "00:45:00",
+    "partition": "acc",
+    "exclude": "",
+    "nodelist": "",
+    "bind": "/home/bsc/bsc070916",
+    "venv": "singularity",
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+    "log_dir": "/home/bsc/bsc070916/.vec-inf-logs/DeepSeek-V4.1",
+    "model_weights_parent_dir": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models",
+    "model_weights_dir_name": "DeepSeek-V4.1-Flash-1017",
+    "engine": "vllm",
+    "env": {
+      "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+      "VLLM_USE_RUST_FRONTEND": "1",
+      "VLLM_ALLREDUCE_USE_SYMM_MEM": "0",
+      "VLLM_ALLREDUCE_USE_FLASHINFER": "0",
+      "XDG_CACHE_HOME": "/cache",
+      "TMPDIR": "/tmp",
+      "TMP": "/tmp",
+      "TEMP": "/tmp",
+      "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+      "TRITON_CACHE_DIR": "/cache/triton",
+      "VLLM_MARLIN_USE_ATOMIC_ADD": "1",
+      "HUMMING_CACHE_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tp4-pp2",
+      "HUMMING_TMP_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tp4-pp2-tmp",
+      "NCCL_IB_HCA": "^mlx5_2",
+      "NCCL_IB_GID_INDEX": "0",
+      "NCCL_ALGO": "allreduce:Tree",
+      "NCCL_IB_QPS_PER_CONNECTION": "2",
+      "NCCL_IB_PCI_RELAXED_ORDERING": "1",
+      "NCCL_DEBUG": "WARN"
+    },
+    "unset_env_vars": "[]",
+    "engine_args": {
+      "--distributed-executor-backend": "ray",
+      "--tensor-parallel-size": 4,
+      "--pipeline-parallel-size": 2,
+      "--enable-expert-parallel": true,
+      "--enable-ep-weight-filter": true,
+      "--safetensors-load-strategy": "lazy",
+      "--trust-remote-code": true,
+      "--language-model-only": true,
+      "--engram-config": "{\"cpu_offload\":true}",
+      "--max-model-len": 262144,
+      "--enable-chunked-prefill": true,
+      "--max-num-batched-tokens": 8192,
+      "--max-num-seqs": 16,
+      "--tokenizer-mode": "deepseek_v41",
+      "--reasoning-parser": "deepseek_v41",
+      "--enable-auto-tool-choice": true,
+      "--tool-call-parser": "deepseek_v41",
+      "--moe-backend": "marlin",
+      "--enable-prefix-caching": true,
+      "--stream-interval": 8,
+      "--no-swa-bounded-replay": true
+    },
+    "gres": "gpu:4",
+    "model_weights_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1017",
+    "src_dir": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf",
+    "out_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2/server-%j.out",
+    "err_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2/server-%j.err",
+    "json_file": "/home/bsc/bsc070916/.vec-inf-logs/DeepSeek-V4.1/DeepSeek-V4.1-Flash-1017.$SLURM_JOB_ID/DeepSeek-V4.1-Flash-1017.$SLURM_JOB_ID.json",
+    "benchmark": {
+      "run_id": "20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2",
+      "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2",
+      "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2/request.json",
+      "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2/serving-config.json",
+      "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/runtime.py",
+      "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0/tp4-pp2/results",
+      "experimental": false
+    },
+    "server_address": "http://127.0.0.1:26364/v1",
+    "slurm_job_id": "49919712"
+  },
+  "provenance": {
+    "versions": {
+      "vllm": "0.35.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0",
+      "transformers": "5.25.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2"
+    },
+    "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1017",
+    "checkpoint_metadata_sha256": {
+      "config.json": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+      "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+    },
+    "checkpoint_revisions": [
+      "1bae0e1088993b9b82de08f59de5be5a34e42170"
+    ],
+    "mounted_python_sha256": {},
+    "datasets_sha256": {},
+    "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+    "gpu_inventory_error": "",
+    "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+  }
+}

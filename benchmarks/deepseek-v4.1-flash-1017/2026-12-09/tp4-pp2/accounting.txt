@@ -1,0 +1,2 @@
+JobID|JobName|State|Elapsed|AllocTRES|Start|End|ExitCode
+49917751|DeepSeek-V4.1-Flash-1017-vec-inf|FAILED|00:05:08|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|2026-12-09T13:07:50|2026-12-09T13:12:58|1:0

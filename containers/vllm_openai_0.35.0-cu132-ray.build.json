@@ -1,0 +1,107 @@
+{
+  "recipe": "containers/vllm_openai_0.35.0-cu132-ray.def",
+  "recipe_sha256": "dd14d8f2715cf436dbd9fb95d5369391ceb68e0e87445a17f6595a18d71b998d",
+  "recipe_family": "vllm_openai",
+  "version_token": "0.35.0-cu132-ray",
+  "source_tag": "vllm/vllm-openai:v0.35.0",
+  "source_amd64_manifest": "sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2",
+  "source_index_digest": "sha256:d1fdd7c61c747b95f00d537e5209733025e207e32b6af81ab3028ccf424cbef0",
+  "source_config_digest": "sha256:0fcb2f51127d30ae0e901fee07ec5deb6c0645fe48e7ae728477f23268b348e8",
+  "source_commit": "4cc0dd4cb95e7cbe783e2532778520cfda95b914",
+  "source_cuda_userspace": "13.2.1",
+  "builder_host": "openstack",
+  "builder_directory": "/home/ubuntu/kike_dir/vllm-0350",
+  "builder_singularity": "3.11.5",
+  "image": "vllm_openai_0.35.0-cu132-ray.sif",
+  "image_bytes": 10123882496,
+  "image_sha256": "241e9a5bc25d78a20c7ee960550a4fea8e2d98622819c6268e047aefdf4b7e00",
+  "validation_started_at_utc": "2026-12-08T20:09:36Z",
+  "validation_exit_codes": {
+    "embedded-test": 0,
+    "runtime": 0,
+    "serve-help": 0,
+    "bench-help": 0,
+    "dependencies": 1,
+    "labels": 0,
+    "checksum": 0,
+    "size": 0
+  },
+  "runtime": {
+    "versions": {
+      "vllm": "0.35.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0",
+      "triton": "3.8.0",
+      "flashinfer-python": "0.7.6.post1",
+      "humming-kernels": "0.1.20",
+      "transformers": "5.25.1",
+      "deep-gemm": null,
+      "pandas": "3.1.2",
+      "datasets": "5.2.0",
+      "huggingface-hub": "2.6.0",
+      "tokenizers": "0.23.3",
+      "nvidia-nccl-cu13": "2.31.2",
+      "opentelemetry-sdk": "1.46.1"
+    },
+    "python": "3.14.10",
+    "torch_runtime": "2.14.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available_on_builder": false,
+    "base_packages_changed": {},
+    "custom_jsonl_loader": "passed",
+    "otlp_exporter_import": "passed",
+    "cuda_compatibility": "0",
+    "compatibility_path": null,
+    "ld_preload": null
+  },
+  "ray_worker": {
+    "ray": "2.55.1",
+    "torch": "2.14.0+cu130",
+    "vllm": "0.35.0",
+    "value": 42
+  },
+  "cli_flag_checks": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "checked": 21,
+      "missing": []
+    },
+    "GLM-5.3": {
+      "checked": 22,
+      "missing": []
+    },
+    "bench": {
+      "checked": 24,
+      "missing": []
+    }
+  },
+  "pip_check_output": [
+    "lmcache 0.5.7.post1 has requirement opentelemetry-api<=1.40.0,>=1.20.0, but you have opentelemetry-api 1.46.1.",
+    "lmcache 0.5.7.post1 has requirement opentelemetry-exporter-prometheus<=0.61b0,>=0.50b0, but you have opentelemetry-exporter-prometheus 0.67b1.",
+    "torch 2.14.0 has requirement nvidia-nccl-cu13==2.30.7; platform_system == \"Linux\", but you have nvidia-nccl-cu13 2.31.2."
+  ],
+  "build_attempts": [
+    {
+      "attempt": 1,
+      "outcome": "The toolkit was CUDA 13.2.1 but PyTorch reported 13.0; the test incorrectly required both to be 13.2.",
+      "log": "attempt-1/build.log"
+    },
+    {
+      "attempt": 2,
+      "outcome": "Passed with separate nvcc and PyTorch CUDA checks.",
+      "log": "build.log"
+    }
+  ],
+  "evidence_location": "OpenStack build directory, validation-*.log and validation.status",
+  "gpu_validation": "CPU-only at build time. Subsequent MN5 Flash-1017 validation: 49894947 (performance and capacity), 49896058 (C16 cold/warm cache), 49918623 (serving smoke tests).",
+  "mn5_transfer": {
+    "status": "verified",
+    "verified_at_utc": "2026-12-08T20:25:53Z",
+    "route": "OpenStack SSHFS projects mount via transfer2, then internal MN5 copy to scratch",
+    "destination": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+    "projects_and_scratch_sha256_match_builder": true,
+    "scratch_mode": "755",
+    "scratch_sif_metadata_check": "passed on SingularityCE 3.11.5",
+    "temporary_projects_copy_removed": true,
+    "openstack_original_retained": true
+  }
+}

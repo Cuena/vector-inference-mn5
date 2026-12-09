@@ -1,0 +1,14 @@
+server-49916888.out:(RayWorkerProc pid=6610) (Worker pid=6610) INFO 12-09 12:42:20 [parallel_state.py:2461] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+server-49916888.out:(RayWorkerProc pid=358, ip=10.2.103.55) (Worker pid=358) INFO 12-09 12:42:20 [parallel_state.py:2461] rank 4 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 4, ETP rank 4, EP rank 4, EPLB rank N/A
+server-49916888.out:(RayWorkerProc pid=357, ip=10.2.103.55) (Worker_TP7_EP7 pid=357) INFO 12-09 12:44:55 [model_runner.py:461] Model loading took 39.69 GiB memory and 154.689066 seconds
+server-49916888.out:(RayWorkerProc pid=6611) (Worker_TP3_EP3 pid=6611) INFO 12-09 12:45:11 [model_runner.py:461] Model loading took 39.69 GiB memory and 170.281151 seconds
+server-49916888.out:(RayWorkerProc pid=360, ip=10.2.103.55) (Worker_TP6_EP6 pid=360) INFO 12-09 12:45:20 [model_runner.py:461] Model loading took 39.69 GiB memory and 179.015992 seconds
+server-49916888.out:(RayWorkerProc pid=6609) (Worker_TP1_EP1 pid=6609) INFO 12-09 12:45:24 [model_runner.py:461] Model loading took 39.69 GiB memory and 182.913778 seconds [repeated 3x across cluster]
+server-49916888.out:(RayWorkerProc pid=358, ip=10.2.103.55) (Worker_TP4_EP4 pid=358) INFO 12-09 12:45:33 [model_runner.py:461] Model loading took 39.69 GiB memory and 192.736635 seconds
+server-49916888.out:(RayWorkerProc pid=6610) (Worker_TP0_EP0 pid=6610) INFO 12-09 12:45:46 [model_runner.py:461] Model loading took 39.69 GiB memory and 205.447502 seconds
+server-49916888.out:(RayWorkerProc pid=358, ip=10.2.103.55) (Worker_TP4_EP4 pid=358) INFO 12-09 12:45:57 [gpu_worker.py:866] Available KV cache memory: 19.14 GiB
+server-49916888.out:(RayWorkerProc pid=6610) (Worker_TP0_EP0 pid=6610) INFO 12-09 12:45:57 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=2, use_fp4_cache=False)
+server-49916888.out:(RayWorkerProc pid=6610) (Worker_TP0_EP0 pid=6610) INFO 12-09 12:45:57 [gpu_worker.py:866] Available KV cache memory: 19.14 GiB
+server-49916888.out:(RayWorkerProc pid=358, ip=10.2.103.55) (Worker_TP4_EP4 pid=358) INFO 12-09 12:45:57 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=2, use_fp4_cache=False)
+server-49916888.out:(EngineCore pid=1803) INFO 12-09 12:46:30 [kv_cache_utils.py:1218] GPU KV cache size: 4,195,100 tokens, Maximum concurrency for 262,144 tokens per request: 16.00x
+server-49916888.err:(RustFrontend pid=1804) INFO 12-09 12:46:32 [server/src/lib.rs:538] OpenAI server is ready to accept requests bind_address="10.2.103.13:15244" scheme="http" model="DeepSeek-V4.1-Flash-1017"

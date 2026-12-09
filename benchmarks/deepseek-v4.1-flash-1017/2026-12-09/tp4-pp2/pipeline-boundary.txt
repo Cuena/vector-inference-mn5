@@ -1,0 +1,15 @@
+CPU-only check using the installed vLLM 0.35.0 SIF and the deployed
+DeepSeek-V4.1-Flash-1017 config.json. The check evaluated PipelineBoundary
+and get_pipeline_boundaries from vllm/models/deepseek_v41/nvidia/pipeline.py
+on the checkpoint metadata, without model loading or inference.
+
+Checkpoint layers: 40
+Engram layers: [1, 14]
+Default PP2 cut: 20 (20 layers per stage)
+Equal split 20 PipelineBoundary(kv_source=None, index_source=None, candidate_source=None, indexer_k_source=None)
+Cuts without relay: [1, 2, 8, 14, 20]
+
+The constructor in vllm/models/deepseek_v41/nvidia/model.py rejects
+speculative decoding when a stage boundary requires cache relay. The
+default equal split does not activate that rejection. Startup, per-rank
+memory, physical rank placement and correctness still require GPU evidence.

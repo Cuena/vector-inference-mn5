@@ -1,0 +1,14 @@
+tp4-pp2/server-49919712.out:Ray Head IP: 10.2.103.98:47102
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=359, ip=10.2.103.101) (Worker_PP1_TP2_EP2 pid=359) INFO 12-09 14:16:52 [model_runner.py:461] Model loading took 37.04 GiB memory and 146.058829 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=360, ip=10.2.103.101) (Worker_PP1_TP3_EP3 pid=360) INFO 12-09 14:17:05 [model_runner.py:461] Model loading took 37.04 GiB memory and 159.417837 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=357, ip=10.2.103.101) (Worker_PP1_TP1_EP1 pid=357) INFO 12-09 14:17:06 [model_runner.py:461] Model loading took 37.04 GiB memory and 160.179304 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6550) (Worker_PP0_TP3_EP3 pid=6550) INFO 12-09 14:19:03 [model_runner.py:461] Model loading took 37.56 GiB memory and 276.752067 seconds [repeated 2x across cluster]
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6551) (Worker_PP0_TP2_EP2 pid=6551) INFO 12-09 14:19:30 [model_runner.py:461] Model loading took 37.56 GiB memory and 303.506558 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6548) (Worker_PP0_TP1_EP1 pid=6548) INFO 12-09 14:19:46 [model_runner.py:461] Model loading took 37.56 GiB memory and 319.448964 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6549) (Worker_PP0_TP0_EP0 pid=6549) INFO 12-09 14:19:51 [__init__.py:99] PP transport: NCCL (PP copy engines are not usable: RuntimeError('no IMEX channel for FABRIC handles'))
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6549) (Worker_PP0_TP0_EP0 pid=6549) INFO 12-09 14:19:51 [model_runner.py:461] Model loading took 37.56 GiB memory and 325.253090 seconds
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=358, ip=10.2.103.101) (Worker_PP1_TP0_EP0 pid=358) INFO 12-09 14:19:51 [__init__.py:99] PP transport: NCCL (PP copy engines are not usable: RuntimeError('no IMEX channel for FABRIC handles'))
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=358, ip=10.2.103.101) (Worker_PP1_TP0_EP0 pid=358) INFO 12-09 14:19:59 [gpu_worker.py:866] Available KV cache memory: 21.35 GiB
+tp4-pp2/server-49919712.out:(RayWorkerProc pid=6549) (Worker_PP0_TP0_EP0 pid=6549) INFO 12-09 14:20:03 [gpu_worker.py:866] Available KV cache memory: 22.02 GiB
+tp4-pp2/server-49919712.out:(EngineCore pid=1742) INFO 12-09 14:20:33 [kv_cache_utils.py:1218] GPU KV cache size: 5,243,017 tokens, Maximum concurrency for 262,144 tokens per request: 20.00x
+tp4-pp2/server-49919712.err:(RustFrontend pid=1743) INFO 12-09 14:20:42 [server/src/lib.rs:538] OpenAI server is ready to accept requests bind_address="127.0.0.1:26364" scheme="http" model="DeepSeek-V4.1-Flash-1017"

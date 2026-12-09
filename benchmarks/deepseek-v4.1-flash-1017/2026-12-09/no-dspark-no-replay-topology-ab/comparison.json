@@ -1,0 +1,150 @@
+{
+  "phases": {
+    "tp8-pp1": "completed",
+    "tp4-pp2": "failed"
+  },
+  "limits": "Only valid paired seeds are compared. An incomplete arm supplies partial observations.",
+  "operational_reference_job": "49894947",
+  "cases": [
+    {
+      "case": "fixed-c1",
+      "matched_valid_repeats": 1,
+      "seeds": [
+        1045
+      ],
+      "pair_token_lengths_match": true,
+      "operational_reference_token_lengths_match": true,
+      "metrics": {
+        "output_throughput": {
+          "tp8_pp1": 110.30597124704244,
+          "tp4_pp2": 123.35509165713219,
+          "dspark3_reference": 161.2123993063029,
+          "topology_delta_pct": 11.829931111222258,
+          "operational_delta_pct": -23.482875890484067
+        },
+        "median_tpot_ms": {
+          "tp8_pp1": 8.847986319951653,
+          "tp4_pp2": 7.882215581112587,
+          "dspark3_reference": 6.175852687792476,
+          "topology_delta_pct": -10.915147287935046,
+          "operational_delta_pct": 27.629591889278693
+        },
+        "median_ttft_ms": {
+          "tp8_pp1": 117.91060992982239,
+          "tp4_pp2": 120.0334953609854,
+          "dspark3_reference": 90.7314601354301,
+          "topology_delta_pct": 1.8004193451518047,
+          "operational_delta_pct": 32.29534186027392
+        }
+      }
+    },
+    {
+      "case": "fixed-c4",
+      "matched_valid_repeats": 1,
+      "seeds": [
+        1046
+      ],
+      "pair_token_lengths_match": true,
+      "operational_reference_token_lengths_match": true,
+      "metrics": {
+        "output_throughput": {
+          "tp8_pp1": 359.7828878075689,
+          "tp4_pp2": 223.08735553780875,
+          "dspark3_reference": 437.70030980005004,
+          "topology_delta_pct": -37.99389490221453,
+          "operational_delta_pct": -49.031940224186876
+        },
+        "median_tpot_ms": {
+          "tp8_pp1": 10.678649246656207,
+          "tp4_pp2": 17.425412354296448,
+          "dspark3_reference": 8.50720031627995,
+          "topology_delta_pct": 63.17992989378172,
+          "operational_delta_pct": 104.83133941198028
+        },
+        "median_ttft_ms": {
+          "tp8_pp1": 230.3328743437305,
+          "tp4_pp2": 278.1735600437969,
+          "dspark3_reference": 150.11377492919564,
+          "topology_delta_pct": 20.770237785802447,
+          "operational_delta_pct": 85.30848363183416
+        }
+      }
+    },
+    {
+      "case": "fixed-c16",
+      "matched_valid_repeats": 1,
+      "seeds": [
+        1047
+      ],
+      "pair_token_lengths_match": true,
+      "operational_reference_token_lengths_match": true,
+      "metrics": {
+        "output_throughput": {
+          "tp8_pp1": 921.0899656609234,
+          "tp4_pp2": 577.7188434586764,
+          "dspark3_reference": 962.5553063025471,
+          "topology_delta_pct": -37.27878220406655,
+          "operational_delta_pct": -39.98071179121527
+        },
+        "median_tpot_ms": {
+          "tp8_pp1": 16.004241962640123,
+          "tp4_pp2": 26.606410989217068,
+          "dspark3_reference": 15.297951044627775,
+          "topology_delta_pct": 66.24599310186865,
+          "operational_delta_pct": 73.92140236035412
+        },
+        "median_ttft_ms": {
+          "tp8_pp1": 724.3843589676544,
+          "tp4_pp2": 558.325196034275,
+          "dspark3_reference": 166.1816374398768,
+          "topology_delta_pct": -22.924178425116214,
+          "operational_delta_pct": 235.9728575524914
+        }
+      }
+    },
+    {
+      "case": "long-generation",
+      "matched_valid_repeats": 1,
+      "seeds": [
+        1048
+      ],
+      "pair_token_lengths_match": true,
+      "operational_reference_token_lengths_match": true,
+      "metrics": {
+        "output_throughput": {
+          "tp8_pp1": 112.1519234281129,
+          "tp4_pp2": 126.16075634953252,
+          "dspark3_reference": 285.89161646464004,
+          "topology_delta_pct": 12.490943082575834,
+          "operational_delta_pct": -55.871124200965696
+        },
+        "median_tpot_ms": {
+          "tp8_pp1": 8.902121487740683,
+          "tp4_pp2": 7.911065467210909,
+          "dspark3_reference": 3.486209674080589,
+          "topology_delta_pct": -11.132807184159187,
+          "operational_delta_pct": 126.92454576178864
+        },
+        "median_ttft_ms": {
+          "tp8_pp1": 125.90997107326984,
+          "tp4_pp2": 132.90722598321736,
+          "dspark3_reference": 98.11349213123322,
+          "topology_delta_pct": 5.557347722584782,
+          "operational_delta_pct": 35.46274125626396
+        }
+      }
+    },
+    {
+      "case": "long-input-32k",
+      "matched_valid_repeats": 0,
+      "tp8_pp1_valid": 2,
+      "tp4_pp2_valid": 0
+    },
+    {
+      "case": "capacity-262k",
+      "matched_valid_repeats": 0,
+      "tp8_pp1_valid": 2,
+      "tp4_pp2_valid": 0
+    }
+  ]
+}

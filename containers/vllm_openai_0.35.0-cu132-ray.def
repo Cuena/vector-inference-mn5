@@ -1,0 +1,108 @@
+Bootstrap: docker
+# Official v0.35.0 linux/amd64 image, with Ray and benchmark extras for MN5.
+From: vllm/vllm-openai@sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2
+
+%labels
+    BaseImage vllm/vllm-openai:v0.35.0
+    RecipeVersion 0.35.0-cu132-ray
+    VLLMVersion 0.35.0
+    RayVersion 2.55.1
+    CUDAVariant cu132
+    CUDAUserspaceVersion 13.2.1
+    TorchCUDAVersion 13.0
+    SourceCommit 4cc0dd4cb95e7cbe783e2532778520cfda95b914
+    SourceDigest sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2
+    SourceIndexDigest sha256:d1fdd7c61c747b95f00d537e5209733025e207e32b6af81ab3028ccf424cbef0
+    TargetDriverBranch R595
+
+%post
+    set -eu
+    mkdir -p /opt/vec-inf
+    python3 -m pip list --format=freeze > /opt/vec-inf/base-constraints.txt
+    python3 - <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+
+from packaging.requirements import Requirement
+
+root = Path('/opt/vec-inf')
+distributions = [
+    (dist.metadata['Name'], dist.version, str(dist.locate_file('')))
+    for dist in metadata.distributions()
+]
+active = {name: metadata.version(name) for name, _, _ in distributions}
+(root / 'base-packages.json').write_text(json.dumps(active, sort_keys=True))
+(root / 'base-distributions.json').write_text(json.dumps(distributions))
+
+# Resolve only the bench extra against the existing runtime, leaving the
+# upstream CUDA, Torch and kernel packages constrained.
+bench_requirements = []
+for spec in metadata.requires('vllm'):
+    requirement = Requirement(spec)
+    marker = requirement.marker
+    if marker and marker.evaluate({'extra': 'bench'}) and not marker.evaluate({'extra': ''}):
+        requirement.marker = None
+        bench_requirements.append(str(requirement))
+assert bench_requirements
+(root / 'benchmark-requirements.txt').write_text('\n'.join(bench_requirements) + '\n')
+PY
+    python3 -m pip install --no-cache-dir \
+        --constraint /opt/vec-inf/base-constraints.txt \
+        --requirement /opt/vec-inf/benchmark-requirements.txt 'ray[default]==2.55.1'
+    python3 - <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+
+root = Path('/opt/vec-inf')
+before = json.loads((root / 'base-packages.json').read_text())
+changed = {
+    name: (version, metadata.version(name))
+    for name, version in before.items()
+    if metadata.version(name) != version
+}
+assert not changed, changed
+after = {
+    (dist.metadata['Name'], dist.version, str(dist.locate_file('')))
+    for dist in metadata.distributions()
+}
+missing = {tuple(dist) for dist in json.loads((root / 'base-distributions.json').read_text())} - after
+assert not missing, missing
+PY
+    python3 -m pip list --format=json > /opt/vec-inf/packages.json
+
+%environment
+    # Use Singularity --nv and the native R595 driver on allocated H100 nodes.
+    export VLLM_ENABLE_CUDA_COMPATIBILITY=0
+    unset VLLM_CUDA_COMPATIBILITY_PATH LD_PRELOAD
+    export PYTHONNOUSERSITE=1
+
+%test
+    set -eu
+    ray --version
+    python3 - <<'PY'
+import io
+import subprocess
+import sys
+
+import pandas
+import ray
+import torch
+import vllm
+
+assert sys.version_info[:2] == (3, 14), sys.version
+assert ray.__version__ == '2.55.1', ray.__version__
+assert vllm.__version__.split('+')[0] == '0.35.0', vllm.__version__
+# The official image's toolkit and PyTorch wheel target different CUDA minors.
+assert torch.version.cuda == '13.0', torch.version.cuda
+nvcc = subprocess.check_output(['/usr/local/cuda/bin/nvcc', '--version'], text=True)
+assert 'release 13.2,' in nvcc, nvcc
+frame = pandas.read_json(io.StringIO('{"prompt":"ping","output":"pong"}\n'), lines=True)
+assert frame.iloc[0]['prompt'] == 'ping'
+print(f'vLLM {vllm.__version__}, Ray {ray.__version__}, Torch {torch.__version__}, CUDA {torch.version.cuda}')
+print(nvcc)
+PY
+
+%runscript
+    exec vllm serve "$@"

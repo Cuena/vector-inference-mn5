@@ -1,0 +1,3 @@
+Starting tp4-pp2 on as03r4b[02,05]
+Starting tp8-pp1 on as03r4b[02,05]
+Completed tp8-pp1

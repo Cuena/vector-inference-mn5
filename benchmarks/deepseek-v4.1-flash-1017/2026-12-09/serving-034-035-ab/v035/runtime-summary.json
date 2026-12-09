@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "state": "completed",
+  "started_at": "2026-12-09T12:34:09.871896+00:00",
+  "job_id": "49918623",
+  "model_name": "DeepSeek-V4.1-Flash-1017",
+  "run_id": "20261209T122546Z-flash1017-serving-ab-afb1d9/v035",
+  "suite_sha256": "da3e9836d09dfdbfad877295bdcac1f0dcdc716db0b2bd7011dfd69876371683",
+  "source_fingerprint": null,
+  "overrides": {
+    "time": "00:35:00",
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+  },
+  "cases": [],
+  "updated_at": "2026-12-09T12:37:55.688129+00:00",
+  "current_case": "retrieval_near_262k",
+  "validation_passed": true,
+  "finished_at": "2026-12-09T12:37:53.569402+00:00",
+  "eligible_for_comparison": true,
+  "suite": {
+    "version": 1,
+    "name": "deepseek-1017-serving-validation",
+    "repeats": 1,
+    "seed": 42,
+    "ready_timeout_seconds": 750,
+    "case_timeout_seconds": 180,
+    "run_timeout_seconds": 950,
+    "client_threads": 1,
+    "reset_prefix_cache": false,
+    "args": {
+      "--dataset-name": "random",
+      "--random-input-len": 32,
+      "--random-output-len": 1,
+      "--num-prompts": 1,
+      "--max-concurrency": 1
+    },
+    "warmup": null,
+    "cases": [
+      {
+        "name": "serving-validation",
+        "args": {}
+      }
+    ]
+  },
+  "results": [],
+  "aggregation": "Median/min/max of official per-run metrics; percentiles are not pooled."
+}

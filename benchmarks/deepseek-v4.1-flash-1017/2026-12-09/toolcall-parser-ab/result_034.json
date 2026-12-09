@@ -1,0 +1,280 @@
+{
+ "version": "0.34.0",
+ "cases": {
+  "string_only": {
+   "nonstreaming": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Barcelona\"}"
+    }
+   ],
+   "modes": {
+    "token": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Barcelona\"}",
+       "_parsed": {
+        "city": "Barcelona"
+       }
+      }
+     ],
+     "n_deltas": 5,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    },
+    "char": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Barcelona\"}",
+       "_parsed": {
+        "city": "Barcelona"
+       }
+      }
+     ],
+     "n_deltas": 12,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    }
+   }
+  },
+  "nonstring_scalars": {
+   "nonstreaming": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Madrid\", \"days\": 7, \"verbose\": true, \"units\": \"celsius\"}"
+    }
+   ],
+   "modes": {
+    "token": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Madrid\", \"days\": 7, \"verbose\": true, \"units\": \"celsius\"}",
+       "_parsed": {
+        "city": "Madrid",
+        "days": 7,
+        "verbose": true,
+        "units": "celsius"
+       }
+      }
+     ],
+     "n_deltas": 8,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    },
+    "char": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Madrid\", \"days\": 7, \"verbose\": true, \"units\": \"celsius\"}",
+       "_parsed": {
+        "city": "Madrid",
+        "days": 7,
+        "verbose": true,
+        "units": "celsius"
+       }
+      }
+     ],
+     "n_deltas": 12,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    }
+   }
+  },
+  "nested_object": {
+   "nonstreaming": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Lisbon\", \"location\": {\"lat\": 41.3851, \"lon\": 2.1734}}"
+    }
+   ],
+   "modes": {
+    "token": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Lisbon\", \"location\": {\"lat\": 41.3851, \"lon\": 2.1734}}",
+       "_parsed": {
+        "city": "Lisbon",
+        "location": {
+         "lat": 41.3851,
+         "lon": 2.1734
+        }
+       }
+      }
+     ],
+     "n_deltas": 6,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    },
+    "char": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Lisbon\", \"location\": {\"lat\": 41.3851, \"lon\": 2.1734}}",
+       "_parsed": {
+        "city": "Lisbon",
+        "location": {
+         "lat": 41.3851,
+         "lon": 2.1734
+        }
+       }
+      }
+     ],
+     "n_deltas": 10,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    }
+   }
+  },
+  "unicode_and_quotes": {
+   "nonstreaming": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Zürich \\\"old town\\\" &amp; 大教堂\"}"
+    }
+   ],
+   "modes": {
+    "token": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Zürich \\\"old town\\\" &amp; 大教堂\"}",
+       "_parsed": {
+        "city": "Zürich \"old town\" &amp; 大教堂"
+       }
+      }
+     ],
+     "n_deltas": 15,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    },
+    "char": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Zürich \\\"old town\\\" &amp; 大教堂\"}",
+       "_parsed": {
+        "city": "Zürich \"old town\" &amp; 大教堂"
+       }
+      }
+     ],
+     "n_deltas": 28,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    }
+   }
+  },
+  "two_invokes": {
+   "nonstreaming": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Barcelona\"}"
+    },
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Tokyo\", \"days\": 3}"
+    }
+   ],
+   "modes": {
+    "token": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Barcelona\"}",
+       "_parsed": {
+        "city": "Barcelona"
+       }
+      },
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Tokyo\", \"days\": 3}",
+       "_parsed": {
+        "city": "Tokyo",
+        "days": 3
+       }
+      }
+     ],
+     "n_deltas": 10,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    },
+    "char": {
+     "streamed": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Barcelona\"}",
+       "_parsed": {
+        "city": "Barcelona"
+       }
+      },
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Tokyo\", \"days\": 3}",
+       "_parsed": {
+        "city": "Tokyo",
+        "days": 3
+       }
+      }
+     ],
+     "n_deltas": 21,
+     "checks": {
+      "streamed_equals_nonstreaming": true,
+      "prefix_contract_holds": true,
+      "valid_json": true,
+      "matches_expectation": true
+     },
+     "prefix_violations": []
+    }
+   }
+  }
+ },
+ "failures": 0
+}

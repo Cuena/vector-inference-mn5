@@ -1,0 +1,61 @@
+server-49919712.out:Ray Head IP: 10.2.103.98:30169
+server-49919712.out:(RayWorkerProc pid=356, ip=10.2.103.101) (Worker pid=356) INFO 12-09 14:30:32 [parallel_state.py:2461] rank 4 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 4, ETP rank 4, EP rank 4, EPLB rank N/A
+server-49919712.out:(RayWorkerProc pid=6724) (Worker pid=6724) INFO 12-09 14:30:32 [parallel_state.py:2461] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+server-49919712.out:(RayWorkerProc pid=6726) (Worker_TP3_EP3 pid=6726) INFO 12-09 14:32:14 [model_runner.py:461] Model loading took 38.21 GiB memory and 100.854232 seconds
+server-49919712.out:(RayWorkerProc pid=6723) (Worker_TP2_EP2 pid=6723) INFO 12-09 14:32:22 [model_runner.py:461] Model loading took 38.21 GiB memory and 109.590964 seconds
+server-49919712.out:(RayWorkerProc pid=6725) (Worker_TP1_EP1 pid=6725) INFO 12-09 14:32:26 [model_runner.py:461] Model loading took 38.21 GiB memory and 113.102533 seconds
+server-49919712.out:(RayWorkerProc pid=358, ip=10.2.103.101) (Worker_TP7_EP7 pid=358) INFO 12-09 14:32:42 [model_runner.py:461] Model loading took 38.21 GiB memory and 128.781912 seconds
+server-49919712.out:(RayWorkerProc pid=6724) (Worker_TP0_EP0 pid=6724) INFO 12-09 14:32:44 [model_runner.py:461] Model loading took 38.21 GiB memory and 130.766143 seconds
+server-49919712.out:(RayWorkerProc pid=355, ip=10.2.103.101) (Worker_TP5_EP5 pid=355) INFO 12-09 14:32:55 [model_runner.py:461] Model loading took 38.21 GiB memory and 142.024029 seconds
+server-49919712.out:(RayWorkerProc pid=357, ip=10.2.103.101) (Worker_TP6_EP6 pid=357) INFO 12-09 14:32:58 [model_runner.py:461] Model loading took 38.21 GiB memory and 144.647901 seconds
+server-49919712.out:(RayWorkerProc pid=356, ip=10.2.103.101) (Worker_TP4_EP4 pid=356) INFO 12-09 14:33:01 [model_runner.py:461] Model loading took 38.21 GiB memory and 148.015806 seconds
+server-49919712.out:(RayWorkerProc pid=356, ip=10.2.103.101) (Worker_TP4_EP4 pid=356) INFO 12-09 14:33:07 [gpu_worker.py:866] Available KV cache memory: 21.02 GiB
+server-49919712.out:(RayWorkerProc pid=356, ip=10.2.103.101) (Worker_TP4_EP4 pid=356) INFO 12-09 14:33:08 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=1, use_fp4_cache=False)
+server-49919712.out:(RayWorkerProc pid=6724) (Worker_TP0_EP0 pid=6724) INFO 12-09 14:33:08 [gpu_worker.py:866] Available KV cache memory: 21.02 GiB
+server-49919712.out:(RayWorkerProc pid=6724) (Worker_TP0_EP0 pid=6724) INFO 12-09 14:33:08 [indexer.py:1087] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=1, use_fp4_cache=False)
+server-49919712.out:(EngineCore pid=1918) INFO 12-09 14:33:31 [kv_cache_utils.py:1218] GPU KV cache size: 5,175,101 tokens, Maximum concurrency for 262,144 tokens per request: 19.74x
+Starting benchmark long-input-32k-r1
+Starting benchmark capacity-262k-r1
+Starting benchmark fixed-c1-r2
+Starting benchmark fixed-c4-r2
+Starting benchmark fixed-c16-r2
+Starting benchmark long-generation-r2
+Starting benchmark long-input-32k-r2
+Starting benchmark capacity-262k-r2
+(MainProcess pid=1610) INFO 12-09 14:44:37 [serve.py:419] Waiting up to 0 seconds for processes to exit
+(RayWorkerProc pid=356, ip=10.2.103.101) (Worker_TP4_EP4 pid=356) INFO 12-09 14:38:29 [indexer_topk.py:542] Sparse indexer decode top-k backend: persistent
+(RayWorkerProc pid=6726) (Worker_TP3_EP3 pid=6726) INFO 12-09 14:33:30 [model_runner.py:1247] Graph capturing finished in 6 secs, took 0.29 GiB [repeated 7x across cluster]
+(RayWorkerProc pid=6726) (Worker_TP3_EP3 pid=6726) INFO 12-09 14:33:30 [gpu_worker.py:1237] Free memory on device (61.78/63.29 GiB) on startup. Desired GPU memory utilization is (1.0, 63.29 GiB). Actual usage is 40.62 GiB for consumed memory (weights + non-torch), 1.63 GiB for peak activation, and 0.29 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=22119569408` (20.6 GiB) to fit into requested memory, or `--kv-cache-memory=20500436992` (19.09 GiB) to fully utilize gpu memory. Current kv cache memory in use is 21.04 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=6726) (Worker_TP3_EP3 pid=6726) INFO 12-09 14:33:30 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn. [repeated 7x across cluster]
+(RayWorkerProc pid=6726) (Worker_TP3_EP3 pid=6726) INFO 12-09 14:33:31 [extensible_kv_cache.py:710] Memory after warmup: 20.74 GiB free, 0.0 GiB committed to the KV cache, 2.77 GiB kept for transient activations (1.71 GiB allocated at peak, 2.77 GiB of torch reservation growth); 153186 KV cache blocks (16.68 GiB) fit within the requested 63.29 GiB. Torch may reserve up to 44.32 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=358, ip=10.2.103.101) (Worker_TP7_EP7 pid=358) INFO 12-09 14:33:31 [extensible_kv_cache.py:546] Extended KV cache to 152325 blocks (16.59 GiB). [repeated 7x across cluster]
+(EngineCore pid=1918) INFO 12-09 14:44:37 [core.py:1749] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=1918) INFO 12-09 14:44:37 [core.py:1962] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=1918) INFO 12-09 14:44:37 [core.py:1993] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=1918) INFO 12-09 14:44:37 [core.py:1797] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=1610) INFO 12-09 14:44:37 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+(MainProcess pid=1610) WARNING 12-09 14:44:37 [utils.py:761] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=1610) WARNING 12-09 14:44:37 [utils.py:766] [shutdown] Process manager: force killing remaining process EngineCore pid 1918
+server-49919712.err:(RustFrontend pid=1919) INFO 12-09 14:33:33 [server/src/lib.rs:538] OpenAI server is ready to accept requests bind_address="127.0.0.1:56969" scheme="http" model="DeepSeek-V4.1-Flash-1017"
+(RustFrontend pid=1919) INFO 12-09 14:43:52 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=180.355µs
+(RustFrontend pid=1919) INFO 12-09 14:43:52 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=108.284µs
+(RustFrontend pid=1919) INFO 12-09 14:43:52 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=4.30785ms
+(RustFrontend pid=1919) INFO 12-09 14:43:53 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 0.0 toks/s, Reqs Running: 0, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1919) INFO 12-09 14:43:59 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=4.552312ms
+(RustFrontend pid=1919) INFO 12-09 14:44:03 [log_stats.rs:322] Avg prompt tput: 6554.2 toks/s, Avg generation tput: 69.7 toks/s, Reqs Running: 1, Waiting: 0, Finished: 1 reqs, GPU KV cache used: 0.4%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1919) INFO 12-09 14:44:06 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=234.53µs
+(RustFrontend pid=1919) INFO 12-09 14:44:06 [access_log.rs:47] HTTP response client=127.0.0.1:43478 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=126.55µs
+(RustFrontend pid=1919) INFO 12-09 14:44:13 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 32.7 toks/s, Reqs Running: 0, Waiting: 0, Finished: 1 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1919) INFO 12-09 14:44:18 [access_log.rs:47] HTTP response client=127.0.0.1:57980 method=POST uri="/tokenize" version=HTTP/1.1 status=404 latency=14.791196ms
+(RustFrontend pid=1919) INFO 12-09 14:44:18 [access_log.rs:47] HTTP response client=127.0.0.1:57986 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=209.088µs
+(RustFrontend pid=1919) INFO 12-09 14:44:18 [access_log.rs:47] HTTP response client=127.0.0.1:57986 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=122.6µs
+(RustFrontend pid=1919) INFO 12-09 14:44:18 [access_log.rs:47] HTTP response client=127.0.0.1:57986 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=20.071331ms
+(RustFrontend pid=1919) INFO 12-09 14:44:23 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 0.0 toks/s, Reqs Running: 1, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 3.2%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1919) INFO 12-09 14:44:36 [access_log.rs:47] HTTP response client=127.0.0.1:57986 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=198.266µs
+(RustFrontend pid=1919) INFO 12-09 14:44:36 [access_log.rs:47] HTTP response client=127.0.0.1:57986 method=GET uri="/metrics" version=HTTP/1.1 status=200 latency=123.598µs
+(RustFrontend pid=1919) INFO 12-09 14:44:37 [cmd/src/main.rs:82] received shutdown signal (SIGTERM), shutting down...
+(RustFrontend pid=1919) INFO 12-09 14:44:37 [client.rs:1256] shutting down engine-core client
+(RustFrontend pid=1919) INFO 12-09 14:44:37 [client.rs:1277] engine-core client shut down
+(RustFrontend pid=1919) WARNING 12-09 14:44:37  Could not delete unix socket at /tmp/bf1c938c-446f-4432-8816-9cf99e29be9b: background task failed
+(RustFrontend pid=1919) WARNING 12-09 14:44:37  Could not delete unix socket at /tmp/0836f98b-c985-4eb6-9e9b-1d6a2df5af19: background task failed
+srun: forcing job termination

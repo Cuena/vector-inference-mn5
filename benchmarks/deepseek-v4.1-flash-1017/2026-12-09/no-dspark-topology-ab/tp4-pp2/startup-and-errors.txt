@@ -1,0 +1,180 @@
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states, sample_hidden_states = self._dummy_run(
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]                                           ~~~~~~~~~~~~~~~^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         self.max_num_tokens,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<2 lines>...
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         randomize_inputs=randomize_inputs,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     )
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return func(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/eplb_utils.py", line 58, in wrapper
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     result = fn(self, *args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 996, in _dummy_run
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     self.execute_model(
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ~~~~~~~~~~~~~~~~~~^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         dummy_scheduler_output,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<6 lines>...
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         randomize_inputs=randomize_inputs,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     )
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return func(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 2219, in execute_model
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     model_output = self.model(**model_inputs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/vl_model.py", line 312, in forward
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self.language_model(
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         input_ids,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<3 lines>...
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         lookback_token_ids=lookback_token_ids,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     )
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 2021, in forward
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states = self.model(
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         input_ids,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<4 lines>...
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         decode_step=step,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     )
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs)
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1330, in forward
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states, residual, post_mix, res_mix, pre_mix = self._run_layers(
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]                                                           ~~~~~~~~~~~~~~~~^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         range(self.start_layer, self.decoder_replay_start),
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<9 lines>...
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         engram_mask,
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     )
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1470, in _run_layers
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     assert residual is not None and post_mix is not None
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235] AssertionError
+server-49919006.out:(RayWorkerProc pid=357, ip=10.2.101.36) (Worker_PP1_TP0_EP0 pid=357) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]
+server-49919006.out:(RayWorkerProc pid=6610) (Worker_PP0_TP0_EP0 pid=6610) INFO 12-09 14:06:43 [deep_gemm.py:274] deep_gemm not found in site-packages, trying vendored vllm.third_party.deep_gemm
+server-49919006.out:(RayWorkerProc pid=6610) (Worker_PP0_TP0_EP0 pid=6610) INFO 12-09 14:06:36 [__init__.py:99] PP transport: NCCL (PP copy engines are not usable: RuntimeError('no IMEX channel for FABRIC handles'))
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235] WorkerProc hit an exception. [repeated 3x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235] Traceback (most recent call last): [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 1223, in _execute_worker_rpc [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     output = func(*args, **kwargs) [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context [repeated 24x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return func(*args, **kwargs) [repeated 24x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu_worker.py", line 803, in determine_available_memory [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs) [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 1116, in profile_run [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states, sample_hidden_states = self._dummy_run( [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]                                           ~~~~~~~~~~~~~~~^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         self.max_num_tokens, [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ...<9 lines>... [repeated 30x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         randomize_inputs=randomize_inputs, [repeated 12x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [repeated 12x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ) [repeated 30x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ^ [repeated 24x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/eplb_utils.py", line 58, in wrapper [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     result = fn(self, *args, **kwargs) [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 996, in _dummy_run [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     self.execute_model( [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     ~~~~~~~~~~~~~~~~~~^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         dummy_scheduler_output, [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 2219, in execute_model [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     model_output = self.model(**model_inputs) [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self._call_impl(*args, **kwargs) [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^ [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return forward_call(*args, **kwargs) [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1330, in forward [repeated 18x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     return self.language_model( [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ~~~~~~~~~~~~~~~~~~~^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         input_ids, [repeated 12x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         lookback_token_ids=lookback_token_ids, [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states = self.model( [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         decode_step=step, [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     hidden_states, residual, post_mix, res_mix, pre_mix = self._run_layers( [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]                                                           ~~~~~~~~~~~~~~~~^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         range(self.start_layer, self.decoder_replay_start), [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         engram_mask, [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]         ^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/model.py", line 1470, in _run_layers [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]     assert residual is not None and post_mix is not None [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235] AssertionError [repeated 6x across cluster]
+server-49919006.out:(RayWorkerProc pid=360, ip=10.2.101.36) (Worker_PP1_TP3_EP3 pid=360) ERROR 12-09 14:06:36 [multiproc_executor.py:1235]  [repeated 3x across cluster]
+server-49919006.out:(RayWorkerProc pid=6610) (Worker_PP0_TP0_EP0 pid=6610) INFO 12-09 14:06:43 [deep_gemm.py:301] DeepGEMM PDL enabled on vllm.third_party.deep_gemm.
+server-49919006.out:(RayWorkerProc pid=6610) (Worker_PP0_TP0_EP0 pid=6610) INFO 12-09 14:06:47 [gpu_worker.py:866] Available KV cache memory: 22.02 GiB
+server-49919006.out:(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808] Traceback (most recent call last):
+server-49919006.out:(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808] RuntimeError: Worker failed with error '', please check the stack trace above for the root cause
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 591, in collective_rpc
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     return future if non_block else future.result()
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]                                     ~~~~~~~~~~~~~^^
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 122, in result
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     return super().result()
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]            ~~~~~~~~~~~~~~^^
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     return self.__get_result()
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]            ~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     raise self._exception
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 142, in _wait_for_response
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     response = self.aggregate(self.get_response())
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]                               ~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/multiproc_executor.py", line 550, in get_response
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     raise RuntimeError(
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     ...<2 lines>...
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808]     )
+(EngineCore pid=1806) ERROR 12-09 14:06:47 [core.py:1808] RuntimeError: Worker failed with error '', please check the stack trace above for the root cause
+(MainProcess pid=1498) INFO 12-09 14:06:57 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+server-49919006.err:Traceback (most recent call last):
+server-49919006.err:RuntimeError: Worker failed with error '', please check the stack trace above for the root cause
+server-49919006.err:Traceback (most recent call last):
+server-49919006.err:RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+    ~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/utils.py", line 1410, in launch_core_engines
+    wait_for_engine_startup(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        handshake_socket,
+        ^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        launch,
+        ^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/utils.py", line 1494, in wait_for_engine_startup
+    raise RuntimeError(
+    ...<8 lines>...
+    )
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+(RustFrontend pid=1807) INFO 12-09 14:06:57 [cmd/src/main.rs:82] received shutdown signal (SIGTERM), shutting down...
+(RustFrontend pid=1807) WARNING 12-09 14:06:57  Could not delete unix socket at /tmp/54564f92-83ac-44df-a7d2-15af3dd447e7: background task failed
+srun: error: as01r2b03: task 0: Exited with exit code 1
+srun: Terminating StepId=49919006.5
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

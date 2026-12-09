@@ -94,9 +94,7 @@ class SlurmScriptGenerator:
                 ("NCCL_DEBUG", "INFO"),
             )
             env_pairs.extend(
-                f"{key}={val}"
-                for key, val in container_defaults
-                if key not in env_dict
+                f"{key}={val}" for key, val in container_defaults if key not in env_dict
             )
             return f"--env {','.join(env_pairs)}"
         # Format for shell: export KEY1=VAL1\nexport KEY2=VAL2

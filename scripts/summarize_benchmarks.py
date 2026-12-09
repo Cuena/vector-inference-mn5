@@ -92,6 +92,9 @@ def context(config):
         ),
         "prefix_cache": cache,
         "kv_dtype": args.get("--kv-cache-dtype", "auto"),
+        **(
+            {"swa_bounded_replay": False} if args.get("--no-swa-bounded-replay") else {}
+        ),
         "batch_tokens": args.get("--max-num-batched-tokens"),
         "max_sequences": args.get("--max-num-seqs"),
         "image_path": config.get("image_path", ""),
@@ -239,6 +242,7 @@ def result_record(path, payload, repo):
     config = (
         payload.get("configuration")
         or read(directory / "resolved-serving-config.json")
+        or read(directory / "serving-config.json")
         or read(directory.parent / "serving-config.json")
     )
     provenance = payload.get("provenance") or read(directory / "provenance.json")
@@ -281,7 +285,7 @@ def result_record(path, payload, repo):
         "date": day(summary.get("started_at"), path),
         "status": (
             f"runtime {state}; recorded Slurm {scheduler_state}"
-            if scheduler_state not in (None, "COMPLETED") and state == "completed"
+            if scheduler_state not in (None, "COMPLETED", state.upper())
             else state
         ),
         "slurm_state_recorded": scheduler_state,
@@ -455,6 +459,9 @@ def markdown(report, repo, output):
         "which is not a live queued/running status. Historical work recorded only in prose or "
         "external scratch is not automatically included.",
         "",
+        "Each allocation appears once. For paired trials, see the linked model notes "
+        "for comparisons and evidence from both phases.",
+        "",
         "Values are medians across repeats; latency columns are medians of per-run p50, "
         "not pooled percentiles. Output tok/s is aggregate across the indicated concurrency "
         "and includes prefill and any generated reasoning tokens. The JSON index retains "
@@ -471,7 +478,12 @@ def markdown(report, repo, output):
         "| --- | --- | --- | --- | ---: | --- | --- | --- |",
     ]
     for j in report["jobs"]:
-        recipe = f"TP{j.get('tp') or '?'} / {j.get('moe_backend')} / {j.get('speculation')} / cache {j.get('prefix_cache')}"
+        topology = f"TP{j.get('tp') or '?'}"
+        if j.get("pp") not in (None, 1, "1"):
+            topology += f"/PP{j['pp']}"
+        recipe = f"{topology} / {j.get('moe_backend')} / {j.get('speculation')} / cache {j.get('prefix_cache')}"
+        if j.get("swa_bounded_replay") is False:
+            recipe += " / bounded replay off"
         detail = j.get("error") or "; ".join(j.get("quality_warnings", []))
         if j.get("notes"):
             detail = (detail + " " if detail else "") + link(

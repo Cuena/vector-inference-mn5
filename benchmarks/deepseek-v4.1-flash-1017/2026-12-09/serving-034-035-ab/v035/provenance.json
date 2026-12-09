@@ -1,0 +1,23 @@
+{
+  "versions": {
+    "vllm": "0.35.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0",
+    "transformers": "5.25.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2"
+  },
+  "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1017",
+  "checkpoint_metadata_sha256": {
+    "config.json": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "checkpoint_revisions": [
+    "1bae0e1088993b9b82de08f59de5be5a34e42170"
+  ],
+  "mounted_python_sha256": {},
+  "datasets_sha256": {},
+  "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+  "gpu_inventory_error": "",
+  "runner_sha256": "85ce96a8b4581f1251f3f0ee267fd0d5ed4be453c75ea8c917d066ac6f603a3c"
+}

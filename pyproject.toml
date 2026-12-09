@@ -184,6 +184,7 @@ convention = "numpy"
 max-doc-length = 88
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 markers = [
     "integration_test: marks tests as integration tests",
 ]

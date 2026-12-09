@@ -1,0 +1,25 @@
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 437, in load_model
+    set_eagle3_aux_hidden_state_layers(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.model, self.speculative_config, self.use_pp
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/eagle/eagle3_utils.py", line 39, in set_eagle3_aux_hidden_state_layers
+    verify_supports_aux_hidden_states_over_pp(model, spec_config.method)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/eagle/eagle3_utils.py", line 45, in verify_supports_aux_hidden_states_over_pp
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: DeepseekV41ForCausalLM does not support dspark with pipeline parallelism
+def verify_supports_aux_hidden_states_over_pp(model: nn.Module, method: str) -> None:
+    decoder = get_eagle_decoder(model)
+    if decoder is None or not decoder.supports_aux_hidden_states_over_pp:
+        raise ValueError(
+            f"{type(model).__name__} does not support {method} with "
+            "pipeline parallelism"
+        )
+
+
+def reserve_aux_intermediate_tensor_slots(model: nn.Module) -> None:

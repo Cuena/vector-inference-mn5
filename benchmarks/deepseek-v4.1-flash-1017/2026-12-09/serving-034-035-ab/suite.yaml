@@ -1,0 +1,18 @@
+version: 1
+name: deepseek-1017-serving-validation
+repeats: 1
+seed: 42
+ready_timeout_seconds: 750
+case_timeout_seconds: 180
+run_timeout_seconds: 950
+client_threads: 1
+reset_prefix_cache: false
+args:
+  --dataset-name: random
+  --random-input-len: 32
+  --random-output-len: 1
+  --num-prompts: 1
+  --max-concurrency: 1
+cases:
+  - name: serving-validation
+    args: {}
