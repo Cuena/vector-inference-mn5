@@ -1,0 +1,8 @@
+# Job 49900709 tested explicit fp8 against the 0.35 Marlin control 49894947.
+# Both settings used fp8_ds_mla and reported 4,108,875 KV tokens / 15.67x
+# concurrency at 262K. The measured outcome supports retaining auto.
+# See docs/deepseek-v4.1-notes.md for the workload results and limitations.
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif
+time: 00:50:00
+vllm_args:
+  --kv-cache-dtype: fp8

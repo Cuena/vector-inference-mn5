@@ -8,9 +8,9 @@ run in Slurm compute allocations.
 ## First use
 
 You need Python 3.10+, [uv](https://docs.astral.sh/uv/), `git`, `ssh` and `rsync`
-locally; non-interactive BSC SSH access; an authorized Slurm account; and access
-to the shared images and weights. Remote environment installation requires `uv`
-on `alogin4.bsc.es` and BSC VPN or on-site access.
+locally. On MN5 you need non-interactive BSC SSH access, an authorized Slurm
+account, and access to the shared images and weights. Remote environment
+installation requires `uv` on `alogin4.bsc.es` and BSC VPN or on-site access.
 
 ```bash
 git clone https://github.com/Cuena/vector-inference-mn5.git
@@ -52,12 +52,8 @@ the remote `.venv` is missing. Use `uv run vec-inf-mn5 sync` to deploy explicitl
 
 ## Models and requests
 
-The verified catalog has five vLLM profiles: two distinct DeepSeek V4.1 Flash
-checkpoints, Llama-3.2-3B-Instruct (chat only), Kimi-K2.6 (text only, EAGLE3),
-and gpt-oss-120b-0109. Resources, image versions, evidence and limitations are
-listed in [configuration](docs/configuration.md#serving-catalog).
-Trial recipes require explicit `--experimental` selection. There is no team
-default model; choose a name or set `default_model` in local YAML.
+See the [serving catalog](docs/configuration.md#serving-catalog) for model names,
+resources and capabilities.
 
 Set `VEC_INF_API_KEY` before launch to protect the endpoint. Request clients must
 use the same key; the tool does not store it in local YAML or local job state.
@@ -73,11 +69,8 @@ uv run vec-inf-mn5 bench run DeepSeek-V4.1-Flash-1017 \
   --suite examples/benchmarks/deepseek.yaml --wait
 ```
 
-See [benchmarking](docs/benchmarking.md) for workload settings, trial overrides,
-dependency requirements and bounded experiment workflows. The
-[results ledger](docs/benchmark-results.md) preserves failures and comparison
-limits. Model notes in `docs/` retain decisions and evidence; [AGENTS.md](AGENTS.md)
-describes the experiment record requirements.
+See the [benchmark guide](docs/benchmarking.md) for suites and overrides,
+and the [results ledger](docs/benchmark-results.md) for archived measurements.
 
 ## Documentation and development
 
@@ -89,6 +82,7 @@ installed `slurm-launcher` tool.
 ```bash
 uv sync --frozen --group dev --group docs
 uv run pytest
+uv run ruff format --check .
 uv run ruff check .
 uv run mypy vec_inf/mn5
 uv run mkdocs build --strict

@@ -1,14 +1,18 @@
 # vLLM 0.34.0 on MN5 — 2026-11-17
 
+This record covers the November evaluation. The verified Flash-1017 profile
+adopted vLLM 0.34.0 on December 7 and vLLM 0.35.0 on December 9. See the [current
+serving catalog](configuration.md#serving-catalog) for launch settings.
+
 ## Scope and status
 
 User requested the new Singularity image, MN5 configuration updates and a review
 of H100 performance changes. The immutable image build, transfer, CPU checks and
 subsequently authorized direct DeepSeek benchmark are complete. Initial job
 49161891 failed on the shared Humming cache; cache-isolated retry **49163013**
-passed all **636 measured requests**, including 262K capacity. Performance is
-mixed against the historical 0.33 control, so the verified DeepSeek serving
-selection remains 0.33. The subsequent **8192-token prefill trial 49171959**
+passed all **636 measured requests**, including 262K capacity. Performance
+was mixed against the historical 0.33 control, so the verified Flash-1017
+profile stayed on 0.33 during these trials. The **8192-token prefill trial 49171959**
 also passed 636 measured requests: long-input TTFT improved 12–13% versus the
 4096-token 0.34 run, with reduced KV headroom. Other model trials and prefix-enabled serving remain
 unvalidated. The initial preparation-only instruction was superseded for these
@@ -277,7 +281,7 @@ remote dry-run and both node launch commands were checked. Eight GPUs and a
 `deepseek-034-local-cache.*` evidence for inputs and pending results. No 0.34
 serving promotion is claimed before successful validation.
 
-## Completed cache-isolated benchmark — 49163013
+## Completed cache-isolated benchmark (49163013)
 
 Slurm **COMPLETED**, exit **0:0**, elapsed **29m47s** on eight H100 GPUs:
 **3.971 GPU-hours**, or **3.978** including extern cleanup. All 27 measured
@@ -380,7 +384,7 @@ from **4096 to 8192**, using successful 0.34 job 49163013 as the comparison.
 Same suite, checkpoint, cache fix and other engine settings, two nodes/eight
 H100s, 50-minute cap (**6.667 GPU-hours maximum**); no separate smoke or further
 variant. Results pending. Main verified serving configuration remains 0.33.
-See [model notes](deepseek-v4.1-notes.md#larger-prefill-budget-trial-submitted--49171959)
+See [model notes](deepseek-v4.1-notes.md#larger-prefill-budget-trial-submitted-49171959)
 for provenance, evidence paths and the suite's mixed-workload limitations.
 
 ### Completed 8192-token trial — 49171959

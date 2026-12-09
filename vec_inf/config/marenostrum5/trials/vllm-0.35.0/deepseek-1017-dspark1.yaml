@@ -1,0 +1,6 @@
+# Compare one greedy DSpark draft with the three-draft control, job 49894947.
+# The control used the same vLLM 0.35.0 image and resolved serving settings.
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif
+time: 00:50:00
+vllm_args:
+  --speculative-config: '{"method":"dspark","num_speculative_tokens":1,"draft_sample_method":"greedy","enable_adaptive_verification":false}'

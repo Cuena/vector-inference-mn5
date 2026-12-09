@@ -1,10 +1,12 @@
 # DeepSeek V4.1 on MN5 H100 64GB
 
-Current retained serving choices: original `DeepSeek-V4.1-Flash` and refreshed
-`DeepSeek-V4.1-Flash-1017`. Both use vLLM 0.31.0 + Ray, two nodes/eight GPUs,
-TP8/PP1 + EP, CPU Engram, selective lazy expert-filtered loading, 262144 context,
-4096 prefill tokens, 16 sequences, three greedy DSpark drafts, Adaptive off,
-and Marlin atomic reduction. Text-only; vision is disabled.
+The [verified catalog](configuration.md#serving-catalog) uses patched vLLM
+0.31.0 for the original `DeepSeek-V4.1-Flash` checkpoint and vLLM 0.35.0
+with explicit Marlin, native IB/Tree NCCL, extensible KV and prefix caching for
+`DeepSeek-V4.1-Flash-1017`. Both are text-only Ray profiles on two nodes
+with eight H100s, TP8/PP1 + EP, CPU Engram, greedy DSpark3, 16 sequences
+and a 262,144-token context limit. Their prefill batch limits are 4,096
+and 8,192 tokens, respectively.
 
 ## Measurements and their scope
 
@@ -14,14 +16,35 @@ and Marlin atomic reduction. Text-only; vision is disabled.
   were 52 tokens with thinking on; long prompt 129 tokens with thinking off.
   These are manual-test observations, not the official benchmark protocol.
   Saved detail: [configuration history](experiment-history.md).
-- Refresh: official benchmark **48138777**, Slurm COMPLETED, 349/349 measured
+- Verified Flash-1017 on vLLM 0.35.0: job **49894947** completed all 636
+  measured requests. Median aggregate output throughput was **168.80 /
+  440.88 / 962.56 tok/s** at C1/C4/C16 with 1,028–1,036 input tokens and
+  512 output tokens per request. A single 8,192-token generation reached
+  **287.91 tok/s**. The suite used thinking off and prefix caching on.
+  Three capacity requests with 261,908 input and 128 output tokens passed
+  with **8.51 s** median time to first token.
+  [Job 49894947 results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/vllm-0.35.0-serving/results.json).
+- Previous Flash-1017 default on vLLM 0.34.0: job **49834247** completed all 636
+  measured requests. Median aggregate output throughput was **143.23 /
+  391.01 / 883.44 tok/s** at C1/C4/C16 with 1,028 input tokens and
+  512 output tokens per request. A single 8,192-token generation reached
+  **256.64 tok/s**. The suite used thinking off and prefix caching on.
+  Three capacity requests with 261,892 input and 128 output tokens passed
+  with **10.47 s** median time to first token.
+  [Job 49834247 results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-07/04-serving-promotion-check.results.json).
+- Job **49896058** measured **1,082.13 tok/s cold / 1,127.89 tok/s warm**
+  at C16 on 0.35.0 and **1,030.46 / 1,099.27 tok/s** on 0.34.0. It replayed 32 fixed-output task prompts
+  per repeat with 512 generated tokens per request. Warm repeats recorded
+  93.35% prefix cache hits.
+  [Job 49896058 paired cache comparison](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/c16-cache-ab/comparison.json).
+- Historical Flash-1017 on vLLM 0.31.0: job **48138777**, Slurm COMPLETED, 349/349 measured
   requests and 32 warmups, zero failures. Three-repeat medians with actual
   1028-token inputs, 512 output tokens, thinking off: **132.96 / 333.06 /
   734.80 output tok/s** at C1/C4/C16. One request with an 8192-token output,
   repeated three times: **244.42 output tok/s**. Output throughput includes
   prefill and all concurrent requests. These numbers do not establish a
   regression relative to the original checkpoint/manual tests.
-- The 1017 benchmark also passed a **261892-input + 128-output** capacity check,
+- Job **48138777** also passed a **261892-input + 128-output** capacity check,
   TTFT ~25.5 seconds. One capacity observation is not a throughput or answer
   quality claim for 262K context. The earlier original-checkpoint speed tests
   did not exercise that context limit.
@@ -893,9 +916,9 @@ and logs in `deepseek-034-local-cache-run/`, final accounting in
 `comparison-033-034.json` preserves all nine workloads' medians/ranges,
 latencies, acceptance and provenance checks; `compare-033-034.py` regenerates
 it and cross-checks all 28 raw result files. The failed run remains preserved.
-Full discussion: [0.34 upgrade record](vllm-0.34.0-upgrade.md#completed-cache-isolated-benchmark--49163013).
+Full discussion: [0.34 upgrade record](vllm-0.34.0-upgrade.md#completed-cache-isolated-benchmark-49163013).
 
-### Larger prefill budget trial submitted — 49171959
+### Larger prefill budget trial submitted (49171959)
 
 At the user's request, submitted one direct benchmark on **2026-11-17** as
 **49171959**, run `20261117T202342Z-068a43abca14`. The only engine change versus
@@ -1445,3 +1468,654 @@ Updated `DeepSeek-V4.1-Flash-1017` in `vec_inf/config/marenostrum5/models.yaml`
 - **Singularity `--env` comma rule:** Never put commas in `env:` values
   (Singularity splits `--env` on commas); keep `NCCL_IB_HCA: "^mlx5_2"` rather
   than listing `mlx5_0,mlx5_1,mlx5_4,mlx5_5`.
+
+## vLLM 0.35.0 compatibility review (2026-12-08)
+
+- [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
+  shipped December 8 with CUDA 13.2.1 and Python 3.14 in its default NVIDIA
+  container. Docker Hub reports the linux/amd64 manifest
+  `sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2`
+  for `vllm/vllm-openai:v0.35.0`. The explicit `v0.35.0-cu130` tag returned
+  HTTP 404. Job `49834247` recorded H100s at 65,247 MiB and driver `595.91.07`,
+  above the [CUDA 13.2 Update 1 Linux driver level](https://docs.nvidia.com/cuda/archive/13.3.1/cuda-toolkit-release-notes/#cuda-driver)
+  of `595.58.03`. This supports trying native driver injection with `--nv`.
+  CUDA loading and Hopper JIT execution still need a compute-node check.
+- Before the 0.35 transfer, the MN5 login check reported SingularityCE 3.11.5. Both the 0.33 and
+  0.34 SIFs are present under `/gpfs/scratch/bsc70/singularity`. A search of
+  that directory and the HPAI projects vLLM image directory found no 0.35
+  image. Slurm reports jobs `49834247` and `49517925` completed with `0:0`.
+  Direct node inventory is restricted, so the driver number comes from
+  [job 49834247 provenance](../benchmarks/deepseek-v4.1-flash-1017/2026-12-07/04-serving-promotion-check.results.json).
+- At the time of this preflight, the deployed `~/repos/vector-inference-mn5`
+  catalog still selected `Flash-1017-Text-v0.33.0-TP8-DSpark3-Atomic`. The local catalog selected the
+  validated 0.34 Atomic/IB Tree profile. The 0.34 SIF already on MN5 and job
+  `49834247` provided the control for the 0.35 comparison below.
+- The [tagged SM90 model code](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/models/deepseek_v41/nvidia/model.py)
+  selects CuTe DSL decode attention by default when the profile leaves the
+  backend unset, as Flash-1017 does. FlashMLA still handles prefill. The
+  [fused mHC all-reduce](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/models/deepseek_v41/nvidia/ops/mhc.py)
+  requires NVLink multicast and excludes expert parallelism. The separate
+  [specialized decode executor](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/models/deepseek_v41/nvidia/specialized_decode/__init__.py)
+  requires GB300 TP4. Neither path applies to Flash-1017 TP8/EP across two
+  H100 nodes over InfiniBand. Keep the explicit Marlin backend and the
+  per-job node-local Humming temp/cache paths for the first comparison.
+- The launcher already uses `vllm serve`, `ray start`, and `vllm bench serve`
+  inside Singularity. The Python 3.14 change is inside the image. PyPI has a
+  [CPython 3.14 linux/amd64 wheel for Ray 2.55.1](https://pypi.org/project/ray/2.55.1/#files),
+  the current image's pin. Ray and the official benchmark extras still need
+  dependency resolution against the 0.35 base and an import/CPU worker check.
+  The tagged cache argument definitions and parser retain both
+  `--disable-extensible-kv-cache` and `--disable-prefix-caching`. The older
+  Flash profile's 0.31 patch binds target Python 3.12 and version-specific
+  code. A 0.35 trial of that checkpoint needs independent PP2/DSpark validation.
+
+Decision for 0.35.0 is a trial. First validate a separate CUDA 13.2 SIF with
+container Python, Ray, custom JSONL loading, and version-specific CLI help.
+Use a bounded H100 smoke to verify native driver libraries and kernel JIT,
+then compare Flash-1017 with the `49834247` serving configuration and the
+same suite, lengths, thinking mode, cache policy and concurrency. Check the
+selected backend, C1/C4/C16 latency and throughput, DSpark acceptance,
+prefix hits and 262K capacity. The Rust frontend adds incremental DeepSeek
+tool arguments in 0.35. Check streamed tool calls and reasoning separately
+because the throughput suite does not score them.
+
+### OpenStack image build — 2026-12-08
+
+Built `vllm_openai_0.35.0-cu132-ray.sif` under
+`openstack:/home/ubuntu/kike_dir/vllm-0350/` from the pinned official amd64
+image. Size, SHA-256, runtime versions and validation results are in the
+[build record](https://github.com/Cuena/vector-inference-mn5/blob/main/containers/vllm_openai_0.35.0-cu132-ray.build.json). The first
+build failed its test because the official CUDA 13.2.1 toolkit and the
+PyTorch `2.14.0+cu130` wheel report different CUDA minors. The retry checked
+them separately and retained the official CUDA and PyTorch stack.
+
+The finished SIF passed the clean-environment test, custom JSONL sample
+loading, CPU Ray worker, and serving and benchmark CLI checks. `pip check`
+reported three inherited LMCache/OpenTelemetry and Torch/NCCL metadata
+mismatches. The image was then copied via the shared projects mount to
+`/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif`. Both MN5
+copies matched the OpenStack SHA-256 before the temporary projects copy was
+removed. SingularityCE 3.11.5 read the published SIF metadata successfully.
+Build and transfer validation ran on the CPU. Jobs 49894947 and 49918623
+below cover subsequent MN5 GPU performance and serving smoke tests.
+
+### vLLM 0.35.0 serving comparison submitted — job 49894947
+
+Submitted one 2-node, 8-H100 `acc_debug` run with a 50-minute wall limit
+(6.67 GPU-hours maximum). The candidate replays the frozen `49834247`
+submission with the 0.35 SIF, a new run directory and an updated variant label.
+It uses the same server flags and environment, Ray TP8/EP, Marlin, greedy
+DSpark3, CPU Engram, 8192 batched tokens, prefix caching, extensible KV and
+native IB/Tree NCCL. The suite, benchmark runner and prompts file match the
+control hashes. Evidence and submission are under
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-08/vllm-0.35.0-serving/`.
+The comparison tests the SIF as a whole and uses a historical 0.34 control.
+
+### vLLM 0.35.0 serving comparison completed (job 49894947)
+
+Slurm `COMPLETED`, exit `0:0`, elapsed 24m49s on `as04r1b[26-27]`, or
+3.31 GPU-hours. All 636 measured requests and 16 excluded warmups passed,
+including three near-262K requests. The Ray worker step was cancelled during
+normal teardown after the suite completed. The checkpoint metadata, revisions,
+dataset, suite, runner and serving arguments match control `49834247`.
+Both jobs report H100 65,247 MiB with driver `595.91.07` on the head node.
+
+| Workload | v0.34 output tok/s | v0.35 output tok/s | Change | Median TTFT change | Median TPOT change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tasks C1 | 164.71 | 193.04 | +17.20% | −11.22% | −14.11% |
+| Tasks C4 | 429.69 | 476.53 | +10.90% | −6.21% | −12.68% |
+| Tasks C16 | 902.76 | 970.68 | +7.52% | +21.89% | −7.75% |
+| Fixed C1 | 143.23 | 168.80 | +17.85% | −6.39% | −12.63% |
+| Fixed C4 | 391.01 | 440.88 | +12.75% | −6.06% | −13.36% |
+| Fixed C16 | 883.44 | 962.56 | +8.95% | −5.25% | −2.18% |
+| Long generation | 256.64 | 287.91 | +12.18% | −1.45% | −10.89% |
+| 32K input | 119.42 | 142.63 | +19.44% | −10.84% | −18.12% |
+| Near-262K capacity | 11.14 | 13.69 | +22.85% | −18.68% | −17.72% |
+
+Each value is the median across three repeats. Long generation matched the
+observed token lengths exactly at 1028 input and 8192 output across all
+repeats. Natural task output lengths vary with EOS, and the synthetic input
+lengths differ by up to 8 tokens per request in some fixed/32K runs and by
+16 tokens in each capacity run. Treat those rows as same-suite observations.
+The jobs used different node pairs and compare whole image stacks. The
+suite exercises serving with thinking off. Reasoning quality, tool calls,
+and long-context retrieval accuracy still need dedicated validation.
+
+v0.35 logged the CuTe DSL candidate-only indexer path for decode and long
+prefill. Startup-reported KV capacity fell from 4,635,965 to 4,108,875 tokens
+(−11.37%), and maximum concurrency at 262K fell from 17.68× to 15.67×.
+Engine profile/cache/warmup time increased from 81.79 to 124.08 seconds.
+The new startup path and cache sizing are concurrent changes in this image
+comparison. Treat 0.35 as a candidate with higher measured throughput and
+lower KV headroom. At the time of this comparison, the catalog used 0.34.0.
+
+See the [comparison data](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/vllm-0.35.0-serving/comparison.json)
+and [trial results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/vllm-0.35.0-serving/results.json).
+
+### C16 cold/warm follow-up submitted — job 49896058
+
+One two-node `acc_debug` allocation with eight H100s and a 35-minute cap
+(4.67 GPU-hours maximum). The two phases run v0.34 and then v0.35 on the
+same node pair with the verified Flash-1017 settings. Each phase runs three
+pairs of 32 identical ordered task prompts at concurrency 16, with 512 output
+tokens per request and EOS ignored. The loopback server enables the cache
+reset route. Each cold pass clears the prefix cache, each warm pass replays
+the prompts, and the runner records prefix query/hit and preemption counter
+deltas. The 16-request warmup is excluded. Evidence and submission are under
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-08/c16-cache-ab/`.
+
+### C16 cold/warm follow-up completed — job 49896058
+
+Slurm `COMPLETED`, exit `0:0`, elapsed 17m36s on `as02r3b[05,10]`
+(2.35 GPU-hours). Each version completed all 192 measured requests and 16
+excluded warmups. Observed input and output lengths matched exactly across
+versions. Both versions recorded 0% cold prefix hits, 93.35% warm prefix
+hits in every repeat, and zero preemptions in all measured cases.
+
+| Cache state | Output tok/s, 0.34 → 0.35 | p50 TTFT, ms | p95 TTFT, ms | p50 TPOT, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 1030.46 → 1082.13 (+5.01%) | 348.39 → 294.88 (−15.36%) | 840.31 → 893.94 (+6.38%) | 12.32 → 11.92 (−3.27%) |
+| Warm | 1099.27 → 1127.89 (+2.60%) | 277.02 → 269.84 (−2.59%) | 327.09 → 314.60 (−3.82%) | 11.95 → 11.43 (−4.28%) |
+
+Values are medians of three repeat statistics. The previous mixed-cache
+C16 p50 TTFT increase did not recur with matched lengths and measured cache
+state. Cold p95 varied across the three 32-request repeats and was lower for
+v0.35 in two of the three paired repeats. Both phases ran on the same node
+pair in fixed version order. The result supports v0.35 for this C16 task
+workload. Long-context concurrency and tool/reasoning quality were outside
+this run. At the time of the cache test, the catalog used 0.34.0.
+
+See the [paired comparison](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/c16-cache-ab/comparison.json),
+[0.34.0 control](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/c16-cache-ab/v034/control.json),
+and [0.35.0 results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-08/c16-cache-ab/v035/results.json).
+
+### MoE backend trial with DeepGEMM MegaMoE on 0.35 (job 49898613)
+
+User authorized "experiment 1" (profile-guided MoE backend re-check) from the
+optimization discussion. Submitted on 2026-12-08 as **49898613** (`acc_debug`,
+2 nodes / 8× H100, **50-minute hard cap / 6.667 GPU-hours maximum**, run
+`20261208T224502Z-c8d50fcede21`). Single-variable change versus 0.35 Marlin
+baseline **49894947**: `--moe-backend marlin → deep_gemm_mega_moe` (DeepGEMM
+MegaMoE, `MEGA_MOE_MXFP4_SM90`: MXFP4 weights with FP32 1×128 activation
+scales on SM90). Everything else is inherited from the promoted catalog entry
+and matches 49894947: 0.35 SIF, TP8/PP1/EP8, CPU Engram, lazy loading, greedy
+DSpark3/adaptive-off, 262144 context, `max_num_batched_tokens=8192`, 16
+sequences, prefix caching **on**, `--stream-interval 8`, extensible KV default
+sizing (no `--gpu-memory-utilization`), IB-Tree NCCL env, node-local Humming
+cache/temp. Canonical suite SHA256
+`d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a`; three
+repeats, thinking off. Override:
+`vec_inf/config/marenostrum5/trials/vllm-0.35.0/deepseek-1017-megamoe.yaml`.
+
+Preflight (login node, CPU-only): `deep_gemm_mega_moe` is a valid
+`--moe-backend` value in the 0.35 SIF; the DSv4.1 model module imports; the
+SM90 kernel path exists in
+`vllm/model_executor/layers/fused_moe/deep_gemm_mega_moe.py` (supports MXFP4
+and 128×128 block-FP8 experts on SM90, raises otherwise). MegaMoE requires
+expert parallelism (enabled). Rationale: the 49438793 profile showed Marlin
+MoE at 13–24% of GPU time, and 0.35's attention gains enlarge MoE's share;
+the Humming/flashinfer_cutlass rejections were measured on 0.33/0.34 stacks.
+
+Known risks, deliberately accepted (the benchmark is the startup check):
+- `deep_gemm_mega_moe` is in `MEGA_MOE_BACKENDS`, which auto-enables
+  **sequence parallel** under EP+TP>1, swapping all-reduce for
+  all-gather/reduce-scatter across the two-node fabric. `NCCL_ALGO=allreduce:Tree`
+  only constrains AllReduce, so AllGather keeps auto selection (unlike the
+  rejected global `NCCL_PROTO=LL128`), but C1 TTFT must be checked, not just
+  throughput.
+- DSpark3 + sequence-parallel interaction is unvalidated on 0.35; no startup
+  rejection was found in the model code, but this is the first MN5 trial with
+  that combination.
+- `VLLM_MARLIN_USE_ATOMIC_ADD=1` is retained unchanged (single-variable
+  discipline); it is Marlin-specific and should be inert with MegaMoE experts.
+- Startup logs must confirm the DeepGEMM MegaMoE path is actually exercised
+  (no silent fallback), and record KV GiB/GPU and concurrency versus
+  49894947's 4,108,875 tokens / 15.67×.
+
+Hypothesis: MegaMoE cuts the MoE kernel share enough to beat 49894947's
+C1–C16 decode rates; watch for prefill/TTFT regressions from the changed
+collective pattern. Compare against 49894947 first, then 49834247.
+
+**Outcome: failed at startup; topology rejection, not a performance result.**
+All eight workers loaded the checkpoint (48/48 shards, ~2 min 48 s), then
+worker TP7 (second node) crashed in the first MegaMoE forward pass:
+
+```
+vllm/third_party/deep_gemm/mega/__init__.py, line 64, in __init__
+  symm_mem.rendezvous(self.buffer, group=group)
+torch/distributed/_symmetric_memory/__init__.py, line 2263, in rendezvous
+RuntimeError: Failed to send fd: No such file or directory
+```
+
+Root cause: for TP group size > 1 the DeepGEMM MegaMoE symmetric input
+buffer is unconditionally allocated via `torch.symm_mem.rendezvous`, which
+exchanges file descriptors through the process group and cannot cross nodes
+— the megakernel design presumes all TP ranks share one NVLink domain. There
+is no fallback path in the vendored code. Verification that this closes the
+whole backend family on this topology, not just one entry:
+- `MEGA_MOE_BACKENDS = NATIVE_MEGA_MOE_BACKENDS | FLASHINFER_MOE_EP_BACKENDS`,
+  i.e. `deep_gemm_mega_moe`, `flashinfer_moe_ep_cutedsl`, and
+  `flashinfer_moe_ep_deep_gemm`.
+- The FlashInfer MoE-EP variants rely on `torch.ops.symm_mem.nvshmem_put_with_signal`
+  (flashinfer `comm/all_gather_matmul/broadcast_input.py`) and the
+  `nvidia.nvshmem` Python package, which is **not installed** in the 0.35 SIF
+  (`import nvshmem` fails), so they cannot be rescued by configuration.
+- Same limitation class as the previously rejected fused mHC all-reduce and
+  GEMM-RS (single-NVLink-domain multicast requirement); two-node TP8 on
+  MN5 is excluded from all of them.
+
+Cost: 14 min 53 s wall on 2 nodes / 8× H100 (~2.0 GPU-hours of the 6.667 cap).
+Job was cancelled manually once the progress-free broadcast wait confirmed
+worker death, to avoid burning the remaining ~35 min. `sacct`: CANCELLED,
+billing 320. UE8M0 for DeepGEMM was correctly auto-detected; DSpark3 config
+parsed; failure occurred before KV-cache sizing, so no KV data was produced.
+
+Decision: **MegaMoE-family re-ranking is closed as not actionable on the
+two-node TP8/EP8 topology.** Marlin (atomic reduction) remains the only
+verified MoE backend for this deployment; Humming and `flashinfer_cutlass`
+were already rejected on performance at 0.33/0.34. The single-variable MoE
+re-check (experiment 1) is concluded with a rejection-by-topology at minimal
+cost. The 13–24% MoE kernel share from the 49438793 profile stays Marlin's
+overhead on this hardware; no further image-level MoE backend spend is
+justified unless a future vLLM adds a non-symmetric-memory Hopper megakernel.
+
+Submission evidence:
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-09/moe-megamoe/` (`submission.json`,
+`submission.txt`, `dry-run.txt`, `failure-excerpt.log`, `accounting.txt`,
+`serving-config.json`, `status.json`, `summary.json`, `provenance.json`).
+Remote run dir:
+`/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261208T224502Z-c8d50fcede21`.
+Verified `models.yaml` remains unchanged (0.34 catalog). No further allocation
+is authorized by this submission.
+
+### CPU tool-call parser check — 2026-12-09
+
+The Python parser in each image passed five synthetic DSML cases with both
+token and single-character chunking. Streamed tool calls matched the
+non-streamed output and expected JSON, and the argument deltas respected the
+prefix contract. The two versions emitted the same number of deltas in this
+check. The Rust frontend was exercised separately by job 49918623.
+[0.34.0 parser results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/toolcall-parser-ab/result_034.json),
+[0.35.0 parser results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/toolcall-parser-ab/result_035.json).
+
+## Performance-improvement research (zero-GPU) — 2026-12-09
+
+Literature/recipe/source survey for further gains after the 0.34→0.35 work.
+Profile anchor (job 49438793): NCCL allreduce ~33% of GPU time, Marlin MoE
+13–24%, attention the remainder. No new trials authorized; this section is
+research only. Sources: official vLLM recipe for DeepSeek-V4.1-Flash
+(recipes.vllm.ai), vLLM PRs #70595 and #58678, community measurement repos
+(DGX Spark EXL3, GB300 PP2 recipe), 0.35 SIF source inspection, MN5 ACC node
+topology (arXiv:2503.09917 + BSC docs).
+
+MN5 ACC node facts (verified): 4× H100 64 GB HBM2e, NVLink all-to-all **without
+NVSwitch** (300 GB/s bidirectional per pair), PCIe Gen5 x16 to host, 4× NDR200
+(one per GPU). Consequences: NVLS stays unavailable even intra-node; fd-based
+symmetric-memory rendezvous *would* work intra-node (cross-node it cannot, the
+MegaMoE failure class); TP collectives confined to a node run over NVLink P2P
+instead of IB.
+
+Findings, ranked by (expected gain × confidence) / cost:
+
+1. **Attention config per the official recipe** — `--attention-config
+   '{"backend":"FLASHINFER_MLA_SPARSE_DSV41","indexer_kv_dtype":"mxfp4",
+   "indexer_sparse_logits":true}'`. Our runs use the auto/native path
+   (`step5_attention_backend='native'`, `flashinfer_sparse_mla_kernel='auto'`).
+   The vLLM 0.35.0 preflight below found that this FlashInfer backend
+   requires SM10x/SM12x. MN5's SM90 GPUs use the native backend.
+2. **`--kv-cache-dtype fp8`** — recipe default on every SKU for this model;
+   was expected to reduce KV footprint and read bandwidth. Job 49900709
+   showed that the control already uses `fp8_ds_mla` and that the explicit
+   override leaves startup-reported capacity unchanged.
+3. **DSpark depth / adaptive verification** — we run k=3 greedy, adaptive off.
+   Upstream perf PRs (#70595) and community sweeps run k=5 with adaptive
+   verification (acceptance length 3–4.5 on code/reasoning workloads; k must
+   be ≤5, block size 5). Deeper drafts could raise acceptance length but
+   also increase verification work. The net effect needs measurement.
+4. **PP2 × TP4 restructure** — attacks the 33% allreduce cost directly: TP4
+   collectives could use intra-node NVLink P2P, with inter-node traffic
+   across the pipeline stage boundary. Evidence from a different platform: a
+   GB300 two-node TP1×PP2 recipe reports +34% single-stream (12.3→9.4 ms/step),
+   but it needed a source overlay on 0.31 to make DSpark work under PP.
+   Job 49917751 confirmed that stock 0.35.0 rejects DSpark with PP for
+   this model. See the topology trial below.
+5. **`--max-num-seqs` 16 → 64+** — the recipe uses 128. Measuring the effect
+   would require a workload above the current suite's C16 maximum.
+6. **Watch upstream (no action now)**: PR #70595 "Shard large prefill mHC
+   boundaries on Hopper TP8 with EP" — +6–8% on long prefills in exactly our
+   layout (Hopper, TP8+EP, DP1/PP1, ≥4096 scheduled rows), opt-in flag
+   `shard_mhc_prefill`. PR #58678 (Engram wkv TP sharding, −4% TTFT /
+   +3–4% C64 upstream) is **already in 0.35** (`_shard_fused_wkv` in
+   model.py). The image A/B did not isolate its contribution.
+
+Ruled out / not applicable for our hardware or already rejected: MegaMoE
+family (cross-node symm-mem; would need PP2×TP4 to even test, and non-NVSwitch
+NVLink caps the multicast benefit), NCCL symm-mem (regressed on 0.34; NVLS
+needs NVSwitch regardless), NCCL_PROTO=LL128 (crashes), specialized decode
+executor (GB300/SM103-only, verified in 0.35 source), Humming and
+flashinfer_cutlass MoE (measured slower), gpu-memory-utilization tuning
+(already at the 1.0 extensible-KV ceiling).
+
+### Experiment plan and explicit FP8 KV trial (job 49900709)
+
+Research follow-up (see "Performance-improvement research" above) reordered
+after two preflight findings: (a) the official recipe's
+`FLASHINFER_MLA_SPARSE_DSV41` attention backend supports only compute
+capability 10/12 (Blackwell) — on SM90 the native `DeepseekV4SparseMLABackend`
+is the only backend and auto-selection already picks it, so there is no
+attention-backend lever on Hopper; (b) that native backend declares
+`supported_kv_cache_dtypes = [auto, fp8_ds_mla, fp8]`, so `--kv-cache-dtype
+fp8` is accepted. The proposed order was:
+1. Explicit FP8 KV cache (completed as 49900709),
+2. DSpark k=5 (pure draft-depth change, only if acceptance length > 3),
+3. PP2 x TP4 restructure to keep tensor collectives inside a node.
+
+Job **49900709** ran on 2026-12-09 (`acc_debug`, 2 nodes / 8× H100,
+50-minute cap, run `20261209T003333Z-df17a2d653aa`). Slurm reported
+`COMPLETED`, exit `0:0`, and 24 min 02 s elapsed (about 3.2 GPU-hours).
+All 27 measured repeats were valid, with 636 completed requests across
+nine cases. Sync retries delayed submission before the allocation started.
+
+The resolved vLLM arguments differ from the 0.35.0 Marlin control
+**49894947** only by `--kv-cache-dtype fp8`. The two runs match on image,
+checkpoint metadata and revision, dataset and runner hashes, and suite
+SHA256 `d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a`.
+Both used TP8/EP8, DSpark3 greedy, prefix caching, three repeats, and
+thinking off. The trial's variant label still says 0.34.0 because it was
+inherited from the catalog. The image, runtime provenance, and startup log
+all identify vLLM 0.35.0. Trial source fingerprint
+`373c4cdd2d00d918e4ee4827b4291d5b82ab3567a49ebe0da9dda4f50ddb3552`.
+
+**Cache outcome.** The control's `auto` setting and the trial's explicit
+`fp8` both selected `fp8_ds_mla` and the FP8 Lightning Indexer cache.
+Both reported 19.13 GiB available for KV, 4,108,875 KV tokens, and 15.67×
+estimated concurrency at 262,144 tokens per request. The trial tested an
+explicit override of an already-FP8 default. The expected capacity gain
+did not materialize.
+
+| Workload | Output tok/s, control → trial | Change | Median TPOT change |
+|---|---:|---:|---:|
+| tasks-c1 | 193.04 → 185.91 | −3.7% | +3.2% |
+| tasks-c4 | 476.53 → 464.87 | −2.4% | +2.5% |
+| tasks-c16 | 970.68 → 932.16 | −4.0% | +3.4% |
+| fixed-c1 | 168.80 → 170.00 | +0.7% | −3.7% |
+| fixed-c4 | 440.88 → 434.46 | −1.5% | +3.5% |
+| fixed-c16 | 962.56 → 946.34 | −1.7% | −1.7% |
+| long-generation | 287.91 → 292.94 | +1.7% | −1.7% |
+| long-input-32k | 142.63 → 119.46 | −16.2% | +27.7% |
+| capacity-262k | 13.69 → 13.58 | −0.7% | +5.6% |
+
+The three `tasks` cases had different total token counts and are same-suite
+observations. The 32K case matched input and output token totals repeat by
+repeat. Its median TTFT was 1089.57 → 1091.40 ms, median TPOT was 4.90 →
+6.26 ms, and DSpark acceptance length was 2.36 → 1.90. The repeat ranges
+overlapped for throughput, TPOT, and acceptance length. These are
+measurements from one allocation per setting. They leave the source of
+the slowdown unresolved. The suite measures serving performance and
+request completion. Response quality would require a separate evaluation.
+
+**Decision.** Keep the default KV-cache setting and close the explicit FP8
+override trial. The authorization for this trial covered one submission.
+Later authorized DSpark and PP2 experiments are recorded below.
+
+Evidence lives in `benchmarks/deepseek-v4.1-flash-1017/2026-12-09/kv-fp8/`
+(`results.json`, `accounting.txt`, `resolved-serving-config.json`,
+`provenance.json`, `kv-cache-startup.txt`, `dry-run.txt`, and submission
+records). The control archive is
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-08/vllm-0.35.0-serving/`.
+
+### DSpark draft depth 1 — job 49916888
+
+Submitted 2026-12-09 as **49916888** (`acc_debug`, 2 nodes / 8× H100,
+50-minute cap, run `20261209T114023Z-920de5c9dd10`). The dry run matched
+control **49894947** on the vLLM 0.35.0 image, checkpoint path, serving
+arguments, and environment, with one difference inside the greedy
+`--speculative-config`: `num_speculative_tokens` changed from 3 to 1.
+Adaptive verification is off. The submitted suite hash matches the
+control (`d86bb8b14ed99dad62e06bf2e0bb41ff0d83468bb38d9694952efe80bb1ee78a`).
+
+The control's median acceptance length was about 2.0–2.4 in the short
+and 32K cases and 3.36 in long generation. A smaller draft may reduce
+work per verification round at the cost of emitting fewer tokens per
+round. The installed vLLM indexer computes `next_n` as one plus draft
+depth and supports native widths 1, 2, and 4 on SM90. One draft tests
+width 2 and keeps native indexing enabled, like the three-draft control
+at width 4. Runtime startup logs and matched workload results will test
+these expectations.
+
+Evidence lives in `benchmarks/deepseek-v4.1-flash-1017/2026-12-09/dspark1/`
+(`submission.json`, `dry-run.txt`, `results.json`, `accounting.txt`, and
+`startup-and-errors.txt`). Trial override
+`vec_inf/config/marenostrum5/trials/vllm-0.35.0/deepseek-1017-dspark1.yaml`.
+Startup confirmed `next_n=2` and `use_flattening=False`. vLLM reported
+19.14 GiB available for KV, 4,195,100 KV tokens, and 16.00× estimated
+concurrency at 262,144 tokens per request. The control reported 19.13 GiB,
+4,108,875 tokens, and 15.67×.
+
+Slurm reported `COMPLETED`, exit `0:0`, and 25 min 45 s elapsed
+(about 3.43 GPU-hours). All 27 measured repeats were valid, with 636
+completed requests. Runtime evidence confirms the same image version,
+checkpoint metadata and revisions, dataset hash, and runner hash as the
+control. The three task cases generated different total token counts and
+are same-suite observations. The fixed, long-input, and long-generation
+cases match token totals repeat by repeat.
+
+| Workload | Median output tok/s, control → trial | Change | Median TPOT change |
+|---|---:|---:|---:|
+| tasks-c1 | 193.04 → 149.66 | −22.5% | +26.7% |
+| tasks-c4 | 476.53 → 399.66 | −16.1% | +21.8% |
+| tasks-c16 | 970.68 → 858.71 | −11.5% | +19.3% |
+| fixed-c1 | 168.80 → 144.26 | −14.5% | +12.9% |
+| fixed-c4 | 440.88 → 413.87 | −6.1% | +11.4% |
+| fixed-c16 | 962.56 → 963.39 | +0.1% | +2.0% |
+| long-generation | 287.91 → 180.78 | −37.2% | +59.3% |
+| long-input-32k | 142.63 → 113.66 | −20.3% | +36.4% |
+| capacity-262k | 13.69 → 13.60 | −0.7% | +2.0% |
+
+Median acceptance length fell from 3.36 to 1.90 in long generation and
+from 2.36 to 1.57 in the matched 32K case. The expected reduction in
+verification work did not offset the lower tokens per round in these
+workloads. All three 262K requests completed. This comparison uses
+one allocation per setting and measures serving performance.
+
+**Decision.** Retain DSpark3. Fixed C16 throughput was effectively tied
+and estimated KV capacity rose 2.1%, while a single draft regressed the
+matched C1, C4, 32K input, and long-generation workloads.
+
+### TP4/PP2 topology trial — job 49917751
+
+The installed vLLM 0.35.0 `get_pipeline_boundaries` helper found no
+cross-stage KV, index, candidate, or indexer-key relay for the default
+20/20 layer partition of this checkpoint. The NVIDIA model constructor
+disallows speculation if relay is needed. The equal split clears that
+specific check, while nearby cuts 18, 19, and 21–23 require relay. Engram
+layers 1 and 14 both belong to the first stage.
+
+The dry run changes only the TP8/PP1 layout to TP4/PP2 relative to
+**49894947**, with the same two-node allocation, DSpark3, cache, workload,
+and vLLM 0.35.0 image. If Ray places each stage on a separate node,
+the TP and expert collectives can stay within a node and the stage
+boundary carries activations between nodes. GPU startup must establish
+rank placement, peak memory on both stages, and support for this actual
+configuration. The 262K case checks that the context target remains
+usable. Evidence lives in
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-09/tp4-pp2/`.
+
+Submitted 2026-12-09 as **49917751** (`acc_debug`, 2 nodes / 8× H100,
+50-minute cap, run `20261209T120743Z-70c66aa899d3`) after job 49916888
+completed. The suite hash matches **49894947**.
+
+**Startup failure.** Slurm reported `FAILED`, exit `1:0`, and 5 min 08 s
+elapsed (about 0.68 GPU-hours). The engine initialized its TP4/PP2
+configuration and began loading checkpoint shards. The GPU runner then
+rejected the configuration in `verify_supports_aux_hidden_states_over_pp`
+when configuring the auxiliary hidden-state layers for DSpark:
+
+```text
+ValueError: DeepseekV41ForCausalLM does not support dspark with pipeline parallelism
+```
+
+The CPU preflight covered the cache boundary. It missed this separate
+GPU-runner check, which requires the decoder to support forwarding
+auxiliary hidden states over PP. Startup ended before KV sizing, warmup,
+or measured requests. The job establishes a compatibility failure for
+PP2 with DSpark on this image. PP2 without speculation and physical rank
+placement remain unverified.
+
+**Decision.** Retain TP8/PP1 with DSpark3. Any future comparison of
+non-speculative PP2 should use a matched non-speculative TP8/PP1 control
+to measure the separate effect of topology.
+
+Retained artifacts include `pipeline-boundary.txt`, `dry-run.txt`,
+`submission.json`, `results.json`, `accounting.txt`,
+`startup-and-errors.txt`, and `failure-excerpt.txt`.
+
+### vLLM 0.34.0 and 0.35.0 serving validation (job 49918623)
+
+Submitted 2026-12-09 as **49918623** (`acc_debug`, 2 nodes / 8× H100,
+35-minute cap, run `20261209T122546Z-flash1017-serving-ab-afb1d9`).
+The allocation runs the two images sequentially on the same node pair
+and holds the checkpoint and resolved serving flags fixed. The client
+uses the local OpenAI-compatible endpoint from within each Slurm phase.
+It checks streamed tool arguments and tool-result follow-ups with
+thinking on and off, a two-turn arithmetic answer with separate
+reasoning fields, and synthetic three-marker retrieval at 32K and near
+262K with actual prompt-token counts. This is a serving smoke test.
+Artifacts are in
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-09/serving-034-035-ab/`.
+
+Slurm reported `COMPLETED`, exit `0:0`, and 11 min 29 s elapsed
+(about 1.53 GPU-hours). Each image passed all five checks.
+
+| Check | 0.34.0 | 0.35.0 |
+|---|---|---|
+| Streamed tool round trip, thinking off | Exact nested JSON and tool-result answer; 1 argument chunk | Exact nested JSON and tool-result answer; 7 argument chunks |
+| Streamed tool round trip, thinking on | Exact nested JSON and tool-result answer; 1 argument chunk | Exact nested JSON and tool-result answer; 8 argument chunks |
+| Two-turn arithmetic with thinking enabled | Exact answers 323 and 449, with separate reasoning in both responses | Exact answers 323 and 449, with separate reasoning in both responses |
+| Retrieval at 31,981 prompt tokens | Exact match on all three markers | Exact match on all three markers |
+| Retrieval at 261,481 prompt tokens | Exact match on all three markers | Exact match on all three markers |
+
+Prompt hashes and server input counts match for both retrieval probes.
+The three markers occur at approximately 10%, 50%, and 90% of a
+synthetic archive. The tool calls carried Unicode, nested fields,
+a boolean, and an integer. The thinking-on tool invocation emitted
+no reasoning text on either image, while the separate arithmetic probe
+verified reasoning across turns. These checks cover one deterministic
+sample per condition, with the 0.34 phase running first. See the
+[paired validation results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/serving-034-035-ab/validation.json).
+
+**Decision.** The 0.35.0 image passes these serving checks and remains
+the faster measured image. A catalog promotion should account for the
+previously measured 11.4% reduction in KV headroom. The production catalog
+at the time of this validation selects 0.34.0.
+
+### No-DSpark topology A/B — job 49919006
+
+Submitted 2026-12-09 as **49919006** (`acc_debug`, 2 nodes / 8× H100,
+55-minute cap, run
+`20261209T123835Z-flash1017-no-dspark-topology-ab-bd42ca`). It runs
+TP8/PP1 followed by TP4/PP2 on the same node pair, using the same
+0.35.0 image, Marlin, checkpoint, IB settings, and prefix cache.
+Both phases remove `--speculative-config`. Each uses two repeats of
+the canonical nine-case workload in its original order, preserving
+the first two repeat seeds per case. The paired comparison isolates
+topology. The previous DSpark3 run is an operational reference.
+
+Artifacts are in
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-topology-ab/`.
+
+Slurm reported `FAILED`, exit `1:0`, after 28 min 33 s (about 3.81
+GPU-hours). TP8/PP1 completed all 18 measured repeats and 424 requests.
+It reported 20.71 GiB/GPU available for KV and 5,078,207 KV tokens
+(19.37× estimated concurrency at 262K). Against the first two repeats
+of DSpark3 job 49894947 on other nodes, matching fixed-case token lengths,
+the no-DSpark control fell 34.3% at fixed C1, 18.1% at fixed C4, 39.6%
+at 32K input, and 61.2% on long generation. Fixed C16 throughput was
+effectively tied (+0.4%).
+
+The [TP8/PP1 control results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-topology-ab/tp8-pp1/runtime-summary.json)
+and [PP2 failure](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-topology-ab/results.json)
+are archived. TP4/PP2 loaded both stages (37.56 GiB/GPU on stage 0 and 37.04 on
+stage 1), with the stages on different nodes and NCCL carrying the
+pipeline boundary. The second stage raised `AssertionError` in
+`DeepseekV4Model._run_layers` at
+`assert residual is not None and post_mix is not None` during memory
+profiling. It produced no warmups or throughput measurements.
+
+The installed decoder sets `decoder_replay_start` to the last KV-source
+layer when bounded replay applies. The checkpoint's sources are
+`[2, 8, 14, 20]`; stage 1 starts at layer 20. With replay starting on
+the same layer, the ordinary layer range is empty and the initialized
+residual/post-mix remain `None` at the assertion. This source diagnosis
+supports a retry with `--no-swa-bounded-replay`, registered by the image
+as the negative form of the boolean cache option. Disable it in both
+arms to keep the topology contrast matched.
+
+### No-DSpark topology A/B with bounded replay disabled — job 49919712
+
+Submitted 2026-12-09 as **49919712** (`acc_debug`, 2 nodes / 8× H100,
+45-minute cap, run
+`20261209T131159Z-flash1017-no-dspark-topology-ab-86b4b0`). Both phases
+set `--no-swa-bounded-replay` and omit DSpark. The retry runs PP2 first.
+The batch wrapper continued to the control after the PP2 workload
+failure, preserving a comparison for its valid short cases. Both phases
+request two repeats of fixed C1/C4/C16, long
+generation, 32K input, and near-262K capacity. The suite seed is offset
+by three to preserve measured-case seeds after removing the task cases.
+Artifacts are in
+`benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/`.
+
+Slurm reported `FAILED`, exit `1:0`, after 32 min 21 s (about 4.31
+GPU-hours). Disabling replay cleared the earlier PP2 startup assertion.
+The engine placed one stage per node with NCCL transport. It reported
+5,243,017 KV tokens at startup (20.00× estimated concurrency at 262K),
+versus 5,175,101 tokens (19.74×) for the same-node TP8/PP1 control.
+
+PP2 completed the warmup and the first four measured cases (113
+requests in valid cases). On the first 32K-input case, the stage-0 worker logged a
+400 MiB CUDA allocation failure during all-gather, and the engine
+reported an 8192 vs. 4098 tensor-shape mismatch. One of the two
+requests completed and the other failed when the API process exited.
+The benchmark marks the case invalid. The logs
+do not establish the order or dependency of the worker errors. PP2
+did not reach the 262K case. TP8/PP1 completed all 12 measured repeats
+and 232 requests, including both 32K and near-262K requests.
+
+The four comparisons below use a single valid repeat per arm, the same
+nodes, matching input/output token lengths, and the same workload seeds.
+The checkpoint metadata, runner, image, and non-topology arguments match.
+
+| Workload | TP8/PP1 → TP4/PP2 output tok/s | Throughput change |
+|---|---:|---:|
+| Fixed C1 | 110.31 → 123.36 | +11.8% |
+| Fixed C4 | 359.78 → 223.09 | −38.0% |
+| Fixed C16 | 921.09 → 577.72 | −37.3% |
+| Long generation | 112.15 → 126.16 | +12.5% |
+
+Across those same four workloads, the PP2 observations were 23.5–55.9%
+slower than the first repeat of the vLLM 0.35.0 DSpark3 baseline.
+That reference used different nodes and bounded replay enabled and
+serves as an operational reference. The same-node comparison above
+isolates topology only for the four valid repeats.
+
+**Decision.** Retain TP8/PP1 with DSpark3 for mixed and long-context
+serving. PP2 shows some single-stream gains against the no-DSpark
+control, with lower throughput at C4/C16 and a 32K failure.
+Evidence includes the [paired comparison](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/comparison.json),
+`accounting.txt`, the per-phase
+runtime summaries, and `tp4-pp2/startup-summary.txt` and
+`tp4-pp2/startup-and-errors.txt`. The unaggregated failed case lives in
+`tp4-pp2/long-input-32k-r1-failure.json`.
+
+## Promotion to verified serving (2026-12-09)
+
+Promoted Flash-1017 to vLLM 0.35.0 with user approval, using the image
+validated by jobs **49894947**, **49896058** and **49918623**. Only the image
+path and variant label changed in the verified catalog. The profile retains
+TP8/PP1, Marlin, DSpark3, prefix caching and native IB/Tree.
+
+The same-suite comparison measured 9–18% higher median fixed-length throughput
+at C1/C4/C16. The same-node cache replay and serving smoke tests also passed.
+Startup-reported KV capacity fell 11.4% from 4,635,965 to 4,108,875 tokens.
+The near-262K capacity and retrieval checks used one request at a time, so
+sustained concurrency with requests of that size remains unmeasured.

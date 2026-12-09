@@ -61,7 +61,7 @@ selects that catalog; it does not add its entries to the verified catalog.
 | Model | GPUs / nodes | Context tokens | Runtime | Evidence and limits |
 | --- | --- | ---: | --- | --- |
 | DeepSeek-V4.1-Flash | 8 / 2 | 262144 | vLLM 0.31.0, TP8/EP, DSpark3 | [Model notes](deepseek-v4.1-notes.md); checkpoint distinct from 1017; source patch mounts required |
-| DeepSeek-V4.1-Flash-1017 | 8 / 2 | 262144 | vLLM 0.34.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV | [Jobs 49494457/49829522/49834247](deepseek-v4.1-notes.md); speed/capacity/prefix-cached serving validated; tool/reasoning/retrieval accuracy not scored |
+| DeepSeek-V4.1-Flash-1017 | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV | [Jobs 49894947 and 49896058](deepseek-v4.1-notes.md#measurements-and-their-scope) validated performance, capacity and prefix-cached serving. [Job 49918623](deepseek-v4.1-notes.md#vllm-0340-and-0350-serving-validation-job-49918623) passed targeted tool, reasoning and synthetic retrieval smoke tests. |
 | Llama-3.2-3B-Instruct | 1 / 1 | 16384 | vLLM 0.33.0, TP1 | [Job 48872378](llama-3.2-3b-notes.md); chat only, tool roundtrip failed |
 | Kimi-K2.6 | 16 / 4 | 120000 | vLLM 0.33.0, TP16/EP, Marlin, EAGLE3 | [Jobs 48872792/48873277](kimi-k2.6-notes.md); text only; draft weights required |
 | gpt-oss-120b-0109 | 4 / 1 | 65536 | vLLM 0.33.0, TP4, FP8 KV | [Job 48870020](gpt-oss-120b-notes.md); benchmarks used low reasoning effort |
@@ -71,6 +71,8 @@ All six use Singularity on H100 compute allocations with a two-hour
 `acc_debug` wall time. Context settings and synthetic throughput are not general
 quality or long-context retrieval guarantees. Review the evidence before changing
 a verified profile; use [benchmark overrides](benchmarking.md) for trials.
+For Flash-1017, the [vLLM 0.35.0 comparison](deepseek-v4.1-notes.md#vllm-0350-serving-comparison-completed-job-49894947)
+measured higher throughput and 11.4% less startup-reported KV capacity.
 
 Inspect the effective resources, paths, environment and engine arguments:
 

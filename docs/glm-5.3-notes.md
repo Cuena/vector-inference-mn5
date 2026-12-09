@@ -733,3 +733,16 @@ the initial vLLM 0.34.0 baseline) with zero extra KV cost over CG96. Updated
 the verified `GLM-5.3` profile (`FP8-v0.34.0-TP16-MTP5-CG96-IB`) with
 `--max-cudagraph-capture-size: 96` and the four native-IB NCCL env vars,
 retaining the standard `02:00:00` `acc_debug` wall time.
+
+## vLLM 0.35.0 compatibility review — 2026-12-08
+
+MN5's deployed full GLM-5.3 catalog entry still selects `FP8-v0.34.0-TP16-MTP5-CG96-IB`.
+The [vLLM 0.35 release](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
+adds Hopper kernels and skips unused MTP attention rows. Its advertised Hopper
+fused all-reduce/mHC path is for GLM-5.3-Flash TP4. The full model's four-node
+TP16/EP profile needs a separate measurement using `49517925` as the control.
+The tagged parser retains its `--disable-extensible-kv-cache` spelling. Keep
+the Python frontend, MTP5, CG96, prefix cache and native IB settings for the
+full-model comparison. A GLM-5.3-Flash multimodal trial needs Rust preprocessing.
+See the [shared image and driver review](deepseek-v4.1-notes.md#vllm-0350-compatibility-review-2026-12-08).
+No GLM 0.35 job was submitted.

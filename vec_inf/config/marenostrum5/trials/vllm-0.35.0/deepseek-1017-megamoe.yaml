@@ -1,0 +1,12 @@
+# Single-variable MoE backend trial vs 0.35 Marlin job 49894947.
+# Only change: --moe-backend marlin -> deep_gemm_mega_moe (DeepGEMM MegaMoE,
+# MEGA_MOE_MXFP4_SM90: MXFP4 weights + FP32 1x128 activation scales on SM90).
+# Requires EP (enabled in base profile). Auto-enables sequence parallel under
+# EP+TP>1, changing the TP collective pattern (all-gather/reduce-scatter);
+# watch C1 TTFT and startup logs, not just tok/s.
+# Base profile: promoted 0.34 catalog entry (IB-Tree NCCL, node-local Humming
+# cache, 8192 batch, DSpark3, prefix caching on, extensible KV default sizing).
+image_path: /gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif
+time: 00:50:00
+vllm_args:
+  --moe-backend: deep_gemm_mega_moe

@@ -56,6 +56,7 @@ nav:
       - Nemotron Super: nemotron-super-notes.md
   - Experiment history:
       - Serving and images: experiment-history.md
+      - vLLM 0.34.0 upgrade: vllm-0.34.0-upgrade.md
       - Speculative decoding: deepseek-v4-speculative-decoding.md
       - Flash-0731 tool calling: deepseek-v4-flash-0731-tool-calling.md
   - Contributing: contributing.md
