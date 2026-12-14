@@ -1,5 +1,9 @@
 # Model experiments
 
+- For tracked work, use one GitHub issue per decision across all related jobs.
+  Link the trial PR and model notes. Close with the decision and evidence,
+  including failures. Keep raw results in the archive. This repo is public.
+  Get approval before posting or spending compute.
 - Before tuning, read the relevant model notes in `docs/`. For DeepSeek V4.1,
   start with `docs/deepseek-v4.1-notes.md`; detailed history is in
   `docs/experiment-history.md` and raw results are in `benchmarks/`.
