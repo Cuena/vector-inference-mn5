@@ -2119,3 +2119,86 @@ at C1/C4/C16. The same-node cache replay and serving smoke tests also passed.
 Startup-reported KV capacity fell 11.4% from 4,635,965 to 4,108,875 tokens.
 The near-262K capacity and retrieval checks used one request at a time, so
 sustained concurrency with requests of that size remains unmeasured.
+
+## Flash-1214 versus Flash-1017 on MN5 (2026-12-14)
+
+Flash-1214 uses vLLM 0.35.0, Marlin, Ray TP8/PP1 with expert parallelism,
+CPU Engram, greedy DSpark3, and native IB/Tree NCCL. The submitted serving
+commands match after accounting for the checkpoint paths, model names, and
+run IDs. The Flash-1214 directory is `DeepSeek-V4.1-Flash-1214` under the
+MN5 weights root. Download metadata records revision
+`1589ebaad349c28fa53ee02584ff0b48c1728522` for all 48 indexed shards and the
+checked config, tokenizer and index. Flash-1017 is at revision
+`1bae0e1088993b9b82de08f59de5be5a34e42170`.
+[Issue #6](https://github.com/Cuena/vector-inference-mn5/issues/6) ·
+[MN5 input check](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/mn5-input-check.txt).
+
+The jobs ran sequentially, with Flash-1214 first. Both use `deepseek.yaml`
+(normalized suite SHA-256 `31be506c45c819328014ce6f8d65a9123260a77a2151b47cfc718117d77b5935`),
+thinking off, prefix caching on and no cache reset between cases. A 16-request
+warmup precedes three repeats of C1, C4 and C16 at requested 1,024 input / 512
+output tokens and an 8,192-output-token C1 case.
+[Suite](https://github.com/Cuena/vector-inference-mn5/blob/37f90a8/examples/benchmarks/deepseek.yaml).
+
+Slurm reported `COMPLETED`, exit `0:0`, for Flash-1214 job **50136475**
+(16m 23s, `as02r3b[09-10]`) and Flash-1017 job **50137105** (16m 29s,
+`as01r3b[04,08]`). Each completed 339 measured requests and 16 warmups with
+zero errors. Measured repeat seeds and per-request token counts match,
+totaling 348,524 input and 196,608 output tokens per allocation.
+[Flash-1017 results](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) ·
+[Flash-1017 accounting](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/accounting.txt) ·
+[Flash-1214 results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) ·
+[Flash-1214 accounting](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/accounting.txt).
+
+Paired values read Flash-1017 → Flash-1214. Throughput and DSpark columns are
+medians across three repeats. TTFT and TPOT are medians of per-repeat p50s.
+
+| Case | Output tok/s | TTFT ms | TPOT ms | Actual input / output tokens per request | Errors | DSpark draft acceptance | DSpark acceptance length |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C1 | 164.22 → 155.72 (−5.2%) | 92.87 → 91.98 | 5.75 → 6.01 | 1,028–1,036 / 512 | 0 → 0 | 31.40% → 27.73% | 1.94 → 1.83 |
+| C4 | 436.59 → 413.85 (−5.2%) | 154.33 → 153.70 | 8.44 → 8.81 | 1,028–1,036 / 512 | 0 → 0 | 32.27% → 27.98% | 1.97 → 1.84 |
+| C16 | 978.24 → 869.31 (−11.1%) | 165.87 → 164.40 | 14.48 → 15.58 | 1,028–1,036 / 512 | 0 → 0 | 33.71% → 25.25% | 2.01 → 1.76 |
+| C1 long generation | 297.54 → 312.47 (+5.0%) | 96.28 → 95.70 | 3.35 → 3.19 | 1,028 / 8,192 | 0 → 0 | 82.75% → 84.84% | 3.48 → 3.55 |
+
+All three short-workload throughput ranges were lower on Flash-1214, and
+draft acceptance was lower in those cases. The long-generation median rose
+5.0%, with overlapping repeat ranges (154.77–304.71 tok/s for Flash-1017 and
+250.71–334.87 tok/s for Flash-1214). Each checkpoint ran on a single node
+pair, and the pairs differed. This synthetic suite measures serving speed
+and completion.
+
+### Flash-1214 serving validation (job 50138880)
+
+Job **50138880** ran one vLLM 0.35.0 phase in `acc_debug` on
+two MN5 nodes with eight H100s, with a 25-minute cap. The serving flags and
+environment matched job 50136475, including Ray TP8/PP1, expert parallelism,
+Marlin, CPU Engram, greedy DSpark3, prefix caching, native IB/Tree NCCL and
+`deepseek_v41` tokenization and parsing. The validator sent deterministic
+chat requests to the OpenAI-compatible endpoint from inside the allocation.
+Slurm reported `COMPLETED`, exit `0:0`, after 6m 19s (0.84 GPU-hours).
+[Submission](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/submission.json) ·
+[Accounting](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/accounting.txt).
+
+| Check | Result |
+| --- | --- |
+| Streamed single tool call, thinking off | Exact nested JSON across 7 argument chunks. The tool-result turn returned `MARIGOLD`. |
+| Streamed single tool call, thinking on | Exact nested JSON across 8 argument chunks with separate reasoning on the call turn. The tool-result turn returned `MARIGOLD`. |
+| Parallel tool calls | Two valid calls in one assistant turn in each of streamed and non-streamed mode. Both tool-result turns returned `JUNIPER COBALT`. |
+| Literal special-token handling | The user message contained the DeepSeek DSML tool-call marker and the tool result contained the end-of-sentence spelling. The call parsed and the tool-result turn returned `VERMILION`. |
+| Two-turn arithmetic, thinking on | Exact visible answers `323` and `449`, with a separate `reasoning` field on both turns. |
+| Synthetic three-marker retrieval | All three codes exactly matched at **31,981** and **261,481** server-reported prompt tokens. |
+
+The retrieval checks placed the three markers near 10%, 50%, and 90% of a
+synthetic archive. The probes cover one deterministic sample per condition.
+They establish the observed API behavior and synthetic recall at the measured
+lengths. Broader task quality and recall across other long-context workloads
+remain unmeasured.
+[Validation results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/validation.json) ·
+[Validator](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/validate_serving.py) ·
+[Startup and API log excerpts](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/startup-and-errors.txt).
+
+**Decision.** Add Flash-1214 to the verified text-serving catalog alongside
+Flash-1017, which remains available for reproducibility. Flash-1214 passed
+all six serving checks. The matched benchmark shows a 5.2–11.1% reduction
+in median short-workload output throughput and an uncertain 5.0% gain in
+median long-generation throughput across the two node pairs.

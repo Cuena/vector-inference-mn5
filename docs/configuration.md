@@ -62,12 +62,13 @@ selects that catalog; it does not add its entries to the verified catalog.
 | --- | --- | ---: | --- | --- |
 | DeepSeek-V4.1-Flash | 8 / 2 | 262144 | vLLM 0.31.0, TP8/EP, DSpark3 | [Model notes](deepseek-v4.1-notes.md); checkpoint distinct from 1017; source patch mounts required |
 | DeepSeek-V4.1-Flash-1017 | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV | [Jobs 49894947 and 49896058](deepseek-v4.1-notes.md#measurements-and-their-scope) validated performance, capacity and prefix-cached serving. [Job 49918623](deepseek-v4.1-notes.md#vllm-0340-and-0350-serving-validation-job-49918623) passed targeted tool, reasoning and synthetic retrieval smoke tests. |
+| DeepSeek-V4.1-Flash-1214 | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV | [Job 50138880](deepseek-v4.1-notes.md#flash-1214-serving-validation-job-50138880) passed single and parallel tool calls, literal special-token handling, reasoning and synthetic retrieval through 261,481 prompt tokens. [Matched benchmarks](deepseek-v4.1-notes.md#flash-1214-versus-flash-1017-on-mn5-2026-12-14) measured lower short-workload throughput. |
 | Llama-3.2-3B-Instruct | 1 / 1 | 16384 | vLLM 0.33.0, TP1 | [Job 48872378](llama-3.2-3b-notes.md); chat only, tool roundtrip failed |
 | Kimi-K2.6 | 16 / 4 | 120000 | vLLM 0.33.0, TP16/EP, Marlin, EAGLE3 | [Jobs 48872792/48873277](kimi-k2.6-notes.md); text only; draft weights required |
 | gpt-oss-120b-0109 | 4 / 1 | 65536 | vLLM 0.33.0, TP4, FP8 KV | [Job 48870020](gpt-oss-120b-notes.md); benchmarks used low reasoning effort |
 | GLM-5.3 | 16 / 4 | 65536 | vLLM 0.34.0, TP16/EP, FP8, MTP5, CG96, native IB | [Job 49517925](glm-5.3-notes.md); 64K capacity pass only (`answer_matches: false` on filler); benchmarks used low reasoning effort |
 
-All six use Singularity on H100 compute allocations with a two-hour
+These profiles use Singularity on H100 compute allocations with a two-hour
 `acc_debug` wall time. Context settings and synthetic throughput are not general
 quality or long-context retrieval guarantees. Review the evidence before changing
 a verified profile; use [benchmark overrides](benchmarking.md) for trials.
