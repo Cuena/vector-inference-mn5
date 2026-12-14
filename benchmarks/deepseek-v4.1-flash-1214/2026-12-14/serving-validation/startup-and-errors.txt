@@ -1,0 +1,54 @@
+--- server stdout excerpts ---
+Starting HEAD and vLLM at as01r1b13
+Starting Ray HEAD at [node IP]:41287
+Starting vLLM on Ray head
+(EngineCore pid=1514) INFO 12-14 23:42:59 [kv_cache_utils.py:1218] GPU KV cache size: 4,108,875 tokens, Maximum concurrency for 262,144 tokens per request: 15.67x
+(MainProcess pid=1178) INFO 12-14 23:43:32 [serve.py:419] Waiting up to 0 seconds for processes to exit
+(RayWorkerProc pid=358, ip=[node IP]) (Worker_TP4_EP4 pid=358) INFO 12-14 23:43:32 [indexer_topk.py:542] Sparse indexer decode top-k backend: persistent
+(RayWorkerProc pid=6319) (Worker_TP0_EP0 pid=6319) INFO 12-14 23:42:57 [speculator.py:170] Capturing model for DSpark speculator... [repeated 7x across cluster]
+(RayWorkerProc pid=357, ip=[node IP]) (Worker_TP6_EP6 pid=357) INFO 12-14 23:42:59 [model_runner.py:1247] Graph capturing finished in 12 secs, took 0.95 GiB [repeated 7x across cluster]
+(RayWorkerProc pid=357, ip=[node IP]) (Worker_TP6_EP6 pid=357) INFO 12-14 23:42:59 [gpu_worker.py:1237] Free memory on device (61.68/63.29 GiB) on startup. Desired GPU memory utilization is (1.0, 63.29 GiB). Actual usage is 42.27 GiB for consumed memory (weights + non-torch), 1.87 GiB for peak activation, and 0.95 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=19379773952` (18.05 GiB) to fit into requested memory, or `--kv-cache-memory=17659978240` (16.45 GiB) to fully utilize gpu memory. Current kv cache memory in use is 19.15 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=6319) (Worker_TP0_EP0 pid=6319) INFO 12-14 23:42:59 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn. [repeated 7x across cluster]
+(RayWorkerProc pid=357, ip=[node IP]) (Worker_TP6_EP6 pid=357) INFO 12-14 23:42:59 [extensible_kv_cache.py:710] Memory after warmup: 18.2 GiB free, 0.0 GiB committed to the KV cache, 2.75 GiB kept for transient activations (1.87 GiB allocated at peak, 2.75 GiB of torch reservation growth); 129045 KV cache blocks (14.05 GiB) fit within the requested 63.29 GiB. Torch may reserve up to 46.5 GiB. [repeated 7x across cluster]
+(RayWorkerProc pid=6319) (Worker_TP0_EP0 pid=6319) INFO 12-14 23:42:59 [extensible_kv_cache.py:546] Extended KV cache to 129045 blocks (14.05 GiB). [repeated 7x across cluster]
+(EngineCore pid=1514) INFO 12-14 23:43:32 [core.py:1749] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=1514) INFO 12-14 23:43:32 [core.py:1962] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=1514) INFO 12-14 23:43:32 [core.py:1993] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=1514) INFO 12-14 23:43:32 [core.py:1797] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=1178) INFO 12-14 23:43:32 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+(MainProcess pid=1178) WARNING 12-14 23:43:32 [utils.py:761] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=1178) WARNING 12-14 23:43:32 [utils.py:766] [shutdown] Process manager: force killing remaining process EngineCore pid 1514
+
+--- server stderr excerpts ---
+[2026-12-14 23:37:48,055 W 15 15] network_util.cc:296: Failed to determine local IP via external connectivity to: 8.8.8.8:53, [2001:4860:4860::8888]:53, falling back to hostname resolution
+/usr/local/lib/python3.14/dist-packages/ray/_private/worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
+(RayWorkerProc pid=356, ip=[node IP]) [transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+(RayWorkerProc pid=6319) [transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating. [repeated 7x across cluster]
+(RustFrontend pid=1515) INFO 12-14 23:43:02 [server/src/lib.rs:415] starting vLLM server model="DeepSeek-V4.1-Flash-1214"
+(RustFrontend pid=1515) INFO 12-14 23:43:03 [access_log.rs:47] HTTP response client=[node IP]:60494 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=97.177027ms
+(RustFrontend pid=1515) INFO 12-14 23:43:04 [access_log.rs:47] HTTP response client=[node IP]:60502 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=1.413836ms
+(RustFrontend pid=1515) INFO 12-14 23:43:04 [access_log.rs:47] HTTP response client=[node IP]:60518 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=344.402µs
+(RustFrontend pid=1515) INFO 12-14 23:43:05 [access_log.rs:47] HTTP response client=[node IP]:60524 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=357.173µs
+(RustFrontend pid=1515) INFO 12-14 23:43:05 [access_log.rs:47] HTTP response client=[node IP]:60528 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=305.688µs
+(RustFrontend pid=1515) INFO 12-14 23:43:06 [access_log.rs:47] HTTP response client=[node IP]:51084 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=601.218µs
+(RustFrontend pid=1515) INFO 12-14 23:43:07 [access_log.rs:47] HTTP response client=[node IP]:51100 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=1.238491232s
+(RustFrontend pid=1515) INFO 12-14 23:43:07 [access_log.rs:47] HTTP response client=[node IP]:51116 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=134.832729ms
+(RustFrontend pid=1515) INFO 12-14 23:43:07 [access_log.rs:47] HTTP response client=[node IP]:51124 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=293.017µs
+(RustFrontend pid=1515) INFO 12-14 23:43:08 [access_log.rs:47] HTTP response client=[node IP]:51136 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=458.11µs
+(RustFrontend pid=1515) INFO 12-14 23:43:08 [access_log.rs:47] HTTP response client=[node IP]:51144 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=200.652µs
+(RustFrontend pid=1515) INFO 12-14 23:43:08 [access_log.rs:47] HTTP response client=[node IP]:51154 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=209.144µs
+[transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+(RustFrontend pid=1515) INFO 12-14 23:43:12 [log_stats.rs:322] Avg prompt tput: 146.9 toks/s, Avg generation tput: 87.1 toks/s, Reqs Running: 0, Waiting: 0, Finished: 12 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 71.6%
+(RustFrontend pid=1515) INFO 12-14 23:43:12 [log_stats.rs:353] SpecDecoding metrics: Mean acceptance length: 2.11, Accepted throughput: 45.70 tokens/s, Drafted throughput: 123.61 tokens/s, Accepted: 457 tokens, Drafted: 1236 tokens, Verified: 1236 tokens, Per-position acceptance rate: 0.558, 0.323, 0.228, Avg Draft acceptance rate: 37.0%
+(RustFrontend pid=1515) INFO 12-14 23:43:14 [access_log.rs:47] HTTP response client=[node IP]:51166 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=1.167270037s
+[transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+(RustFrontend pid=1515) INFO 12-14 23:43:22 [log_stats.rs:322] Avg prompt tput: 3197.9 toks/s, Avg generation tput: 4.5 toks/s, Reqs Running: 0, Waiting: 0, Finished: 1 reqs, GPU KV cache used: 0.0%, Prefix cache hit rate: 0.0%
+(RustFrontend pid=1515) INFO 12-14 23:43:22 [log_stats.rs:353] SpecDecoding metrics: Mean acceptance length: 3.21, Accepted throughput: 3.10 tokens/s, Drafted throughput: 4.20 tokens/s, Accepted: 31 tokens, Drafted: 42 tokens, Verified: 42 tokens, Per-position acceptance rate: 0.857, 0.786, 0.571, Avg Draft acceptance rate: 73.8%
+(RustFrontend pid=1515) INFO 12-14 23:43:32 [log_stats.rs:322] Avg prompt tput: 0.0 toks/s, Avg generation tput: 0.0 toks/s, Reqs Running: 1, Waiting: 0, Finished: 0 reqs, GPU KV cache used: 5.6%, Prefix cache hit rate: 1.2%
+(RustFrontend pid=1515) INFO 12-14 23:43:32 [access_log.rs:47] HTTP response client=[node IP]:60928 method=POST uri="/v1/chat/completions" version=HTTP/1.1 status=200 latency=7.997715064s
+(RustFrontend pid=1515) INFO 12-14 23:43:32 [cmd/src/main.rs:82] received shutdown signal (SIGTERM), shutting down...
+(RustFrontend pid=1515) INFO 12-14 23:43:32 [client.rs:1256] shutting down engine-core client
+(RustFrontend pid=1515) INFO 12-14 23:43:32 [client.rs:1277] engine-core client shut down
+(RustFrontend pid=1515) WARNING 12-14 23:43:32  Could not delete unix socket at /tmp/81aeeb3c-dafa-44c4-9449-ff63aaa517eb: background task failed
+(RustFrontend pid=1515) WARNING 12-14 23:43:32  Could not delete unix socket at /tmp/8972988b-7384-4f67-b735-ec9d536f1522: background task failed
+srun: forcing job termination

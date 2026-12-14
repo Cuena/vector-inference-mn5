@@ -2,7 +2,7 @@
 
 Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
-**52 trials; 228 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+**55 trials; 236 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
 
 Coverage: locally archived structured results and known submissions, including older DeepSeek, Nemotron and GLM runs. Jobs without fetched results say **results not archived**, which is not a live queued/running status. Historical work recorded only in prose or external scratch is not automatically included.
 
@@ -16,6 +16,9 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 
 | Date | Model | Job / evidence | Status | GPUs | vLLM | Recipe | Notes |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2026-12-14 | DeepSeek-V4.1-Flash-1214 | [50138880](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
+| 2026-12-14 | DeepSeek-V4.1-Flash-1017 | [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
+| 2026-12-14 | DeepSeek-V4.1-Flash-1214 | [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-09 | DeepSeek-V4.1-Flash-1017 | [49919712](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/results.json) | failed | 8 | 0.35.0 | TP4/PP2 / marlin / off / cache on / bounded replay off | RuntimeError: Incomplete or failed benchmark requests: long-input-32k-r1 [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-09 | DeepSeek-V4.1-Flash-1017 | [49919006](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-topology-ab/results.json) | failed | 8 | 0.35.0 | TP4/PP2 / marlin / off / cache on | RuntimeError: Serving process exited with status 1 [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-09 | DeepSeek-V4.1-Flash-1017 | [49918623](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/serving-034-035-ab/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
@@ -75,6 +78,10 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | c1 / random | 1 | 3 | 1028–1036 / 512 | fixed | 164.22 (163.71–171.23) | 92.87 | 5.75 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | c4 / random | 4 | 3 | 1028–1036 / 512 | fixed | 436.59 (423.71–439.15) | 154.33 | 8.44 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | c16 / random | 16 | 3 | 1028–1036 / 512 | fixed | 978.24 (954.82–1007.56) | 165.87 | 14.48 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | long-generation / random | 1 | 3 | 1028 / 8192 | fixed | 297.54 (154.77–304.71) | 96.28 | 3.35 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [49919712](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/results.json) | fixed-c1 / random | 1 | 1 | 1028 / 512 | fixed | 123.36 (123.36–123.36) | 120.03 | 7.88 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | no (capacity/partial) |
 | [49919712](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/results.json) | fixed-c4 / random | 4 | 1 | 1028–1036 / 512 | fixed | 223.09 (223.09–223.09) | 278.17 | 17.43 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | no (capacity/partial) |
 | [49919712](../benchmarks/deepseek-v4.1-flash-1017/2026-12-09/no-dspark-no-replay-topology-ab/results.json) | fixed-c16 / random | 16 | 1 | 1028–1036 / 512 | fixed | 577.72 (577.72–577.72) | 558.33 | 26.61 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | no (capacity/partial) |
@@ -218,6 +225,17 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [48138777](../benchmarks/deepseek-v4.1-flash-1017/2026-10-27/job-48138777/summary.json) | random-32768-256-c1 / random | 1 | 1 | 32772 / 256 | fixed | 56.56 (56.56–56.56) | 2677.04 | 7.15 | ctx 262144; batch 4096; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [48138777](../benchmarks/deepseek-v4.1-flash-1017/2026-10-27/job-48138777/summary.json) | random-131072-256-c1 / random | 1 | 1 | 131076 / 256 | fixed | 19.13 (19.13–19.13) | 11515.58 | 7.28 | ctx 262144; batch 4096; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [48138777](../benchmarks/deepseek-v4.1-flash-1017/2026-10-27/job-48138777/summary.json) | capacity-261888-128-c1 / random | 1 | 1 | 261892 / 128 | fixed | 4.84 (4.84–4.84) | 25488.25 | 7.70 | ctx 262144; batch 4096; {"chat_template_kwargs":{"thinking":false}} | no (capacity/partial) |
+
+## DeepSeek-V4.1-Flash-1214
+
+Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
+
+| Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | c1 / random | 1 | 3 | 1028–1036 / 512 | fixed | 155.72 (151.94–158.58) | 91.98 | 6.01 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | c4 / random | 4 | 3 | 1028–1036 / 512 | fixed | 413.85 (400.55–415.63) | 153.70 | 8.81 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | c16 / random | 16 | 3 | 1028–1036 / 512 | fixed | 869.31 (867.49–877.43) | 164.40 | 15.58 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+| [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | long-generation / random | 1 | 3 | 1028 / 8192 | fixed | 312.47 (250.71–334.87) | 95.70 | 3.19 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 
 ## GLM-5.3
 
