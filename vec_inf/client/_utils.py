@@ -15,7 +15,7 @@ from typing import Any, Optional, Union, cast
 import requests  # type: ignore[import-untyped]
 import yaml  # type: ignore[import-untyped]
 
-from vec_inf.client._client_vars import MODEL_READY_SIGNATURE
+from vec_inf.client._client_vars import MODEL_READY_SIGNATURE, SERVING_CONFIG_FILENAME
 from vec_inf.client._exceptions import MissingRequiredFieldsError
 from vec_inf.client._slurm_vars import REQUIRED_ARGS
 from vec_inf.client.config import ModelConfig
@@ -60,6 +60,22 @@ def extract_sbatch_job_id(output: str) -> str | None:
     return match.group(1)
 
 
+def _slurm_log_path(job_name: str, job_id: str, log_type: str, log_dir: str) -> Path:
+    job_id = str(job_id)
+    if "+" in job_id:
+        main_job_id, het_job_id = job_id.split("+")
+        job_id = str(int(main_job_id) + int(het_job_id))
+    return Path(log_dir, f"{job_name}.{job_id}.{log_type}")
+
+
+def serving_config_path(job_name: str, job_id: str, log_dir: str) -> Path:
+    """Locate metadata for staged and legacy serving jobs."""
+    staged = Path(log_dir, SERVING_CONFIG_FILENAME)
+    if staged.is_file():
+        return staged
+    return _slurm_log_path(job_name, job_id, "json", log_dir)
+
+
 def read_slurm_log(
     slurm_job_name: str,
     slurm_job_id: str,
@@ -87,12 +103,13 @@ def read_slurm_log(
         - dict[str, str] for 'json' logs
         - str for error messages if file not found
     """
+    if slurm_log_type == "json":
+        file_path = serving_config_path(slurm_job_name, slurm_job_id, log_dir)
+    else:
+        file_path = _slurm_log_path(
+            slurm_job_name, slurm_job_id, slurm_log_type, log_dir
+        )
     try:
-        slurm_job_id = str(slurm_job_id)
-        if "+" in slurm_job_id:
-            main_job_id, het_job_id = slurm_job_id.split("+")
-            slurm_job_id = str(int(main_job_id) + int(het_job_id))
-        file_path = Path(log_dir, f"{slurm_job_name}.{slurm_job_id}.{slurm_log_type}")
         if slurm_log_type == "json":
             with file_path.open("r") as file:
                 json_content: dict[str, str] = json.load(file)
@@ -107,7 +124,7 @@ def read_slurm_log(
 def is_server_running(
     slurm_job_name: str, slurm_job_id: str, log_dir: str
 ) -> Union[str, ModelStatus, tuple[ModelStatus, str]]:
-    """Check if a model is ready to serve requests.
+    """Scan stderr for startup progress and fatal diagnostics.
 
     Parameters
     ----------
@@ -132,12 +149,7 @@ def is_server_running(
     # Patterns that indicate fatal errors (not just warnings)
     fatal_error_patterns = [
         "traceback",
-        "exception",
-        "fatal error",
-        "critical error",
-        "failed to",
-        "could not",
-        "unable to",
+        "exception:",
         "error:",
     ]
 
@@ -162,25 +174,20 @@ def is_server_running(
         # Check for ready signature first - if found, server is running
         if MODEL_READY_SIGNATURE in line:
             ready_signature_found = True
-            # Reaching application readiness proves that earlier broad error-pattern
-            # matches were not fatal. Continue scanning for errors after startup.
+            # Startup completed despite earlier diagnostics.
             fatal_error_line = None
             continue
 
         # Skip lines that match known non-fatal patterns.
-        if any(ignore_pattern in line_lower for ignore_pattern in ignore_patterns):
+        if re.search(r"\bwarn(?:ing)?\b", line_lower) or any(
+            ignore_pattern in line_lower for ignore_pattern in ignore_patterns
+        ):
             continue
 
-        # Check for fatal errors. A later ready signature clears candidates from
-        # startup, while a fatal line after readiness remains authoritative.
-        for pattern in fatal_error_patterns:
-            if pattern in line_lower:
-                # Additional check: skip if it's part of a warning message
-                # (warnings often contain "error:" but aren't fatal)
-                if "warning" in line_lower and "error:" in line_lower:
-                    continue
-                fatal_error_line = line.strip("\n")
-                break
+        if re.search(r"\b(?:ERROR|FATAL|CRITICAL)(?=[:\s\]])", line) or any(
+            pattern in line_lower for pattern in fatal_error_patterns
+        ):
+            fatal_error_line = line.rstrip("\n")
 
     # If we found a fatal error, mark as failed
     if fatal_error_line:

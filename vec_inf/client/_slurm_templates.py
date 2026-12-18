@@ -55,15 +55,12 @@ class LaunchCmdConfig(TypedDict):
 
     Parameters
     ----------
-    vllm : list[str]
-        Launch commands for vLLM inference server
     sglang : list[str]
         Launch commands for SGLang inference server
     sglang_multinode : list[str]
         Launch commands for multi-node SGLang inference server
     """
 
-    vllm: list[str]
     sglang: list[str]
     sglang_multinode: list[str]
 
@@ -117,7 +114,7 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
     ],
     "imports": "source {src_dir}/find_port.sh",
     "bind_path": f"export {CONTAINER_MODULE_NAME_UPPER}_BINDPATH=${CONTAINER_MODULE_NAME_UPPER}_BINDPATH,/dev,/tmp,{{work_dir}},{{work_dir}}/.vec-inf-cache:$HOME/.cache,{{work_dir}}/.vec-inf-cache:/cache,{{model_weights_path}}{{additional_binds}}",
-    "container_command": f"{CONTAINER_MODULE_NAME} exec --nv --cleanenv {{env_str}} --containall {{image_path}} \\",
+    "container_command": f"{CONTAINER_MODULE_NAME} exec --nv --cleanenv --no-eval --containall {{image_path}} \\",
     "activate_venv": "source {venv}/bin/activate",
     "server_setup": {
         "single_node": [
@@ -147,17 +144,14 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
             "if ! command -v ibv_devices >/dev/null 2>&1; then",
             '   echo "ibv_devices not found; forcing TCP. (No RDMA userland on host?)"',
             "   export NCCL_IB_DISABLE=1",
-            '   export NCCL_ENV_ARG="--env NCCL_IB_DISABLE=1"',
             "else",
             "   # Pick GID index based on link layer (IB vs RoCE)",
             '   if ibv_devinfo 2>/dev/null | grep -q "link_layer:.*Ethernet"; then',
             "       # RoCEv2 typically needs a nonzero GID index; 3 is common, try 2 if your fabric uses it",
             "       export NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-3}}",
-            '       export NCCL_ENV_ARG="--env NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-3}}"',
             "   else",
             "       # Native InfiniBand => GID 0",
             "       export NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-0}}",
-            '       export NCCL_ENV_ARG="--env NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-0}}"',
             "   fi",
             "fi",
             "\n# Ray head address",
@@ -193,17 +187,14 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
             "if ! command -v ibv_devices >/dev/null 2>&1; then",
             '   echo "ibv_devices not found; forcing TCP. (No RDMA userland on host?)"',
             "   export NCCL_IB_DISABLE=1",
-            '   export NCCL_ENV_ARG="--env NCCL_IB_DISABLE=1"',
             "else",
             "   # Pick GID index based on link layer (IB vs RoCE)",
             '   if ibv_devinfo 2>/dev/null | grep -q "link_layer:.*Ethernet"; then',
             "       # RoCEv2 typically needs a nonzero GID index; 3 is common, try 2 if your fabric uses it",
             "       export NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-3}}",
-            '       export NCCL_ENV_ARG="--env NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-3}}"',
             "   else",
             "       # Native InfiniBand => GID 0",
             "       export NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-0}}",
-            '       export NCCL_ENV_ARG="--env NCCL_IB_GID_INDEX=${{NCCL_IB_GID_INDEX:-0}}"',
             "   fi",
             "fi",
             "\n# Start Ray head node",
@@ -217,7 +208,6 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
             "export APPTAINERENV_RAY_ADDRESS=$ray_head",
             'echo "Starting HEAD at $head_node"',
             'srun --nodes=1 --ntasks=1 -w "$head_node" \\',
-            "    CONTAINER_PLACEHOLDER",
             '    bash -c "export VLLM_HOST_IP=$head_node_ip && export HOST_IP=$head_node_ip && \\',
             "    export RAY_NODE_IP_ADDRESS=$head_node_ip && export RAY_OVERRIDE_NODE_IP_ADDRESS=$head_node_ip && \\",
             '    ray start --head --node-ip-address="$head_node_ip" --port=$head_node_port \\',
@@ -231,7 +221,6 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
             '    node_ip=$(srun --nodes=1 --ntasks=1 -w "$node_i" hostname --ip-address)',
             '    echo "Node ip $node_ip"',
             '    srun --nodes=1 --ntasks=1 -w "$node_i" \\',
-            "        CONTAINER_PLACEHOLDER",
             '        bash -c "export VLLM_HOST_IP=$node_ip && export HOST_IP=$node_ip && \\',
             "        export RAY_NODE_IP_ADDRESS=$node_ip && export RAY_OVERRIDE_NODE_IP_ADDRESS=$node_ip && \\",
             '        ray start --address "$ray_head" \\',
@@ -245,7 +234,8 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
             'nodes=$(scontrol show hostnames "$SLURM_JOB_NODELIST")',
             "nodes_array=($nodes)",
             "head_node=${nodes_array[0]}",
-            "NCCL_PORT=$(find_available_port $head_node 8000 65535)",
+            "head_node_ip=$head_node",
+            "NCCL_PORT=$(find_available_port $head_node_ip 8000 65535)",
             'NCCL_INIT_ADDR="${head_node}:${NCCL_PORT}"',
             'echo "[INFO] NCCL_INIT_ADDR: $NCCL_INIT_ADDR"',
         ],
@@ -255,8 +245,7 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
         'server_address="http://${head_node_ip}:${server_port_number}/v1"',
     ],
     "write_to_json": [
-        '\njson_path="{log_dir}/{model_name}.$SLURM_JOB_ID/{model_name}.$SLURM_JOB_ID.json"',
-        'python3 - "$json_path" "$server_address" <<\'VEC_INF_JSON\'',
+        'python3 - "$json_path" "$server_address" <<\'VEC_INF_JSON\' || exit "$?"',
         "import json",
         "import os",
         "import sys",
@@ -264,6 +253,7 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
         'with open(path, encoding="utf-8") as source:',
         "    payload = json.load(source)",
         'payload["server_address"] = server_address',
+        'payload["slurm_job_id"] = os.environ["SLURM_JOB_ID"]',
         'temporary = path + ".tmp"',
         'with open(temporary, "w", encoding="utf-8") as destination:',
         "    json.dump(payload, destination, indent=4)",
@@ -272,12 +262,6 @@ SLURM_SCRIPT_TEMPLATE: SlurmScriptTemplate = {
         "VEC_INF_JSON",
     ],
     "launch_cmd": {
-        "vllm": [
-            "vllm serve {model_weights_path} \\",
-            "    --served-model-name {model_name} \\",
-            '    --host "$head_node_ip" \\',
-            "    --port $server_port_number \\",
-        ],
         "sglang": [
             f"{PYTHON_VERSION} -m sglang.launch_server \\",
             "    --model-path {model_weights_path} \\",
@@ -398,7 +382,7 @@ BATCH_MODEL_LAUNCH_SCRIPT_TEMPLATE: BatchModelLaunchScriptTemplate = {
         "os.replace(temporary, path)",
         "VEC_INF_JSON\n",
     ],
-    "container_command": f"{CONTAINER_MODULE_NAME} exec --nv --cleanenv --containall {{image_path}} \\",
+    "container_command": f"{CONTAINER_MODULE_NAME} exec --nv --cleanenv --no-eval --containall {{image_path}} \\",
     "launch_cmd": {
         "vllm": [
             "vllm serve {model_weights_path} \\",

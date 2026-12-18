@@ -145,6 +145,8 @@ class StatusResponse:
         Reason for pending state if applicable
     failed_reason : str, optional
         Reason for failure if applicable
+    json_file : str, optional
+        Path to the serving metadata
     """
 
     model_name: str
@@ -155,6 +157,7 @@ class StatusResponse:
     base_url: Optional[str] = None
     pending_reason: Optional[str] = None
     failed_reason: Optional[str] = None
+    json_file: Optional[str] = None
 
 
 @dataclass

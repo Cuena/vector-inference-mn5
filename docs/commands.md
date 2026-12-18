@@ -46,11 +46,17 @@ There is no team default model; experimental recipes also require
 `--experimental`.
 
 `launch` compares source fingerprints and automatically synchronizes pending
-repository changes before submission. Submission records the Slurm job
-immediately. Queue and server-start timeouts only stop local waiting; they never
-cancel the job. While waiting, the CLI prints only lifecycle changes rather than
-repeating every poll. Readiness is determined by the server health endpoint
-rather than a log-message match.
+repository changes before submission. The remote launcher creates a unique
+directory for the script, logs, and serving metadata before submission. Slurm
+assigns the job ID, and the batch script publishes the endpoint in
+`serving-config.json` as it starts. Existing job IDs can still be opened with
+`attach`.
+
+While waiting, the CLI reports lifecycle changes. HTTP 200 from `/health`
+marks the server ready even when stderr contains warnings. A refused
+connection during initialization keeps the wait active. Fatal startup
+diagnostics or a terminal Slurm state end the wait. Queue and server-start
+timeouts end local waiting while the submitted job continues.
 
 ## Tunnels
 
