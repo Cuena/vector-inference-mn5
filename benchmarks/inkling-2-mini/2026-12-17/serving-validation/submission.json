@@ -1,0 +1,112 @@
+{
+  "submitted": true,
+  "experiment": 5,
+  "label": "exp05-serving-validation",
+  "job_id": "50261255",
+  "model_name": "Inkling-2-Mini",
+  "run_id": "20261218T002622Z-inkling-serving-747785",
+  "suite_sha256": "d16e6194a7edffce2236e1d29b841f63e64dbf5d15af218f958426644daee979",
+  "validator_sha256": "147af5d69ec35e9dbe075eee65e73e78828116ef416a4095d99e43d4b4fd0d5e",
+  "config": {
+    "model_name": "Inkling-2-Mini",
+    "model_family": "Inkling-2",
+    "model_variant": "Mini-v0.35.0-TP1-DSpark7",
+    "model_type": "VLM",
+    "gpus_per_node": "1",
+    "num_nodes": "1",
+    "cpus_per_task": "20",
+    "vocab_size": "201024",
+    "work_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work",
+    "qos": "acc_debug",
+    "time": "00:25:00",
+    "partition": "acc",
+    "exclude": "",
+    "nodelist": "",
+    "bind": "/home/bsc/bsc070916",
+    "venv": "singularity",
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+    "log_dir": "/home/kike/.vec-inf-logs/Inkling-2",
+    "model_weights_parent_dir": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models",
+    "model_weights_dir_name": "Inkling-2-Mini",
+    "engine": "vllm",
+    "env": {
+      "HF_HUB_OFFLINE": "1",
+      "XDG_CACHE_HOME": "/cache",
+      "TMPDIR": "/tmp",
+      "TMP": "/tmp",
+      "TEMP": "/tmp",
+      "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+      "TRITON_CACHE_DIR": "/cache/triton",
+      "HUMMING_CACHE_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID",
+      "HUMMING_TMP_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp"
+    },
+    "unset_env_vars": "[]",
+    "engine_args": {
+      "--tensor-parallel-size": 1,
+      "--dtype": "bfloat16",
+      "--kv-cache-dtype": "auto",
+      "--gpu-memory-utilization": 0.9,
+      "--max-model-len": 131072,
+      "--enable-chunked-prefill": true,
+      "--max-num-batched-tokens": 8192,
+      "--max-num-seqs": 64,
+      "--no-enable-prefix-caching": true,
+      "--reasoning-parser": "inkling",
+      "--enable-auto-tool-choice": true,
+      "--tool-call-parser": "inkling",
+      "--speculative-config": "{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+    },
+    "account": "bsc70",
+    "config": "/home/kike/HPAI/repos/vector-inference-mn5/vec_inf/config/marenostrum5/experimental-models.yaml",
+    "gres": "gpu:1",
+    "model_weights_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/Inkling-2-Mini",
+    "src_dir": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf",
+    "benchmark": {
+      "run_id": "20261218T002622Z-inkling-serving-747785",
+      "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785",
+      "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/request.json",
+      "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/serving-config.json",
+      "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/validate_serving.py",
+      "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/results",
+      "experimental": true
+    },
+    "out_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/server-%j.out",
+    "err_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/server-%j.err",
+    "json_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/serving-config.json"
+  },
+  "request": {
+    "run_id": "20261218T002622Z-inkling-serving-747785",
+    "suite": {
+      "version": 1,
+      "name": "inkling-2-mini-serving-validation",
+      "repeats": 1,
+      "seed": 42,
+      "ready_timeout_seconds": 900,
+      "case_timeout_seconds": 300,
+      "run_timeout_seconds": 1200,
+      "client_threads": 1,
+      "reset_prefix_cache": false,
+      "args": {
+        "--dataset-name": "random",
+        "--random-input-len": 32,
+        "--random-output-len": 1,
+        "--num-prompts": 1,
+        "--max-concurrency": 1
+      },
+      "warmup": null,
+      "cases": [
+        {
+          "name": "serving-validation",
+          "args": {}
+        }
+      ]
+    },
+    "suite_sha256": "d16e6194a7edffce2236e1d29b841f63e64dbf5d15af218f958426644daee979",
+    "overrides": {
+      "time": "00:25:00"
+    },
+    "source_fingerprint": null
+  },
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/results",
+  "sbatch_script": "#!/bin/bash\n#SBATCH --job-name=inkling-serving-validation\n#SBATCH --partition=acc\n#SBATCH --account=bsc70\n#SBATCH --chdir=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work\n#SBATCH --qos=acc_debug\n#SBATCH --time=00:25:00\n#SBATCH --nodes=1\n#SBATCH --gres=gpu:1\n#SBATCH --cpus-per-task=20\n#SBATCH --output=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/server-%j.out\n#SBATCH --error=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/server-%j.err\n#SBATCH --ntasks=1\nset -eo pipefail\nbenchmark_cleanup() {\n    result=$?\n    trap - EXIT\n    for pid in $(jobs -pr); do kill -TERM \"$pid\" 2>/dev/null || true; done\n    exit \"$result\"\n}\ntrap benchmark_cleanup EXIT\ntrap 'exit 143' TERM\ntrap 'exit 130' INT\n\n\nmodule load singularity\nunset LD_PRELOAD\nunset SINGULARITYENV_LD_PRELOAD\nunset APPTAINERENV_LD_PRELOAD\nunset SINGULARITYENV_LD_LIBRARY_PATH\nunset APPTAINERENV_LD_LIBRARY_PATH\nmkdir -p \"/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/.vec-inf-cache\"\nexport SINGULARITY_BINDPATH=$SINGULARITY_BINDPATH,/dev,/tmp,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/.vec-inf-cache:$HOME/.cache,/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/.vec-inf-cache:/cache,/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/Inkling-2-Mini,/home/bsc/bsc070916\nsource /gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf/find_port.sh\n\n# Find available port\nhead_node_ip=$(hostname --ip-address)\nexport SINGULARITYENV_VLLM_HOST_IP=\"${VLLM_HOST_IP:-}\"\nexport APPTAINERENV_VLLM_HOST_IP=\"${VLLM_HOST_IP:-}\"\nexport SINGULARITYENV_HOST_IP=\"${HOST_IP:-}\"\nexport APPTAINERENV_HOST_IP=\"${HOST_IP:-}\"\nexport SINGULARITYENV_RAY_ADDRESS=\"${RAY_ADDRESS:-}\"\nexport APPTAINERENV_RAY_ADDRESS=\"${RAY_ADDRESS:-}\"\nexport SINGULARITYENV_RAY_NODE_IP_ADDRESS=\"${RAY_NODE_IP_ADDRESS:-}\"\nexport APPTAINERENV_RAY_NODE_IP_ADDRESS=\"${RAY_NODE_IP_ADDRESS:-}\"\nexport SINGULARITYENV_RAY_OVERRIDE_NODE_IP_ADDRESS=\"${RAY_OVERRIDE_NODE_IP_ADDRESS:-}\"\nexport APPTAINERENV_RAY_OVERRIDE_NODE_IP_ADDRESS=\"${RAY_OVERRIDE_NODE_IP_ADDRESS:-}\"\nexport SINGULARITYENV_NCCL_IB_DISABLE=\"${NCCL_IB_DISABLE:-}\"\nexport APPTAINERENV_NCCL_IB_DISABLE=\"${NCCL_IB_DISABLE:-}\"\nexport SINGULARITYENV_NCCL_IB_GID_INDEX=\"${NCCL_IB_GID_INDEX:-}\"\nexport APPTAINERENV_NCCL_IB_GID_INDEX=\"${NCCL_IB_GID_INDEX:-}\"\nexport SINGULARITYENV_NCCL_DEBUG=\"INFO\"\nexport APPTAINERENV_NCCL_DEBUG=\"INFO\"\nexport SINGULARITYENV_HF_HUB_OFFLINE=\"1\"\nexport APPTAINERENV_HF_HUB_OFFLINE=\"1\"\nexport SINGULARITYENV_XDG_CACHE_HOME=\"/cache\"\nexport APPTAINERENV_XDG_CACHE_HOME=\"/cache\"\nexport SINGULARITYENV_TMPDIR=\"/tmp\"\nexport APPTAINERENV_TMPDIR=\"/tmp\"\nexport SINGULARITYENV_TMP=\"/tmp\"\nexport APPTAINERENV_TMP=\"/tmp\"\nexport SINGULARITYENV_TEMP=\"/tmp\"\nexport APPTAINERENV_TEMP=\"/tmp\"\nexport SINGULARITYENV_TORCHINDUCTOR_CACHE_DIR=\"/cache/torchinductor\"\nexport APPTAINERENV_TORCHINDUCTOR_CACHE_DIR=\"/cache/torchinductor\"\nexport SINGULARITYENV_TRITON_CACHE_DIR=\"/cache/triton\"\nexport APPTAINERENV_TRITON_CACHE_DIR=\"/cache/triton\"\nexport SINGULARITYENV_HUMMING_CACHE_DIR=\"/tmp/vec-inf-humming-$SLURM_JOB_ID\"\nexport APPTAINERENV_HUMMING_CACHE_DIR=\"/tmp/vec-inf-humming-$SLURM_JOB_ID\"\nexport SINGULARITYENV_HUMMING_TMP_DIR=\"/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp\"\nexport APPTAINERENV_HUMMING_TMP_DIR=\"/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp\"\n\nserver_port_number=$(find_available_port $head_node_ip 8080 65535)\nserver_address=\"http://${head_node_ip}:${server_port_number}/v1\"\njson_path=/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/serving-config.json\npython3 - \"$json_path\" \"$server_address\" <<'VEC_INF_JSON' || exit \"$?\"\nimport json\nimport os\nimport sys\npath, server_address = sys.argv[1:]\nwith open(path, encoding=\"utf-8\") as source:\n    payload = json.load(source)\npayload[\"server_address\"] = server_address\npayload[\"slurm_job_id\"] = os.environ[\"SLURM_JOB_ID\"]\ntemporary = path + \".tmp\"\nwith open(temporary, \"w\", encoding=\"utf-8\") as destination:\n    json.dump(payload, destination, indent=4)\n    destination.write(\"\\n\")\nos.replace(temporary, path)\nVEC_INF_JSON\n\nexport SINGULARITYENV_VEC_INF_API_KEY=\"${VEC_INF_API_KEY:-}\"\nexport APPTAINERENV_VEC_INF_API_KEY=\"${VEC_INF_API_KEY:-}\"\nsingularity exec --nv --cleanenv --no-eval --containall /gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif \\\npython3 /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/validate_serving.py --request /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/request.json --config /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/serving-config.json --output /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T002622Z-inkling-serving-747785/results \\\n    --base-url \"http://${head_node_ip}:${server_port_number}\" \\\n    -- \\\nvllm serve /gpfs/scratch/bsc70/hpai/storage/projects/heka/models/Inkling-2-Mini \\\n    --served-model-name Inkling-2-Mini \\\n    --host \"$head_node_ip\" \\\n    --port \"$server_port_number\" \\\n    --tensor-parallel-size 1 \\\n    --dtype bfloat16 \\\n    --kv-cache-dtype auto \\\n    --gpu-memory-utilization 0.9 \\\n    --max-model-len 131072 \\\n    --enable-chunked-prefill \\\n    --max-num-batched-tokens 8192 \\\n    --max-num-seqs 64 \\\n    --no-enable-prefix-caching \\\n    --reasoning-parser inkling \\\n    --enable-auto-tool-choice \\\n    --tool-call-parser inkling \\\n    --speculative-config '{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}' \\\n    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+\"$VEC_INF_API_KEY\"}"
+}

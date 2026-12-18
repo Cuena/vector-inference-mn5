@@ -54,6 +54,8 @@ nav:
       - GLM 5.3: glm-5.3-notes.md
       - GLM 5.3 Flash: glm-5.3-flash-notes.md
       - Nemotron Super: nemotron-super-notes.md
+      - Inkling 2 Mini: inkling-2-mini-notes.md
+      - Mistral 5 NemoChonk: nemochonk-notes.md
   - Experiment history:
       - Serving and images: experiment-history.md
       - vLLM 0.34.0 upgrade: vllm-0.34.0-upgrade.md
