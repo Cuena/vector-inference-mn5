@@ -1,0 +1,2 @@
+vllm_args:
+  --speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"greedy"}'

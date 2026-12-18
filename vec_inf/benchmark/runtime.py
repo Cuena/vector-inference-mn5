@@ -146,7 +146,7 @@ def collect_provenance(
         config.get("model_weights_dir_name") or config["model_name"]
     )
     files = {}
-    for name in ("config.json", "tokenizer_config.json"):
+    for name in ("config.json", "tokenizer_config.json", "params.json", "tekken.json"):
         path = model_path / name
         if path.is_file():
             files[name] = digest(path)
@@ -169,17 +169,23 @@ def collect_provenance(
         if dataset := arguments.get("--dataset-path"):
             path = Path(str(dataset))
             datasets[str(path)] = digest(path) if path.is_file() else "not-a-local-file"
-    hardware = subprocess.run(
-        [
-            "nvidia-smi",
-            "--query-gpu=name,memory.total,driver_version,pci.bus_id",
-            "--format=csv",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
+    try:
+        hardware = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=name,memory.total,driver_version,pci.bus_id",
+                "--format=csv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        gpu_inventory = hardware.stdout.strip()
+        gpu_inventory_error = hardware.stderr.strip()
+    except OSError as exc:
+        gpu_inventory = ""
+        gpu_inventory_error = str(exc)
     return {
         "versions": versions,
         "checkpoint_path": str(model_path),
@@ -187,8 +193,8 @@ def collect_provenance(
         "checkpoint_revisions": sorted(revisions),
         "mounted_python_sha256": patches,
         "datasets_sha256": datasets,
-        "gpu_inventory": hardware.stdout.strip(),
-        "gpu_inventory_error": hardware.stderr.strip(),
+        "gpu_inventory": gpu_inventory,
+        "gpu_inventory_error": gpu_inventory_error,
         "runner_sha256": digest(Path(__file__)),
     }
 

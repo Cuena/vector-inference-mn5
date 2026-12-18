@@ -1,0 +1,45 @@
+# Stage the two prompt files under the Slurm work directory before submission.
+# See docs/inkling-2-mini-notes.md for the pinned SPEED-Bench source.
+version: 1
+name: inkling-2-mini-speed-bench
+repeats: 3
+seed: 42
+ready_timeout_seconds: 1500
+case_timeout_seconds: 480
+run_timeout_seconds: 3300
+args:
+  --dataset-name: custom
+  --dataset-path: benchmark-inputs/inkling-2-mini/throughput_1k.jsonl
+  --custom-output-len: 1024
+  --skip-chat-template: true
+  --no-oversample: true
+  --temperature: 0
+  --ignore-eos: true
+  --request-rate: inf
+  --extra-body: {chat_template_kwargs: {reasoning_effort: high}}
+warmup:
+  name: warmup
+  args:
+    --dataset-path: benchmark-inputs/inkling-2-mini/throughput_32k.jsonl
+    --custom-output-len: 128
+    --num-prompts: 4
+    --max-concurrency: 4
+cases:
+  - name: short-c1
+    args: {--num-prompts: 16, --max-concurrency: 1}
+  - name: short-c4
+    args: {--num-prompts: 32, --max-concurrency: 4}
+  - name: short-c16
+    args: {--num-prompts: 64, --max-concurrency: 16}
+  - name: long-c1
+    args:
+      --dataset-path: benchmark-inputs/inkling-2-mini/throughput_32k.jsonl
+      --custom-output-len: 4096
+      --num-prompts: 4
+      --max-concurrency: 1
+  - name: long-c4
+    args:
+      --dataset-path: benchmark-inputs/inkling-2-mini/throughput_32k.jsonl
+      --custom-output-len: 4096
+      --num-prompts: 8
+      --max-concurrency: 4

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from vec_inf.benchmark.spec import BenchmarkSuite, validate_overrides
+from vec_inf.client._client_vars import SERVING_CONFIG_FILENAME
 from vec_inf.client._helper import ModelLauncher
 from vec_inf.client._slurm_script_generator import SlurmScriptGenerator
 from vec_inf.client.config import ModelConfig
@@ -54,10 +55,6 @@ def prepare(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], st
     config = launcher._get_launch_params()
     if config["engine"] != "vllm" or model["model_type"] not in ("LLM", "VLM"):
         raise ValueError("Bench currently supports vLLM chat-generating models")
-    if any(value is False for value in config["engine_args"].values()):
-        raise ValueError(
-            "False serving flags are ambiguous; remove them or use explicit --no-* flags"
-        )
     managed = {"--model", "--host", "--port", "--served-model-name", "--api-key"}
     if managed.intersection(config["engine_args"]):
         raise ValueError(
@@ -69,13 +66,14 @@ def prepare(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], st
         "run_id": run_id,
         "run_dir": str(run_dir),
         "request_path": str(run_dir / "request.json"),
-        "config_path": str(run_dir / "serving-config.json"),
+        "config_path": str(run_dir / SERVING_CONFIG_FILENAME),
         "runner_path": str(run_dir / "runtime.py"),
         "results_dir": str(run_dir / "results"),
         "experimental": bool(payload.get("experimental")),
     }
     config["out_file"] = str(run_dir / "server-%j.out")
     config["err_file"] = str(run_dir / "server-%j.err")
+    config["json_file"] = config["benchmark"]["config_path"]
     request = {
         "run_id": run_id,
         "suite": suite.model_dump(),
@@ -103,7 +101,7 @@ def submit(payload: dict[str, Any]) -> dict[str, Any]:
         return result
     run_dir = Path(config["benchmark"]["run_dir"])
     run_dir.mkdir(parents=True, mode=0o700, exist_ok=False)
-    for name, value in (("request.json", request), ("serving-config.json", config)):
+    for name, value in (("request.json", request), (SERVING_CONFIG_FILENAME, config)):
         (run_dir / name).write_text(json.dumps(value, indent=2) + "\n")
     shutil.copyfile(Path(__file__).with_name("runtime.py"), run_dir / "runtime.py")
     script_path = run_dir / "benchmark.sbatch"

@@ -2,7 +2,7 @@
 
 Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
-**55 trials; 236 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+**60 trials; 263 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
 
 Coverage: locally archived structured results and known submissions, including older DeepSeek, Nemotron and GLM runs. Jobs without fetched results say **results not archived**, which is not a live queued/running status. Historical work recorded only in prose or external scratch is not automatically included.
 
@@ -16,6 +16,11 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 
 | Date | Model | Job / evidence | Status | GPUs | vLLM | Recipe | Notes |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2026-12-18 | Inkling-2-Mini | [50261255](../benchmarks/inkling-2-mini/2026-12-17/serving-validation/results.json) | failed | 1 | 0.35.0 | TP1 / auto / dspark:7 / cache off | RuntimeError: Serving validation failed: streamed_tool_roundtrip_effort_none, parallel_tool_roundtrips, retrieval_32k, retrieval_near_128k [model notes](inkling-2-mini-notes.md) |
+| 2026-12-18 | Inkling-2-Mini | [50260882](../benchmarks/inkling-2-mini/2026-12-17/exp04-dspark5-prob.results.json) | failed | 1 | 0.35.0 | TP1 / auto / dspark:5 / cache off | RuntimeError: Serving process exited with status 1 [model notes](inkling-2-mini-notes.md) |
+| 2026-12-18 | Inkling-2-Mini | [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | completed | 1 | 0.35.0 | TP1 / auto / dspark:7 / cache off | [model notes](inkling-2-mini-notes.md) |
+| 2026-12-18 | Inkling-2-Mini | [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | completed | 1 | 0.35.0 | TP1 / auto / off / cache off | [model notes](inkling-2-mini-notes.md) |
+| 2026-12-17 | Inkling-2-Mini | [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | completed | 1 | 0.35.0 | TP1 / auto / dspark:7 / cache off | [model notes](inkling-2-mini-notes.md) |
 | 2026-12-14 | DeepSeek-V4.1-Flash-1214 | [50138880](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/serving-validation/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-14 | DeepSeek-V4.1-Flash-1017 | [50137105](../benchmarks/deepseek-v4.1-flash-1017/2026-12-14/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-14 | DeepSeek-V4.1-Flash-1214 | [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
@@ -296,6 +301,40 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [48155574](../benchmarks/glm-5.3-flash/2026-10-27/results.json) | c4 / random | 4 | 3 | 1036 / 512 | fixed | 391.55 (369.39–394.77) | 176.19 | 9.69 | ctx 262144; batch 4096; {"chat_template_kwargs":{"reasoning_effort":"low","clear_thinking":true}} | yes |
 | [48155574](../benchmarks/glm-5.3-flash/2026-10-27/results.json) | c16 / random | 16 | 3 | 1036 / 512 | fixed | 865.49 (815.94–884.91) | 198.82 | 16.81 | ctx 262144; batch 4096; {"chat_template_kwargs":{"reasoning_effort":"low","clear_thinking":true}} | yes |
 | [48155574](../benchmarks/glm-5.3-flash/2026-10-27/results.json) | long-generation / random | 1 | 3 | 1036 / 2048 | fixed | 171.72 (158.66–189.79) | 154.87 | 5.75 | ctx 262144; batch 4096; {"chat_template_kwargs":{"reasoning_effort":"low","clear_thinking":true}} | yes |
+
+## Inkling-2-Mini
+
+Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
+
+| Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c1 / custom | 1 | 3 | 78–1789 / 512 | natural | 256.76 (250.18–267.92) | 102.27 | 3.78 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c4 / custom | 4 | 3 | 78–1789 / 512 | natural | 603.20 (597.32–605.18) | 137.71 | 5.85 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c16 / custom | 16 | 3 | 78–1789 / 512 | natural | 1347.00 (1328.67–1448.31) | 405.66 | 8.95 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | fixed-c1 / random | 1 | 3 | 1039 / 512 | fixed | 170.13 (159.85–187.48) | 82.28 | 5.26 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | fixed-c4 / random | 4 | 3 | 1039 / 512 | fixed | 434.98 (419.51–451.53) | 119.24 | 8.01 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | fixed-c16 / random | 16 | 3 | 1039 / 512 | fixed | 965.70 (904.48–1036.45) | 167.07 | 12.97 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | long-input-32k / random | 1 | 3 | 32783 / 512 | fixed | 118.29 (89.83–121.79) | 1709.18 | 5.17 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | long-generation / random | 1 | 3 | 1039 / 4096 | fixed | 247.64 (186.51–570.61) | 80.32 | 4.02 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | capacity-128k / random | 1 | 3 | 130063 / 128 | fixed | 11.18 (11.09–11.21) | 10425.81 | 8.30 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | no (capacity/partial) |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | tasks-c1 / custom | 1 | 3 | 78–1789 / 512 | natural | 131.78 (128.03–134.48) | 97.59 | 7.49 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | tasks-c4 / custom | 4 | 3 | 78–1789 / 512 | natural | 363.37 (349.50–366.22) | 221.26 | 10.67 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | tasks-c16 / custom | 16 | 3 | 78–1789 / 512 | natural | 844.16 (825.03–849.06) | 756.87 | 17.53 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | fixed-c1 / random | 1 | 3 | 1039 / 512 | fixed | 134.69 (128.14–134.84) | 79.21 | 7.29 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | fixed-c4 / random | 4 | 3 | 1039 / 512 | fixed | 369.03 (359.37–372.04) | 212.02 | 10.43 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | fixed-c16 / random | 16 | 3 | 1039 / 512 | fixed | 882.04 (839.70–884.08) | 686.88 | 16.90 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | long-input-32k / random | 1 | 3 | 32783 / 512 | fixed | 88.99 (82.67–89.09) | 1691.45 | 7.95 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | long-generation / random | 1 | 3 | 1039 / 4096 | fixed | 135.82 (128.96–135.89) | 79.76 | 7.34 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259588](../benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json) | capacity-128k / random | 1 | 3 | 130063 / 128 | fixed | 10.98 (10.95–11.02) | 10385.43 | 9.85 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | no (capacity/partial) |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | tasks-c1 / custom | 1 | 3 | 78–1789 / 512 | natural | 264.99 (257.93–276.41) | 101.83 | 3.67 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | tasks-c4 / custom | 4 | 3 | 78–1789 / 512 | natural | 607.88 (607.58–612.39) | 136.91 | 5.66 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | tasks-c16 / custom | 16 | 3 | 78–1789 / 512 | natural | 1374.32 (1323.96–1439.87) | 400.85 | 8.83 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | fixed-c1 / random | 1 | 3 | 1039 / 512 | fixed | 176.05 (165.45–193.97) | 82.01 | 5.09 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | fixed-c4 / random | 4 | 3 | 1039 / 512 | fixed | 428.11 (425.53–447.77) | 119.49 | 7.84 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | fixed-c16 / random | 16 | 3 | 1039 / 512 | fixed | 985.25 (960.45–1112.39) | 161.25 | 12.49 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | long-input-32k / random | 1 | 3 | 32783 / 512 | fixed | 120.33 (62.31–124.37) | 1701.48 | 5.02 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | long-generation / random | 1 | 3 | 1039 / 4096 | fixed | 256.43 (193.06–590.23) | 79.30 | 3.88 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
+| [50259016](../benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json) | capacity-128k / random | 1 | 3 | 130063 / 128 | fixed | 11.18 (11.13–11.24) | 10429.66 | 8.07 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | no (capacity/partial) |
 
 ## Kimi-K2.6
 

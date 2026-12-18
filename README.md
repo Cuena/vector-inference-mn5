@@ -55,8 +55,10 @@ the remote `.venv` is missing. Use `uv run vec-inf-mn5 sync` to deploy explicitl
 See the [serving catalog](docs/configuration.md#serving-catalog) for model names,
 resources and capabilities.
 
-Set `VEC_INF_API_KEY` before launch to protect the endpoint. Request clients must
-use the same key; the tool does not store it in local YAML or local job state.
+Export `VEC_INF_API_KEY` before launching a vLLM server or benchmark to enable
+bearer-token authentication on single-node and multi-node jobs. Request clients
+use the same key. The launcher passes it through the job environment and keeps
+it out of generated scripts, serving metadata, and local job state.
 The [request examples](examples/README.md) use the local tunnel and read this
 variable automatically.
 

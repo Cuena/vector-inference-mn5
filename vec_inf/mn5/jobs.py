@@ -9,6 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from threading import Event
 
+from vec_inf.client._client_vars import SLURM_FAILED_STATES
 from vec_inf.mn5.config import MN5Config
 from vec_inf.mn5.remote import CommandError, RemoteRunner, extract_json_object
 from vec_inf.mn5.state import JOB_ID_PATTERN, JobRecord, StateStore
@@ -16,16 +17,6 @@ from vec_inf.mn5.sync import RepositorySync
 
 
 ACTIVE_STATES = {"PENDING", "CONFIGURING", "RUNNING", "COMPLETING", "SUSPENDED"}
-FAILED_STATES = {
-    "BOOT_FAIL",
-    "CANCELLED",
-    "DEADLINE",
-    "FAILED",
-    "NODE_FAIL",
-    "OUT_OF_MEMORY",
-    "PREEMPTED",
-    "TIMEOUT",
-}
 
 
 class WaitCancelledError(Exception):
@@ -98,6 +89,7 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
         api_key = os.getenv("VEC_INF_API_KEY")
         if config_path:
             command.extend(["--config", config_path])
+        fingerprint = self.repository.local_fingerprint()
         result = self.remote.script(
             self.config.launch_target,
             self._core_script(command, api_key=api_key),
@@ -111,20 +103,26 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
             )
         log_dir_value = payload.get("log_dir")
         log_dir = str(log_dir_value) if log_dir_value else None
-        remote_json_path = None
-        if log_dir:
+        json_file = payload.get("json_file")
+        remote_json_path = str(json_file) if json_file else None
+        if not remote_json_path and log_dir:
             remote_json_path = (
                 f"{log_dir}/{model_name}.{job_id}/{model_name}.{job_id}.json"
             )
-        record = JobRecord(
-            job_id=job_id,
-            model_name=model_name,
-            remote_host=self.config.launch_target,
-            remote_log_dir=log_dir,
-            remote_json_path=remote_json_path,
-            source_fingerprint=self.repository.local_fingerprint(),
-        )
-        self.state.save(record)
+        try:
+            record = JobRecord(
+                job_id=job_id,
+                model_name=model_name,
+                remote_host=self.config.launch_target,
+                remote_log_dir=log_dir,
+                remote_json_path=remote_json_path,
+                source_fingerprint=fingerprint,
+            )
+            self.state.save(record)
+        except (OSError, ValueError) as exc:
+            raise CommandError(
+                f"Slurm accepted job {job_id}, but saving its local record failed: {exc}"
+            ) from exc
         return record
 
     def slurm_state(self, job_id: str) -> tuple[str, str | None]:
@@ -235,11 +233,11 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
         if record is None and payload:
             log_dir_value = payload.get("log_dir")
             remote_log_dir = str(log_dir_value) if log_dir_value else None
-            remote_json_path = None
-            if remote_log_dir:
-                remote_json_path = (
-                    f"{remote_log_dir}/{model_name}.{job_id}/{model_name}.{job_id}.json"
-                )
+            json_file = payload.get("json_file")
+            remote_json_path = str(json_file) if json_file else None
+            if not remote_json_path and remote_log_dir:
+                # Older status replies report StdOut's parent directly.
+                remote_json_path = f"{remote_log_dir}/{model_name}.{job_id}.json"
             record = JobRecord(
                 job_id=job_id,
                 model_name=model_name,
@@ -250,9 +248,9 @@ export VEC_INF_PROJECT_ROOT={shlex.quote(self.config.checkout)}
             )
             self.state.save(record)
 
-        if slurm_state in FAILED_STATES:
+        if slurm_state in SLURM_FAILED_STATES:
             server_state = "FAILED"
-        elif slurm_state in {"COMPLETED", "CANCELLED"}:
+        elif slurm_state == "COMPLETED":
             server_state = "STOPPED"
         elif reported_server:
             server_state = str(reported_server)

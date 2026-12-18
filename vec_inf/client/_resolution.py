@@ -223,16 +223,6 @@ class LaunchConfigResolver:
         params["log_dir"] = Path(params["log_dir"], params["model_family"]).expanduser()
         params["src_dir"] = SRC_DIR
 
-        params["out_file"] = (
-            f"{params['log_dir']}/{self.model_name}.%j/{self.model_name}.%j.out"
-        )
-        params["err_file"] = (
-            f"{params['log_dir']}/{self.model_name}.%j/{self.model_name}.%j.err"
-        )
-        params["json_file"] = (
-            f"{params['log_dir']}/{self.model_name}.$SLURM_JOB_ID/{self.model_name}.$SLURM_JOB_ID.json"
-        )
-
     def _apply_cluster_policies(self, params: dict[str, Any]) -> None:
         """Apply optional cluster-specific launch policies."""
         if CPU_PER_GPU is not None:

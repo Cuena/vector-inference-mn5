@@ -67,6 +67,7 @@ selects that catalog; it does not add its entries to the verified catalog.
 | Kimi-K2.6 | 16 / 4 | 120000 | vLLM 0.33.0, TP16/EP, Marlin, EAGLE3 | [Jobs 48872792/48873277](kimi-k2.6-notes.md); text only; draft weights required |
 | gpt-oss-120b-0109 | 4 / 1 | 65536 | vLLM 0.33.0, TP4, FP8 KV | [Job 48870020](gpt-oss-120b-notes.md); benchmarks used low reasoning effort |
 | GLM-5.3 | 16 / 4 | 65536 | vLLM 0.34.0, TP16/EP, FP8, MTP5, CG96, native IB | [Job 49517925](glm-5.3-notes.md); 64K capacity pass only (`answer_matches: false` on filler); benchmarks used low reasoning effort |
+| Inkling-2-Mini | 1 / 1 | 131072 | vLLM 0.35.0, TP1, BF16 KV, DSpark7 probabilistic, prefix cache off | [Jobs 50259016/50259588/50260323/50260882](inkling-2-mini-notes.md#mn5-benchmark-and-serving-validation-campaign-2026-12-1718) and [validation 50261255](inkling-2-mini-notes.md#serving-validation-job-50261255); passed temp=1.0 chat, multi-turn reasoning, streamed single/parallel tool calls, and image input; always emits reasoning tokens even at `reasoning_effort=none`; 128K capacity verified (exact 32K/128K retrieval truncated at `max_tokens=128`) |
 
 These profiles use Singularity on H100 compute allocations with a two-hour
 `acc_debug` wall time. Context settings and synthetic throughput are not general
@@ -93,6 +94,15 @@ not vLLM, model weights or Singularity images.
 SGLang container trials must set an explicit `image_path`; there is no verified
 site SGLang image. SGLang virtual environments use the profile's `venv` path.
 
+In `vllm_args` and `sglang_args`, a YAML Boolean `true` emits a bare flag and
+`false` omits it, leaving the engine default in effect. To pass a negative
+flag, set the engine's explicit `--no-*` option to `true`. Numeric and string
+values are passed as flag arguments.
+
+Profile `env` values can contain commas or spaces. Batch-shell variables such
+as `$SLURM_JOB_ID` expand at job startup. Both the serving container and Ray
+worker containers receive the resulting profile values.
+
 ## Deployment and state
 
 Synchronization deploys runtime source, patches, compilation configs, container
@@ -113,9 +123,11 @@ IDs and managed tunnels; it does not control the lifetime of Slurm jobs.
 
 ## Environment variables
 
-- `VEC_INF_API_KEY` optionally protects the server. Set it before submission and
-  in clients that call the endpoint. It is forwarded to the job but not stored
-  in local YAML or local job state.
+- `VEC_INF_API_KEY` enables vLLM bearer-token authentication for single-node
+  and multi-node serving and benchmarks. Export it before submission and
+  configure request clients to send the same key. The launcher passes it
+  through the job environment and keeps it out of generated scripts, serving
+  metadata, and local job state.
 - `XDG_STATE_HOME` optionally relocates local state as described above.
 
 The orchestration layer sets `VEC_INF_CONFIG_DIR` and `VEC_INF_PROJECT_ROOT`

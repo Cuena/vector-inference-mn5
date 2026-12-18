@@ -1,0 +1,8 @@
+50259588|Inkling-2-Mini-vec-inf|COMPLETED|0:0|00:22:47|2026-12-18T00:21:14|2026-12-18T00:44:01|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r3b14
+=== STARTUP ===
+(EngineCore pid=369) INFO 12-18 00:23:00 [model_runner.py:461] Model loading took 18.24 GiB memory and 46.207847 seconds
+(EngineCore pid=369) INFO 12-18 00:23:17 [gpu_worker.py:866] Available KV cache memory: 36.65 GiB
+(EngineCore pid=369) INFO 12-18 00:23:31 [model_runner.py:1247] Graph capturing finished in 5 secs, took 0.25 GiB
+(EngineCore pid=369) INFO 12-18 00:23:34 [kv_cache_utils.py:1218] GPU KV cache size: 241,734 tokens, Maximum concurrency for 131,072 tokens per request: 1.84x
+=== PREEMPTIONS ===
+0

@@ -1,0 +1,2 @@
+vllm_args:
+  --kv-cache-dtype: bfloat16

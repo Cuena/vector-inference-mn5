@@ -6,10 +6,13 @@ metrics collection, and model registry operations.
 
 import json
 import os
+import re
+import shlex
 import time
 import warnings
 from pathlib import Path
 from shutil import copy2
+from tempfile import mkdtemp
 from typing import Any, Optional, Union, cast
 from urllib.parse import urlparse, urlunparse
 
@@ -19,6 +22,8 @@ import vec_inf.client._utils as utils
 from vec_inf.client._client_vars import (
     BATCH_MODE_REQUIRED_MATCHING_ARGS,
     KEY_METRICS,
+    SERVING_CONFIG_FILENAME,
+    SLURM_FAILED_STATES,
     SRC_DIR,
     SUPPORTED_ENGINES,
 )
@@ -35,7 +40,6 @@ from vec_inf.client._slurm_script_generator import (
 )
 from vec_inf.client._slurm_vars import (
     CONTAINER_MODULE_NAME,
-    IMAGE_PATH,
 )
 from vec_inf.client.config import ModelConfig
 from vec_inf.client.models import (
@@ -146,17 +150,15 @@ class ModelLauncher(LaunchConfigResolver):
             f"not found at expected path '{model_weights_path}'"
         )
 
-    def _build_launch_command(self) -> str:
-        """Generate the slurm script and construct the launch command.
-
-        Returns
-        -------
-        str
-            Complete SLURM launch command
-        """
-        Path(self.params["log_dir"]).mkdir(parents=True, exist_ok=True)
-        self.slurm_script_path = SlurmScriptGenerator(self.params).write_to_log_dir()
-        return f"sbatch {self.slurm_script_path}"
+    def _submission_params(self, directory: Path) -> dict[str, Any]:
+        """Resolve Slurm output and metadata paths within one launch directory."""
+        return {
+            **self.params,
+            "log_dir": str(directory),
+            "out_file": str(directory / f"{self.model_name}.%j.out"),
+            "err_file": str(directory / f"{self.model_name}.%j.err"),
+            "json_file": str(directory / SERVING_CONFIG_FILENAME),
+        }
 
     def preview_launch(self) -> dict[str, Any]:
         """Preview resolved launch config and generated sbatch script.
@@ -169,10 +171,13 @@ class ModelLauncher(LaunchConfigResolver):
             - config: Fully resolved launch configuration
             - sbatch_script: Generated sbatch script content
         """
-        sbatch_script = SlurmScriptGenerator(self.params)._generate_script_content()
+        params = self._submission_params(
+            Path(self.params["log_dir"]) / f"{self.model_name}.preview"
+        )
+        sbatch_script = SlurmScriptGenerator(params)._generate_script_content()
         return {
             "model_name": self.model_name,
-            "config": self.params,
+            "config": params,
             "sbatch_script": sbatch_script,
         }
 
@@ -189,8 +194,20 @@ class ModelLauncher(LaunchConfigResolver):
         SlurmJobError
             If SLURM job submission fails
         """
-        # Build and execute the launch command
-        command_output, stderr = utils.run_bash_command(self._build_launch_command())
+        root = Path(self.params["log_dir"]).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        directory = Path(mkdtemp(prefix=f"{self.model_name}.", dir=root))
+        params = self._submission_params(directory)
+        script_path = SlurmScriptGenerator(params).write_to_log_dir()
+        self.slurm_script_path = script_path
+        # Preserve the resolved environment description in the saved config.
+        if params["venv"] == CONTAINER_MODULE_NAME:
+            params["venv"] = params["image_path"]
+        Path(params["json_file"]).write_text(json.dumps(params, indent=4) + "\n")
+
+        command_output, stderr = utils.run_bash_command(
+            shlex.join(["sbatch", str(script_path)])
+        )
 
         job_id = utils.extract_sbatch_job_id(command_output)
         if not job_id:
@@ -200,44 +217,17 @@ class ModelLauncher(LaunchConfigResolver):
                 f"Error: Could not parse SLURM job id from sbatch output: {command_output!r}"
             )
 
+        self.slurm_job_id = job_id
         if stderr:
             self._warn(
                 "sbatch returned stderr but job appears submitted. "
                 f"Continuing with job_id={job_id}. Stderr: {stderr}"
             )
 
-        self.slurm_job_id = job_id
-        self.params["slurm_job_id"] = self.slurm_job_id
-
-        # Create log directory and job json file, move slurm script to job log directory
-        job_log_dir = Path(
-            self.params["log_dir"], f"{self.model_name}.{self.slurm_job_id}"
-        )
-        job_log_dir.mkdir(parents=True, exist_ok=True)
-
-        job_json = Path(
-            job_log_dir,
-            f"{self.model_name}.{self.slurm_job_id}.json",
-        )
-        job_json.touch(exist_ok=True)
-
-        self.slurm_script_path.rename(
-            job_log_dir / f"{self.model_name}.{self.slurm_job_id}.sbatch"
-        )
-
-        # Replace venv with image path if using container
-        if self.params["venv"] == CONTAINER_MODULE_NAME:
-            self.params["venv"] = (
-                self.params.get("image_path") or IMAGE_PATH[self.params["engine"]]
-            )
-
-        with job_json.open("w") as file:
-            json.dump(self.params, file, indent=4)
-
         return LaunchResponse(
-            slurm_job_id=self.slurm_job_id,
+            slurm_job_id=job_id,
             model_name=self.model_name,
-            config=self.params,
+            config={**params, "slurm_job_id": job_id},
             raw_output=command_output,
         )
 
@@ -583,7 +573,9 @@ class ModelStatusMonitor:
         self.slurm_job_id = slurm_job_id
         self.output = self._get_raw_status_output()
         self.job_status = dict(
-            field.split("=", 1) for field in self.output.split() if "=" in field
+            field.rstrip().split("=", 1)
+            for field in re.split(r"\s+(?=[A-Za-z][A-Za-z0-9_]*=)", self.output)
+            if "=" in field
         )
         self.log_dir = self._get_log_dir()
         self.status_info = self._get_base_status_data()
@@ -649,33 +641,19 @@ class ModelStatusMonitor:
             base_url="UNAVAILABLE",
             pending_reason=None,
             failed_reason=None,
+            json_file=str(
+                utils.serving_config_path(job_name, self.slurm_job_id, self.log_dir)
+            ),
         )
 
     def _process_running_state(self) -> None:
         """Process RUNNING state using endpoint health as the readiness signal."""
-        server_status = utils.is_server_running(
-            self.status_info.model_name, self.slurm_job_id, self.log_dir
-        )
-
-        if isinstance(server_status, tuple):
-            self.status_info.server_status, self.status_info.failed_reason = (
-                server_status
-            )
-            return
-
-        base_url = utils.get_base_url(
-            self.status_info.model_name,
-            self.slurm_job_id,
-            self.log_dir,
-        )
-        if not base_url.startswith("http"):
-            self.status_info.server_status = ModelStatus.LAUNCHING
-            return
-
-        status, detail = utils.model_health_check(
-            self.status_info.model_name,
-            self.slurm_job_id,
-            self.log_dir,
+        job = (self.status_info.model_name, self.slurm_job_id, self.log_dir)
+        base_url = utils.get_base_url(*job)
+        status, detail = (
+            utils.model_health_check(*job)
+            if base_url.startswith(("http://", "https://"))
+            else (ModelStatus.LAUNCHING, base_url)
         )
         if status == ModelStatus.READY:
             self.status_info.base_url = base_url
@@ -683,15 +661,17 @@ class ModelStatusMonitor:
             self.status_info.failed_reason = None
             return
 
-        if isinstance(detail, int):
+        server_status = utils.is_server_running(*job)
+        if isinstance(server_status, tuple):
+            self.status_info.server_status, self.status_info.failed_reason = (
+                server_status
+            )
+        elif isinstance(detail, int):
             self.status_info.server_status = ModelStatus.FAILED
-            self.status_info.failed_reason = str(detail)
-            return
-
-        # Endpoint connection failures are normal while vLLM initializes. Fatal
-        # startup errors are still detected from logs above.
-        self.status_info.server_status = ModelStatus.LAUNCHING
-        self.status_info.failed_reason = None
+            self.status_info.failed_reason = f"/health returned HTTP {detail}"
+        else:
+            self.status_info.server_status = ModelStatus.LAUNCHING
+            self.status_info.failed_reason = None
 
     def _process_pending_state(self) -> None:
         """Process PENDING job state and update status information."""
@@ -713,6 +693,13 @@ class ModelStatusMonitor:
             self._process_pending_state()
         elif self.status_info.job_state == "RUNNING":
             self._process_running_state()
+        elif self.status_info.job_state in SLURM_FAILED_STATES:
+            diagnostic = utils.is_server_running(
+                self.status_info.model_name, self.slurm_job_id, self.log_dir
+            )
+            self.status_info.server_status = ModelStatus.FAILED
+            if isinstance(diagnostic, tuple):
+                _, self.status_info.failed_reason = diagnostic
 
         return self.status_info
 

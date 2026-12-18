@@ -1,0 +1,125 @@
+50260882|Inkling-2-Mini-vec-inf|FAILED|1:0|00:02:10|2026-12-18T01:15:37|2026-12-18T01:17:47|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r1b21
+=== ERR/OUT TAIL ===
+==> /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T000839Z-89c4e47e77fb/server-50260882.out <==
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     return func(*args, **kwargs)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/abstract.py", line 123, in __init__
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     self._init_executor()
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     self.driver_worker.load_model()
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu_worker.py", line 664, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 444, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     self.speculator.load_model(self.model)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 94, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     super().load_model(target_model)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py", line 267, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     super().load_model(target_model)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/speculator.py", line 308, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     self.model = self.load_draft_model(target_model, target_attn_layer_names)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/inkling2/speculator.py", line 45, in load_draft_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     model = load_dspark_model(target_model, self.vllm_config)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dspark/utils.py", line 129, in load_dspark_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     draft_model = get_model(
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         vllm_config=draft_vllm_config, model_config=draft_model_config
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     )
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/model_executor/model_loader/__init__.py", line 149, in get_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     return loader.load_model(
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]            ~~~~~~~~~~~~~~~~~^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         vllm_config=vllm_config, model_config=model_config, prefix=prefix
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     )
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ^
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     return func(*args, **kwargs)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 143, in load_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     model = self.create_model(
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         vllm_config=vllm_config,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         model_config=model_config,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         prefix=prefix,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     )
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 108, in create_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     model = initialize_model(
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         vllm_config=vllm_config,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         model_config=model_config,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]         prefix=prefix,
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     )
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     return func(*args, **kwargs)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/model_executor/model_loader/utils.py", line 107, in initialize_model
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]   File "/usr/local/lib/python3.14/dist-packages/vllm/models/inkling2/nvidia/dspark.py", line 469, in __init__
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     raise ValueError(
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     ...<2 lines>...
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808]     )
+(EngineCore pid=368) ERROR 12-18 01:17:42 [core.py:1808] ValueError: Inkling2 DSpark requires num_speculative_tokens = 7 (the checkpoint's block size - 1)
+(APIServer pid=190) INFO 12-18 01:17:43 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+
+==> /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T000839Z-89c4e47e77fb/server-50260882.err <==
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/async_llm.py", line 278, in from_vllm_config
+    return cls(
+        vllm_config=vllm_config,
+    ...<9 lines>...
+        client_index=client_index,
+    )
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/async_llm.py", line 206, in __init__
+    self.engine_core = EngineCoreClient.make_async_mp_client(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        vllm_config=vllm_config,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        renderer=renderer,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/core_client.py", line 184, in make_async_mp_client
+    return AsyncMPClient(
+        *client_args,
+        renderer=renderer,
+    )
+  File "/usr/local/lib/python3.14/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/core_client.py", line 1205, in __init__
+    super().__init__(
+    ~~~~~~~~~~~~~~~~^
+        asyncio_mode=True,
+        ^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        renderer=renderer,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/core_client.py", line 738, in __init__
+    with launch_core_engines(
+         ~~~~~~~~~~~~~~~~~~~^
+        vllm_config, executor_class, collect_stats, addresses
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as engine_launch:
+    ^
+  File "/usr/lib/python3.14/contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/utils.py", line 1410, in launch_core_engines
+    wait_for_engine_startup(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        handshake_socket,
+        ^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        launch,
+        ^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/engine/utils.py", line 1494, in wait_for_engine_startup
+    raise RuntimeError(
+    ...<8 lines>...
+    )
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
