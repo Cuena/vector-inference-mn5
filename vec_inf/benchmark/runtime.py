@@ -146,7 +146,7 @@ def collect_provenance(
         config.get("model_weights_dir_name") or config["model_name"]
     )
     files = {}
-    for name in ("config.json", "tokenizer_config.json"):
+    for name in ("config.json", "tokenizer_config.json", "params.json", "tekken.json"):
         path = model_path / name
         if path.is_file():
             files[name] = digest(path)

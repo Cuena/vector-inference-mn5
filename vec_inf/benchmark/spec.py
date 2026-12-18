@@ -178,6 +178,52 @@ def _validate_dataset(arguments: dict[str, Any]) -> None:
             )
 
 
+def _validate_family_reasoning(
+    family: Any, body: dict[str, Any], template: dict[str, Any]
+) -> None:
+    """Reject known ignored or invalid model-family reasoning settings."""
+    if family == "GLM-5.3":
+        if {"thinking", "enable_thinking"}.intersection(template):
+            raise ValueError(
+                "GLM-5.3 ignores thinking toggles; use chat_template_kwargs.reasoning_effort: low/high/max"
+            )
+        if "reasoning_effort" in template and template["reasoning_effort"] not in (
+            "low",
+            "high",
+            "max",
+        ):
+            raise ValueError(
+                "GLM-5.3 reasoning_effort must be low, high or max; other values silently become max"
+            )
+    elif family == "NVIDIA-Nemotron-3" and "thinking" in template:
+        raise ValueError(
+            "Nemotron uses chat_template_kwargs.enable_thinking, not thinking"
+        )
+    elif family == "DeepSeek-V4.1" and "reasoning_effort" in template:
+        effort = template["reasoning_effort"]
+        if not (
+            (type(effort) is int and 1 <= effort <= 100)
+            or (
+                isinstance(effort, str)
+                and effort in ("none", "low", "high", "xhigh", "max")
+            )
+        ):
+            raise ValueError(
+                "DeepSeek V4.1 reasoning_effort must be none/low/high/xhigh/max or an integer in [1, 100]"
+            )
+    elif family == "Mistral-5":
+        if template:
+            raise ValueError(
+                "Mistral-5 tokenizers reject chat_template_kwargs; pass top-level reasoning_effort (low/high/max) in --extra-body"
+            )
+        if "reasoning_effort" in body and body["reasoning_effort"] not in (
+            "low",
+            "high",
+            "max",
+        ):
+            raise ValueError("Mistral-5 reasoning_effort must be low, high or max")
+
+
 class BenchmarkCase(BaseModel):
     """One workload, using the installed vLLM CLI's own argument names."""
 
@@ -248,34 +294,7 @@ class BenchmarkSuite(BaseModel):
             template = _json_mapping(
                 body.get("chat_template_kwargs", {}), "chat_template_kwargs"
             )
-            family = config.get("model_family")
-            if family == "GLM-5.3":
-                if {"thinking", "enable_thinking"}.intersection(template):
-                    raise ValueError(
-                        "GLM-5.3 ignores thinking toggles; use chat_template_kwargs.reasoning_effort: low/high/max"
-                    )
-                if "reasoning_effort" in template and template[
-                    "reasoning_effort"
-                ] not in ("low", "high", "max"):
-                    raise ValueError(
-                        "GLM-5.3 reasoning_effort must be low, high or max; other values silently become max"
-                    )
-            elif family == "NVIDIA-Nemotron-3" and "thinking" in template:
-                raise ValueError(
-                    "Nemotron uses chat_template_kwargs.enable_thinking, not thinking"
-                )
-            elif family == "DeepSeek-V4.1" and "reasoning_effort" in template:
-                effort = template["reasoning_effort"]
-                if not (
-                    (type(effort) is int and 1 <= effort <= 100)
-                    or (
-                        isinstance(effort, str)
-                        and effort in ("none", "low", "high", "xhigh", "max")
-                    )
-                ):
-                    raise ValueError(
-                        "DeepSeek V4.1 reasoning_effort must be none/low/high/xhigh/max or an integer in [1, 100]"
-                    )
+            _validate_family_reasoning(config.get("model_family"), body, template)
             if context.isdecimal() and arguments["--dataset-name"] == "random":
                 input_len = arguments.get(
                     "--input-len", arguments.get("--random-input-len", 0)
@@ -333,10 +352,8 @@ def validate_overrides(payload: Any) -> dict[str, Any]:
         if name in payload and not isinstance(payload[name], dict):
             raise ValueError(f"{name} overrides must be a mapping")
     reserved = {"--model", "--served-model-name", "--host", "--port", "--api-key"}
-    for name, value in payload.get("vllm_args", {}).items():
+    for name in payload.get("vllm_args", {}):
         if not re.fullmatch(r"--[a-z][a-z0-9-]*", name) or name in reserved:
             raise ValueError(f"Serving argument is managed or invalid: {name}")
-        if value is False:
-            raise ValueError(f"Use null to remove {name}, or an explicit --no-* flag")
     json.dumps(payload, allow_nan=False)
     return payload

@@ -1,0 +1,151 @@
+Bootstrap: docker
+# Official v0.35.0 linux/amd64 runtime overlaid with Mistral's NemoChonk vLLM fork
+# (Hopper SM90 precompiled binaries), Ray, Run:ai streamer and benchmark extras.
+From: vllm/vllm-openai@sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2
+
+%labels
+    BaseImage vllm/vllm-openai:v0.35.0
+    RecipeVersion nemochonk-cu132-ray
+    VLLMForkRepo https://github.com/mistral/Mistral5-NemoChonk-Preview
+    VLLMForkCommit 16916ca8d880553d3fa46e40715654c1b6d2f2c3
+    VLLMPrecompiledWheelCommit 5443de9e975463966b139b7d0432f074b3f0cfc2
+    VLLMPrecompiledWheelVariant cu132
+    RayVersion 2.55.1
+    CUDAVariant cu132
+    CUDAUserspaceVersion 13.2.1
+    TorchCUDAVersion 13.0
+    BaseSourceDigest sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2
+    TargetDriverBranch R595
+
+%post
+    set -eu
+    mkdir -p /opt/vec-inf
+    if ! command -v git >/dev/null 2>&1; then
+        apt-get update
+        apt-get install -y --no-install-recommends git
+        rm -rf /var/lib/apt/lists/*
+    fi
+
+    # Record base distributions and pin core CUDA/Torch/kernel packages so the fork
+    # overlay does not silently drift the GPU runtime stack.
+    python3 - <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+
+root = Path('/opt/vec-inf')
+active = {dist.metadata['Name']: dist.version for dist in metadata.distributions()}
+(root / 'base-packages.json').write_text(json.dumps(active, sort_keys=True))
+
+pinned_prefixes = (
+    'torch',
+    'torchaudio',
+    'torchvision',
+    'triton',
+    'flashinfer-',
+    'humming-kernels',
+    'nvidia-',
+    'apache-tvm-ffi',
+    'tilelang',
+    'quack-kernels',
+    'tokenspeed-mla',
+    'transformers',
+)
+lines = []
+for name, version in sorted(active.items()):
+    lower = name.lower()
+    if any(lower == p or lower.startswith(p) for p in pinned_prefixes):
+        lines.append(f'{name}=={version}')
+(root / 'core-constraints.txt').write_text('\n'.join(lines) + '\n')
+PY
+
+    python3 -m pip install --no-cache-dir \
+        'setuptools>=78.1.1,<81.0.0' \
+        'setuptools-rust>=1.9.0,<1.14' \
+        'setuptools-scm>=8.0' \
+        'packaging>=24.2' \
+        wheel \
+        jinja2
+
+    rm -rf /opt/vllm-nemochonk
+    git init /opt/vllm-nemochonk
+    git -C /opt/vllm-nemochonk remote add origin https://github.com/mistral/Mistral5-NemoChonk-Preview.git
+    git -C /opt/vllm-nemochonk fetch --depth 1 origin 16916ca8d880553d3fa46e40715654c1b6d2f2c3
+    git -C /opt/vllm-nemochonk checkout --detach 16916ca8d880553d3fa46e40715654c1b6d2f2c3
+
+    # Hopper (SM90) uses Triton sparse-MQA + Humming MXFP4 kernels, so upstream
+    # precompiled binaries for the fork's base commit avoid a multi-hour CUDA build.
+    export VLLM_USE_PRECOMPILED=1
+    export VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2
+    export VLLM_PRECOMPILED_WHEEL_VARIANT=cu132
+    python3 -m pip install --no-cache-dir --no-build-isolation \
+        --constraint /opt/vec-inf/core-constraints.txt \
+        '/opt/vllm-nemochonk[runai,bench]' \
+        'mistral-common[image]>=2.0.0rc1' \
+        'ray[default]==2.55.1'
+
+    rm -rf /opt/vllm-nemochonk
+
+    python3 - <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+
+root = Path('/opt/vec-inf')
+before = json.loads((root / 'base-packages.json').read_text())
+must_stay_fixed = {
+    'torch',
+    'triton',
+    'flashinfer-python',
+    'humming-kernels',
+    'transformers',
+}
+changed = {
+    name: (before[name], metadata.version(name))
+    for name in must_stay_fixed
+    if name in before and metadata.version(name) != before[name]
+}
+assert not changed, f'Unexpected core runtime changes: {changed}'
+PY
+    python3 -m pip list --format=json > /opt/vec-inf/packages.json
+
+%environment
+    # Use Singularity --nv and the native R595 driver on allocated H100 nodes.
+    export VLLM_ENABLE_CUDA_COMPATIBILITY=0
+    unset VLLM_CUDA_COMPATIBILITY_PATH LD_PRELOAD
+    export PYTHONNOUSERSITE=1
+
+%test
+    set -eu
+    ray --version
+    vllm serve --help >/dev/null
+    vllm bench serve --help >/dev/null
+    python3 - <<'PY'
+import io
+import subprocess
+import sys
+
+import mistral_common
+import pandas
+import ray
+import torch
+import vllm
+from packaging.version import Version
+
+assert sys.version_info[:2] == (3, 14), sys.version
+assert ray.__version__ == '2.55.1', ray.__version__
+assert torch.version.cuda == '13.0', torch.version.cuda
+assert Version(mistral_common.__version__) >= Version('2.0.0rc1'), mistral_common.__version__
+nvcc = subprocess.check_output(['/usr/local/cuda/bin/nvcc', '--version'], text=True)
+assert 'release 13.2,' in nvcc, nvcc
+frame = pandas.read_json(io.StringIO('{"prompt":"ping","output":"pong"}\n'), lines=True)
+assert frame.iloc[0]['prompt'] == 'ping'
+print(
+    f'vLLM {vllm.__version__}, mistral_common {mistral_common.__version__}, '
+    f'Ray {ray.__version__}, Torch {torch.__version__}, CUDA {torch.version.cuda}'
+)
+print(nvcc)
+PY
+
+%runscript
+    exec vllm serve "$@"

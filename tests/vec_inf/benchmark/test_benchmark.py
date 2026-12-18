@@ -10,7 +10,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from vec_inf.benchmark.runtime import BenchmarkRun, build_command
+from vec_inf.benchmark.runtime import BenchmarkRun, build_command, collect_provenance
 from vec_inf.benchmark.spec import BenchmarkSuite, validate_overrides
 from vec_inf.client._slurm_script_generator import SlurmScriptGenerator
 from vec_inf.mn5.benchmark import BenchmarkManager
@@ -62,9 +62,9 @@ def test_suite_fingerprint_changes_with_sampling_and_requires_bounded_requests()
 
 
 def test_trial_overrides_keep_false_flags_explicit():
-    """Avoid the script generator's ambiguous Boolean-False rendering."""
-    with pytest.raises(ValueError, match="explicit --no"):
-        validate_overrides({"vllm_args": {"--enable-prefix-caching": False}})
+    """Keep false overrides so they can suppress inherited flags."""
+    overrides = {"vllm_args": {"--enable-prefix-caching": False}}
+    assert validate_overrides(overrides) == overrides
     assert validate_overrides({"vllm_args": {"--enable-prefix-caching": None}})
     with pytest.raises(ValueError, match="Unsupported trial"):
         validate_overrides({"model_weights_dir_name": "other-checkpoint"})
@@ -364,6 +364,7 @@ def test_case_override_cannot_discard_required_custom_chat_formatting():
         ("GLM-5.3", {"reasoning_effort": "none"}),
         ("NVIDIA-Nemotron-3", {"thinking": False}),
         ("DeepSeek-V4.1", {"reasoning_effort": 101}),
+        ("Mistral-5", {"reasoning_effort": "high"}),
     ],
 )
 def test_known_models_reject_ignored_or_invalid_reasoning_settings(family, template):
@@ -375,6 +376,40 @@ def test_known_models_reject_ignored_or_invalid_reasoning_settings(family, templ
         suite.validate_for_model(
             {"time": "02:00:00", "model_family": family, "engine_args": {}}
         )
+
+
+def test_mistral5_accepts_top_level_reasoning_effort_and_rejects_invalid_values():
+    """Accept top-level Mistral-5 reasoning_effort in low/high/max only."""
+    payload = suite_payload()
+    payload["args"]["--extra-body"] = {"reasoning_effort": "low"}
+    suite = BenchmarkSuite.model_validate(payload)
+    suite.validate_for_model(
+        {"time": "02:00:00", "model_family": "Mistral-5", "engine_args": {}}
+    )
+    payload["args"]["--extra-body"] = {"reasoning_effort": "none"}
+    suite = BenchmarkSuite.model_validate(payload)
+    with pytest.raises(ValueError, match="low, high or max"):
+        suite.validate_for_model(
+            {"time": "02:00:00", "model_family": "Mistral-5", "engine_args": {}}
+        )
+
+
+def test_provenance_hashes_mistral_consolidated_metadata(tmp_path):
+    """Hash params.json and tekken.json for Mistral consolidated checkpoints."""
+    model_dir = tmp_path / "NemoChonk-Nano-95B-A7B-Preview"
+    model_dir.mkdir()
+    (model_dir / "params.json").write_text('{"vocab_size":262144}\n')
+    (model_dir / "tekken.json").write_text('{"version":15}\n')
+    config = {
+        "model_name": "NemoChonk-Nano-95B-A7B-Preview",
+        "model_weights_parent_dir": str(tmp_path),
+        "model_weights_dir_name": "NemoChonk-Nano-95B-A7B-Preview",
+    }
+    provenance = collect_provenance(config, {"suite": suite_payload()})
+    assert set(provenance["checkpoint_metadata_sha256"]) == {
+        "params.json",
+        "tekken.json",
+    }
 
 
 def test_context_check_uses_generic_length_override_and_prefix():
