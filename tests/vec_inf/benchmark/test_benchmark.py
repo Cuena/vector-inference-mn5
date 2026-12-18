@@ -394,8 +394,12 @@ def test_mistral5_accepts_top_level_reasoning_effort_and_rejects_invalid_values(
         )
 
 
-def test_provenance_hashes_mistral_consolidated_metadata(tmp_path):
+def test_provenance_hashes_mistral_consolidated_metadata(tmp_path, monkeypatch):
     """Hash params.json and tekken.json for Mistral consolidated checkpoints."""
+    monkeypatch.setattr(
+        "vec_inf.benchmark.runtime.subprocess.run",
+        Mock(return_value=Mock(stdout="", stderr="")),
+    )
     model_dir = tmp_path / "NemoChonk-Nano-95B-A7B-Preview"
     model_dir.mkdir()
     (model_dir / "params.json").write_text('{"vocab_size":262144}\n')
