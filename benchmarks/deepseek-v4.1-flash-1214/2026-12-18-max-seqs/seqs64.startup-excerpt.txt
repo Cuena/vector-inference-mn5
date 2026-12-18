@@ -1,0 +1,15 @@
+50288221|DeepSeek-V4.1-Flash-1214-vec-inf|COMPLETED|0:0|00:18:40|2026-12-18T15:54:34|2026-12-18T16:13:14|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|as06r3b20,as06r5b06
+=== STARTUP ===
+[36m(RayWorkerProc pid=358, ip=10.2.106.134)[0m (Worker_TP7_EP7 pid=358) INFO 12-18 15:59:55 [model_runner.py:461] Model loading took 39.68 GiB memory and 191.292166 seconds
+[36m(RayWorkerProc pid=357, ip=10.2.106.134)[0m (Worker_TP6_EP6 pid=357) INFO 12-18 16:00:01 [model_runner.py:461] Model loading took 39.68 GiB memory and 196.694089 seconds
+[36m(RayWorkerProc pid=356, ip=10.2.106.134)[0m (Worker_TP5_EP5 pid=356) INFO 12-18 16:00:06 [model_runner.py:461] Model loading took 39.68 GiB memory and 201.789066 seconds
+[36m(RayWorkerProc pid=6549)[0m (Worker_TP3_EP3 pid=6549) INFO 12-18 16:00:23 [model_runner.py:461] Model loading took 39.68 GiB memory and 218.655801 seconds
+[36m(RayWorkerProc pid=6548)[0m (Worker_TP2_EP2 pid=6548) INFO 12-18 16:00:33 [model_runner.py:461] Model loading took 39.68 GiB memory and 228.934357 seconds
+[36m(RayWorkerProc pid=6550)[0m (Worker_TP1_EP1 pid=6550) INFO 12-18 16:00:36 [model_runner.py:461] Model loading took 39.68 GiB memory and 231.581002 seconds[32m [repeated 2x across cluster][0m
+[36m(RayWorkerProc pid=6551)[0m (Worker_TP0_EP0 pid=6551) INFO 12-18 16:00:53 [model_runner.py:461] Model loading took 39.68 GiB memory and 249.139816 seconds
+[36m(RayWorkerProc pid=355, ip=10.2.106.134)[0m (Worker_TP4_EP4 pid=355) INFO 12-18 16:01:03 [gpu_worker.py:866] Available KV cache memory: 19.1 GiB
+[36m(RayWorkerProc pid=6551)[0m (Worker_TP0_EP0 pid=6551) INFO 12-18 16:01:03 [gpu_worker.py:866] Available KV cache memory: 19.1 GiB
+[36m(RayWorkerProc pid=355, ip=10.2.106.134)[0m (Worker_TP4_EP4 pid=355) INFO 12-18 16:02:01 [model_runner.py:1247] Graph capturing finished in 28 secs, took 2.22 GiB
+(EngineCore pid=1741) INFO 12-18 16:02:02 [kv_cache_utils.py:1218] GPU KV cache size: 3,715,388 tokens, Maximum concurrency for 262,144 tokens per request: 14.17x
+=== PREEMPTIONS ===
+0
