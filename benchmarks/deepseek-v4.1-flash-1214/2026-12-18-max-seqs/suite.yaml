@@ -1,0 +1,39 @@
+# Concurrency scaling suite for DeepSeek-V4.1-Flash-1214 at 262,144-token context.
+# Measures C1/C16/C32/C64/C128/C256 throughput & latency plus full 262K capacity.
+version: 1
+name: deepseek-1214-concurrency-262k
+repeats: 2
+seed: 42
+ready_timeout_seconds: 1500
+case_timeout_seconds: 600
+run_timeout_seconds: 3000
+client_threads: 4
+reset_prefix_cache: false
+args:
+  --dataset-name: random
+  --random-input-len: 1024
+  --random-output-len: 512
+  --random-range-ratio: 0
+  --random-prefix-len: 0
+  --temperature: 0
+  --ignore-eos: true
+  --request-rate: inf
+  --extra-body: {chat_template_kwargs: {thinking: false}}
+warmup:
+  name: warmup
+  args: {--num-prompts: 16, --max-concurrency: 16, --random-output-len: 128}
+cases:
+  - name: c1
+    args: {--num-prompts: 8, --max-concurrency: 1}
+  - name: c16
+    args: {--num-prompts: 32, --max-concurrency: 16}
+  - name: c32
+    args: {--num-prompts: 64, --max-concurrency: 32}
+  - name: c64
+    args: {--num-prompts: 128, --max-concurrency: 64}
+  - name: c128
+    args: {--num-prompts: 256, --max-concurrency: 128}
+  - name: c256
+    args: {--num-prompts: 256, --max-concurrency: 256}
+  - name: capacity-262k
+    args: {--num-prompts: 1, --max-concurrency: 1, --random-input-len: 261888, --random-output-len: 128}
