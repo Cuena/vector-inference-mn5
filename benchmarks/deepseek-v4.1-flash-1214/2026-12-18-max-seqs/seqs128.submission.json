@@ -1,0 +1,12 @@
+{
+  "run": 3,
+  "label": "seqs128",
+  "max_num_seqs": 128,
+  "job_id": "50289167",
+  "model_name": "DeepSeek-V4.1-Flash-1214",
+  "run_id": "20261218T151549Z-979ff0cdba1c",
+  "suite": "examples/benchmarks/deepseek-concurrency.yaml",
+  "suite_sha256": "d502ccd96bc15aa1a76bed17d1fea41988262b6489845c3a027a5cd4cf17e421",
+  "overrides": "vec_inf/config/marenostrum5/trials/vllm-0.35.0/deepseek-1214-seqs128.yaml",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261218T151549Z-979ff0cdba1c/results"
+}

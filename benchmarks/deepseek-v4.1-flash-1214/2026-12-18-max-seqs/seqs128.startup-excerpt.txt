@@ -1,0 +1,15 @@
+50289167|DeepSeek-V4.1-Flash-1214-vec-inf|COMPLETED|0:0|00:17:34|2026-12-18T16:28:16|2026-12-18T16:45:50|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2|as07r1b[31-32]
+=== STARTUP ===
+[36m(RayWorkerProc pid=359, ip=10.2.107.32)[0m (Worker_TP6_EP6 pid=359) INFO 12-18 16:33:30 [model_runner.py:461] Model loading took 39.69 GiB memory and 183.502994 seconds
+[36m(RayWorkerProc pid=357, ip=10.2.107.32)[0m (Worker_TP5_EP5 pid=357) INFO 12-18 16:33:35 [model_runner.py:461] Model loading took 39.69 GiB memory and 188.480626 seconds[32m [repeated 2x across cluster][0m
+[36m(RayWorkerProc pid=6554)[0m (Worker_TP3_EP3 pid=6554) INFO 12-18 16:33:37 [model_runner.py:461] Model loading took 39.69 GiB memory and 191.086530 seconds
+[36m(RayWorkerProc pid=6552)[0m (Worker_TP2_EP2 pid=6552) INFO 12-18 16:33:46 [model_runner.py:461] Model loading took 39.69 GiB memory and 199.951038 seconds
+[36m(RayWorkerProc pid=358, ip=10.2.107.32)[0m (Worker_TP4_EP4 pid=358) INFO 12-18 16:33:58 [model_runner.py:461] Model loading took 39.69 GiB memory and 212.211430 seconds
+[36m(RayWorkerProc pid=6553)[0m (Worker_TP1_EP1 pid=6553) INFO 12-18 16:34:13 [model_runner.py:461] Model loading took 39.69 GiB memory and 226.936087 seconds
+[36m(RayWorkerProc pid=6551)[0m (Worker_TP0_EP0 pid=6551) INFO 12-18 16:34:27 [model_runner.py:461] Model loading took 39.69 GiB memory and 241.189254 seconds
+[36m(RayWorkerProc pid=358, ip=10.2.107.32)[0m (Worker_TP4_EP4 pid=358) INFO 12-18 16:34:38 [gpu_worker.py:866] Available KV cache memory: 19.04 GiB
+[36m(RayWorkerProc pid=6551)[0m (Worker_TP0_EP0 pid=6551) INFO 12-18 16:34:38 [gpu_worker.py:866] Available KV cache memory: 19.04 GiB
+[36m(RayWorkerProc pid=357, ip=10.2.107.32)[0m (Worker_TP5_EP5 pid=357) INFO 12-18 16:35:37 [model_runner.py:1247] Graph capturing finished in 31 secs, took 2.77 GiB
+(EngineCore pid=1744) INFO 12-18 16:35:38 [kv_cache_utils.py:1218] GPU KV cache size: 3,669,156 tokens, Maximum concurrency for 262,144 tokens per request: 14.00x
+=== PREEMPTIONS ===
+0

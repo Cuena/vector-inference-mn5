@@ -18,6 +18,10 @@ recipes. The original runs inherited the Flash-1017 serving flags from the
 | `deepseek-1017-tp4-pp2.yaml` | `DeepSeek-V4.1-Flash-1017` | FAILED 49917751. The stock 0.35.0 GPU runner rejects DeepSeek V4.1 DSpark with PP. The allocation ended before benchmarking. |
 | `deepseek-1017-fp8kv.yaml` | `DeepSeek-V4.1-Flash-1017` | COMPLETED 49900709. Both the explicit override and the 0.35 Marlin control 49894947 used `fp8_ds_mla` and reported 4,108,875 KV tokens. The trial's median 32K throughput fell 16.2%. Retain the default KV setting. See the [result and limitations](../../../../../docs/deepseek-v4.1-notes.md#experiment-plan-and-explicit-fp8-kv-trial-job-49900709). |
 | `deepseek-1017-megamoe.yaml` | `DeepSeek-V4.1-Flash-1017` | CANCELLED 49898613 after `deep_gemm_mega_moe` failed at startup during cross-node symmetric-memory rendezvous. The allocation produced no performance data. |
+| `deepseek-1214-seqs16-control.yaml` | `DeepSeek-V4.1-Flash-1214` | COMPLETED 50287212. Control (`--max-num-seqs 16`) for the 262K concurrency sweep: 948.54 tok/s at C128, 4,108,875 KV tokens (15.67× @ 262K). |
+| `deepseek-1214-seqs64.yaml` | `DeepSeek-V4.1-Flash-1214` | COMPLETED 50288221. `--max-num-seqs 64`: 1,905.20 tok/s at C64 (2.07×), 2,063.00 at C128 (2.17×), 3,715,388 KV tokens (14.17× @ 262K). |
+| `deepseek-1214-seqs128.yaml` | `DeepSeek-V4.1-Flash-1214` | COMPLETED 50289167. `--max-num-seqs 128` (promoted default): 2,618.79 tok/s at C128 (2.76×), 421.8 ms TTFT, 3,669,156 KV tokens (14.00× @ 262K), 0 preemptions. |
+| `deepseek-1214-seqs256.yaml` | `DeepSeek-V4.1-Flash-1214` | COMPLETED 50290138. `--max-num-seqs 256`: 2,700.34 tok/s at C256 (+4.1% vs 128), 3,408,731 KV tokens (13.00× @ 262K), but TPOT nearly doubled (38.3 → 69.6 ms) past the 512-token CUDA graph cap. |
 
 The [MegaMoE trial notes](../../../../../docs/deepseek-v4.1-notes.md#moe-backend-trial-with-deepgemm-megamoe-on-035-job-49898613)
 document the startup failure and why the untested FlashInfer MoE-EP variants

@@ -2202,3 +2202,64 @@ Flash-1017, which remains available for reproducibility. Flash-1214 passed
 all six serving checks. The matched benchmark shows a 5.2–11.1% reduction
 in median short-workload output throughput and an uncertain 5.0% gain in
 median long-generation throughput across the two node pairs.
+
+## Flash-1214 `--max-num-seqs` scaling at 262K context (2026-12-18)
+
+To determine how many concurrent sequences `DeepSeek-V4.1-Flash-1214` can serve
+at the same **262,144-token** context cap on 2× MN5 nodes (8× H100 64 GB,
+`vllm_openai_0.35.0-cu132-ray.sif`), we ran a four-job single-variable sweep
+over `--max-num-seqs` (`16`, `64`, `128`, `256`) using the matched concurrency
+suite `examples/benchmarks/deepseek-concurrency.yaml` (suite SHA256
+`d502ccd96bc15aa1a76bed17d1fea41988262b6489845c3a027a5cd4cf17e421`: 2 repeats
+each of C1/C16/C32/C64/C128/C256 at 1,024 in / 512 out + `capacity-262k` at
+261,888 in / 128 out, `thinking: false`, `temperature: 0`, `--ignore-eos`).
+
+### Job and memory summary (10.43 GPU-hours total)
+
+| `--max-num-seqs` | Job ID | Slurm / runtime | Elapsed | Nodes | CUDA graph pool | Available KV / KV tokens (262K mult) | Preemptions | Evidence |
+| ---: | --- | --- | ---: | --- | ---: | --- | ---: | --- |
+| 16 (control) | `50287212` | `COMPLETED` (`0:0`) | 25m 01s | `as02r2b[30,32]` | 0.96 GiB | 19.13 GiB / 4,108,875 (15.67×) | 0 | [results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs16-control.results.json) · [startup](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs16-control.startup-excerpt.txt) |
+| 64 | `50288221` | `COMPLETED` (`0:0`) | 18m 40s | `as06r3b20,as06r5b06` | 2.22 GiB | 19.10 GiB / 3,715,388 (14.17×) | 0 | [results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs64.results.json) · [startup](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs64.startup-excerpt.txt) |
+| **128** | `50289167` | `COMPLETED` (`0:0`) | 17m 34s | `as07r1b[31-32]` | **2.77 GiB** | **19.04 GiB / 3,669,156 (14.00×)** | **0** | [results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs128.results.json) · [startup](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs128.startup-excerpt.txt) |
+| 256 | `50290138` | `COMPLETED` (`0:0`) | 16m 59s | `as01r3b[13,16]` | 2.75 GiB | 18.47 GiB / 3,408,731 (13.00×) | 0 | [results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) · [startup](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.startup-excerpt.txt) |
+
+All four jobs loaded `39.68–39.69 GiB/GPU` weights, passed all 15 cases
+(including `capacity-262k`), and recorded `0` preemptions
+([accounting.txt](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/accounting.txt)).
+
+### Matched throughput and latency (medians across 2 repeats)
+
+| Case | `seqs=16` tok/s | `seqs=64` tok/s | **`seqs=128` tok/s** | `seqs=256` tok/s | `128 / 16` | p50 TTFT ms (`16 → 64 → 128 → 256`) | p50 TPOT ms (`16 → 64 → 128 → 256`) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `c1` | 149.92 | 169.10 | **163.07** | 175.86 | 1.09× | 89.1 → 92.6 → **85.2** → 88.6 | 6.59 → 5.58 → **5.79** → 5.41 |
+| `c16` | 872.86 | 901.82 | **915.82** | 897.18 | 1.05× | 230.7 → 174.7 → **181.7** → 171.9 | 15.02 → 14.43 → **14.44** → 14.00 |
+| `c32` | 893.53 | 1,311.53 | **1,311.89** | 1,363.11 | 1.47× | 8,597.8 → 205.0 → **218.7** → 227.8 | 16.04 → 20.03 → **19.41** → 19.02 |
+| `c64` | 918.57 | 1,905.20 | **1,929.97** | 1,945.09 | 2.10× | 25,058.6 → 360.3 → **314.1** → 323.7 | 16.48 → 26.60 → **26.01** → 26.16 |
+| `c128` | 948.54 | 2,063.00 | **2,618.79** | 2,666.14 | **2.76×** | 58,290.6 → 14,639.4 → **421.8** → 431.3 | 15.69 → 27.41 → **38.44** → 37.66 |
+| `c256` | 931.32 | 1,956.78 | **2,594.93** | 2,700.34 | **2.79×** | 65,472.7 → 24,555.2 → **9,870.7** → 5,403.8 | 16.20 → 28.02 → **38.31** → 69.60 |
+| `capacity-262k` | 13.47 | 13.56 | **13.48** | 13.62 | 1.00× | 8,543.9 → 8,533.1 → **8,519.0** → 8,513.1 | 7.52 → 6.85 → **7.67** → 6.96 |
+
+### Analysis and decision
+
+- **Why `128` is the physical knee:** With DSpark3 (`next_n = 4`), vLLM's
+  default `max_cudagraph_capture_size = 512` covers up to
+  `max_decode_cudagraph_capture_requests = 128` (`512 / 4`). Raising
+  `--max-num-seqs` from `16` to `128` delivers **2.76× throughput at C128**
+  (`2,618.79` vs `948.54 tok/s`), **138× lower TTFT at C128** (`421.8 ms` vs
+  `58.3 s`), **zero low-concurrency regression**, and keeps **14.00× full-262K
+  KV capacity** (`3,669,156` tokens, −10.7% vs `16`).
+- **Why `256` hits diminishing returns:** Going from `128` to `256` still fits
+  cleanly at 262K (`3,408,731` KV tokens = `13.00× @ 262K`, `0` preemptions),
+  but exceeds the 512-token full decode CUDA-graph cap. That yields only
+  **+4.1% throughput at C256** (`2,594.93 → 2,700.34 tok/s`) while **p50 TPOT
+  nearly doubles (`38.31 → 69.60 ms`)**.
+- **Decision:** Raise `DeepSeek-V4.1-Flash-1214`'s verified default
+  `--max-num-seqs` in `vec_inf/config/marenostrum5/models.yaml` from `16` to
+  **`128`** (matching the upstream recipe and vLLM's full decode CUDA-graph
+  ceiling). Keep `256` available via
+  `vec_inf/config/marenostrum5/trials/vllm-0.35.0/deepseek-1214-seqs256.yaml`
+  for batch workloads that tolerate ~70 ms TPOT.
+- **Limitations:** Tested on 1,024-in / 512-out synthetic prompts (`thinking:
+  false`) plus a single-request 262K capacity check across different node pairs.
+  Simultaneous multi-request 32K–262K workloads remain bounded by the 3.67M KV
+  token pool (~14 simultaneous 262K requests or ~112 simultaneous 32K requests).
