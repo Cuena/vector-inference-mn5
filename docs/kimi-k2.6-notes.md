@@ -253,3 +253,31 @@ assumed every extra bind was a Python patch; it now also checks unchanged
 absolute read-only checkpoint binds, while retaining the patch-path/file checks.
 Ruff passed for the touched test. Other four profile mappings match the saved
 pre-promotion snapshot. No benchmark-only dependency mount is promoted.
+
+## Experimental vision profile (2026-12-23)
+
+Added `Kimi-K2.6-Vision` to
+`vec_inf/config/marenostrum5/experimental-models.yaml`. It mirrors the verified
+vLLM 0.33.0 `Kimi-K2.6` profile exactly—same checkpoint, image, TP16/EP,
+Marlin, 120000 context, 0.8 memory fraction, lazy loading, prefix caching and
+EAGLE3 draft—except `model_type: VLM` and the removed `--language-model-only`
+so the vision encoder is active.
+
+The older experimental `Kimi-K2.6-Video` entry uses the vLLM 0.26 image, eager
+loading, no EAGLE3 and the `kimi_multi.yaml` compilation config; it validates
+image/video handling only on that older stack, not on the verified v0.33.0
+serving configuration.
+
+- **No GPU validation:** no Slurm job was submitted; the verified `Kimi-K2.6`
+  entry is unchanged and remains text-only in `models.yaml`.
+- **VRAM caveat:** the vision tower and video/image chunks compete with the
+  120000-token KV cache, 0.8 memory fraction and EAGLE3 draft. Re-profile on
+  MN5; if capacity is tight, lower `--max-model-len` or drop the speculative
+  draft before comparing vision serving.
+- **Media flags:** Kimi uses `vision_chunk` internally, so do not add
+  modality-specific `--limit-mm-per-prompt` settings. Video-URL serving may
+  additionally need `VLLM_VIDEO_FETCH_TIMEOUT: "120"` (as in
+  `Kimi-K2.6-Video`). Multimodal preprocessing on the v0.33.0 image is
+  unverified.
+- **Decision:** keep this opt-in profile experimental until a Slurm validation
+  checks image/video requests, startup KV capacity and text behavior.

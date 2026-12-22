@@ -2263,3 +2263,42 @@ All four jobs loaded `39.68–39.69 GiB/GPU` weights, passed all 15 cases
   false`) plus a single-request 262K capacity check across different node pairs.
   Simultaneous multi-request 32K–262K workloads remain bounded by the 3.67M KV
   token pool (~14 simultaneous 262K requests or ~112 simultaneous 32K requests).
+
+## Experimental vision profiles (2026-12-23)
+
+Added three opt-in vision profiles to
+`vec_inf/config/marenostrum5/experimental-models.yaml`:
+`DeepSeek-V4.1-Flash-Vision`, `DeepSeek-V4.1-Flash-1017-Vision` and
+`DeepSeek-V4.1-Flash-1214-Vision`. Their checkpoints include a vision
+encoder/projector (`inference/vision.py`, `inference/image_processor.py` in the
+download metadata), but the verified `models.yaml` entries deliberately skip
+it with `--language-model-only`. Each vision profile copies the corresponding
+verified profile's image, topology, environment, parsers, DSpark3 and batching
+settings (including `--max-num-seqs: 128` on `DeepSeek-V4.1-Flash-1214-Vision`),
+changing only `model_type: VLM` and removing `--language-model-only` (and the
+descriptive `model_variant` label).
+
+- **No GPU validation:** no Slurm job was submitted and none of the verified
+  text entries were changed. These remain experimental pending MN5 allocation
+  validation.
+- **VRAM/KV caveat:** the vision tower and image/video activations add GPU
+  memory beyond the text-only profiles and reduce KV-cache headroom. The
+  existing 262144-token context, verified memory fraction (explicit 0.9 on
+  Flash; vLLM default where unset on 1017/1214), CPU Engram, DSpark3,
+  `--max-num-seqs` (`128` on 1214, `16` on Flash/1017) and 4096/8192-token
+  prefill batches were sized for text profiles and must be re-profiled.
+  Consider lowering `--max-num-seqs`, `--max-model-len` or
+  `--gpu-memory-utilization` after measuring startup memory and KV capacity.
+- **Media flags:** vision tokens count toward context. Bound media per request
+  with `--limit-mm-per-prompt` only after confirming the checkpoint's supported
+  modalities and per-image token budgets on the selected image. Local media,
+  video fetching and multimodal preprocessing on the pinned vLLM 0.31.0/0.35.0
+  images with `VLLM_USE_RUST_FRONTEND=1` are unverified; test the processor
+  path before promotion.
+- **v0.31 patch mounts:** `DeepSeek-V4.1-Flash-Vision` retains the verified
+  profile's PP raw-input-id/cache patch binds. V4.1 vision MoE routing also
+  requires `input_ids`, not only the text decoder router (see the PP failure
+  history above).
+- **Decision:** keep all three profiles in `experimental-models.yaml`; promote
+  to `models.yaml` only after a Slurm-run validation covers vision requests,
+  startup memory/KV capacity and text regression checks.

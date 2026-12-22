@@ -76,6 +76,18 @@ a verified profile; use [benchmark overrides](benchmarking.md) for trials.
 For Flash-1017, the [vLLM 0.35.0 comparison](deepseek-v4.1-notes.md#vllm-0350-serving-comparison-completed-job-49894947)
 measured higher throughput and 11.4% less startup-reported KV capacity.
 
+Vision-enabled profiles for the multimodal checkpoints behind the verified text
+entries are available only in `experimental-models.yaml` (use `--experimental`):
+`DeepSeek-V4.1-Flash-Vision`, `DeepSeek-V4.1-Flash-1017-Vision`,
+`DeepSeek-V4.1-Flash-1214-Vision` and `Kimi-K2.6-Vision`. Each mirrors its
+verified text profile except `model_type: VLM` and the removed
+`--language-model-only` flag, which keeps the vision encoder active. They are
+**not GPU-validated**: the vision tower reduces KV-cache headroom, vision tokens
+consume context, and the verified context/memory/speculation settings must be
+re-profiled on MN5 before any promotion. See
+[DeepSeek V4.1 notes](deepseek-v4.1-notes.md) and
+[Kimi-K2.6 notes](kimi-k2.6-notes.md) for flags and limitations.
+
 Inspect the effective resources, paths, environment and engine arguments:
 
 ```bash
