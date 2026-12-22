@@ -1,0 +1,349 @@
+{
+  "job_id": "50261255",
+  "model_name": "Inkling-2-Mini",
+  "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+  "checks": [
+    {
+      "name": "normal_eos_chat_temp1",
+      "passed": true,
+      "visible_answer": "CANARY",
+      "reasoning_chars": 205,
+      "reasoning_field": "reasoning",
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 27,
+        "total_tokens": 77,
+        "completion_tokens": 50,
+        "completion_tokens_details": {
+          "reasoning_tokens": 42
+        }
+      },
+      "seconds": 0.364,
+      "done": true
+    },
+    {
+      "name": "multiturn_reasoning",
+      "passed": true,
+      "turns": [
+        {
+          "visible_answer": "323",
+          "reasoning_chars": 182,
+          "reasoning_field": "reasoning",
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 54,
+            "total_tokens": 114,
+            "completion_tokens": 60,
+            "completion_tokens_details": {
+              "reasoning_tokens": 52
+            }
+          },
+          "seconds": 0.212,
+          "done": true
+        },
+        {
+          "visible_answer": "449",
+          "reasoning_chars": 420,
+          "reasoning_field": "reasoning",
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 137,
+            "total_tokens": 249,
+            "completion_tokens": 112,
+            "completion_tokens_details": {
+              "reasoning_tokens": 104
+            }
+          },
+          "seconds": 0.603,
+          "done": true
+        }
+      ],
+      "expected": [
+        "323",
+        "449"
+      ]
+    },
+    {
+      "name": "streamed_tool_roundtrip_effort_none",
+      "passed": false,
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 148,
+        "reasoning_field": "reasoning",
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 261,
+          "total_tokens": 379,
+          "completion_tokens": 118,
+          "completion_tokens_details": {
+            "reasoning_tokens": 40
+          }
+        },
+        "seconds": 0.334,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "chatcmpl-tool-8bb377b60bb10052",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\":\"WX-4921\",\"include_history\":true,\"limit\":2,\"location\":{\"city\":\"Z\u00fcrich\",\"country\":\"CH\"}}",
+          "argument_parts": 5
+        }
+      },
+      "expected_arguments": {
+        "WX-4921": {
+          "case_id": "WX-4921",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "MARIGOLD",
+      "tool_result_turn": {
+        "visible_answer": "MARIGOLD",
+        "reasoning_chars": 127,
+        "reasoning_field": "reasoning",
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 396,
+          "total_tokens": 441,
+          "completion_tokens": 45,
+          "completion_tokens_details": {
+            "reasoning_tokens": 35
+          }
+        },
+        "seconds": 0.187,
+        "done": true
+      },
+      "error": "Tool-result turn did not return the exact status with the requested effort"
+    },
+    {
+      "name": "streamed_tool_roundtrip_effort_high",
+      "passed": true,
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 238,
+        "reasoning_field": "reasoning",
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 263,
+          "total_tokens": 402,
+          "completion_tokens": 139,
+          "completion_tokens_details": {
+            "reasoning_tokens": 61
+          }
+        },
+        "seconds": 0.346,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "chatcmpl-tool-9fb4b227609663d8",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\":\"WX-8022\",\"include_history\":true,\"limit\":2,\"location\":{\"city\":\"Z\u00fcrich\",\"country\":\"CH\"}}",
+          "argument_parts": 5
+        }
+      },
+      "expected_arguments": {
+        "WX-8022": {
+          "case_id": "WX-8022",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "MARIGOLD",
+      "tool_result_turn": {
+        "visible_answer": "MARIGOLD",
+        "reasoning_chars": 136,
+        "reasoning_field": "reasoning",
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 419,
+          "total_tokens": 468,
+          "completion_tokens": 49,
+          "completion_tokens_details": {
+            "reasoning_tokens": 39
+          }
+        },
+        "seconds": 0.2,
+        "done": true
+      }
+    },
+    {
+      "name": "parallel_tool_roundtrips",
+      "passed": false,
+      "streamed": {
+        "passed": false,
+        "initial": {
+          "visible_answer": "",
+          "reasoning_chars": 234,
+          "reasoning_field": "reasoning",
+          "finish_reason": "tool_calls",
+          "tool_calls": 2,
+          "usage": {
+            "prompt_tokens": 291,
+            "total_tokens": 506,
+            "completion_tokens": 215,
+            "completion_tokens_details": {
+              "reasoning_tokens": 63
+            }
+          },
+          "seconds": 0.516,
+          "done": true
+        },
+        "calls": {
+          "0": {
+            "id": "chatcmpl-tool-bffb25be793ff94b",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\":\"WX-3194\",\"include_history\":true,\"limit\":2,\"location\":{\"city\":\"Z\u00fcrich\",\"country\":\"CH\"}}",
+            "argument_parts": 5
+          },
+          "1": {
+            "id": "chatcmpl-tool-88dafd0890f22a7a",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\":\"WX-6835\",\"include_history\":true,\"limit\":2,\"location\":{\"city\":\"Z\u00fcrich\",\"country\":\"CH\"}}",
+            "argument_parts": 6
+          }
+        },
+        "expected_arguments": {
+          "WX-3194": {
+            "case_id": "WX-3194",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          },
+          "WX-6835": {
+            "case_id": "WX-6835",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          }
+        },
+        "expected_reply": "JUNIPER COBALT",
+        "tool_result_turn": {
+          "visible_answer": "JUNIPER COBALT",
+          "reasoning_chars": 207,
+          "reasoning_field": "reasoning",
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 540,
+            "total_tokens": 613,
+            "completion_tokens": 73,
+            "completion_tokens_details": {
+              "reasoning_tokens": 60
+            }
+          },
+          "seconds": 0.653,
+          "done": true
+        },
+        "error": "Tool-result turn did not return the exact status with the requested effort"
+      }
+    },
+    {
+      "name": "vision_image_input",
+      "passed": true,
+      "image_rgb": [
+        220,
+        20,
+        20
+      ],
+      "image_size": [
+        256,
+        256
+      ],
+      "visible_answer": "red",
+      "reasoning_chars": 130,
+      "reasoning_field": "reasoning",
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 90,
+        "total_tokens": 127,
+        "completion_tokens": 37,
+        "completion_tokens_details": {
+          "reasoning_tokens": 29
+        }
+      },
+      "seconds": 0.215
+    },
+    {
+      "name": "retrieval_32k",
+      "passed": false,
+      "visible_answer": "{\"ALPHA-NORTH\":\"K4Q7-WILLOW\",\"BETA-C",
+      "reasoning_chars": 334,
+      "reasoning_field": "reasoning",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 32001,
+        "total_tokens": 32129,
+        "completion_tokens": 128,
+        "completion_tokens_details": {
+          "reasoning_tokens": 101
+        }
+      },
+      "seconds": 2.21,
+      "expected": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "recovered": null,
+      "target_prompt_tokens": 32000,
+      "prompt_tokens_in_range": true,
+      "prompt_sha256": "fb5c28e99d7b08e23476247ae64c877c67d8d7387c39fb176019cc8093c5ae1a"
+    },
+    {
+      "name": "retrieval_near_128k",
+      "passed": false,
+      "visible_answer": "{\"ALPHA",
+      "reasoning_chars": 394,
+      "reasoning_field": "reasoning",
+      "finish_reason": "length",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 128499,
+        "total_tokens": 128627,
+        "completion_tokens": 128,
+        "completion_tokens_details": {
+          "reasoning_tokens": 120
+        }
+      },
+      "seconds": 10.603,
+      "expected": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "recovered": null,
+      "target_prompt_tokens": 128500,
+      "prompt_tokens_in_range": true,
+      "prompt_sha256": "61ecf70b6676f97cc6aa0218843a00580b10c63d70fb17f242977c07f8fd9cba"
+    }
+  ]
+}

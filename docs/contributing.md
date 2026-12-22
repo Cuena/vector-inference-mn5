@@ -11,11 +11,12 @@ uv sync --frozen --group dev --group docs
 Before submitting a change, run:
 
 ```bash
-uv run ruff format --check .
-uv run ruff check .
-uv run mypy vec_inf/mn5
-uv run pytest
-uv run mkdocs build --strict
+uv lock --check
+uv run --no-sync ruff format --check .
+uv run --no-sync ruff check .
+uv run --no-sync mypy vec_inf/mn5
+uv run --no-sync pytest
+uv run --no-sync mkdocs build --strict
 ```
 
 Use `uv run mkdocs serve` to preview the documentation. MkDocs is the sole docs
@@ -34,10 +35,10 @@ catalog. After archiving results or a new submission, run:
 uv run python scripts/summarize_benchmarks.py
 ```
 
-Changes to orchestration should include unit tests with fake remote runners. Do
-not make automated tests depend on MN5 connectivity, credentials, users' home
-directories, or existing remote jobs. Keep live-cluster validation explicit and
-manual.
+GitHub Actions runs these checks on pushes and pull requests. Orchestration
+tests use fake remote runners, generated batch scripts executed against local
+Slurm and container stubs, and loopback HTTP servers. Keep automated tests
+independent of MN5 and get authorization before live-cluster validation.
 
 The local CLI/TUI should call the shared `MN5Service` layer. SSH destinations,
 subprocess execution, source deployment, state, model launch, and tunnels

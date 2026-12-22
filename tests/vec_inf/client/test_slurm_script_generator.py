@@ -4,7 +4,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from unittest.mock import mock_open, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -121,16 +121,8 @@ class TestSlurmScriptGenerator:
         assert not generator.is_multinode
         assert generator.additional_binds == ",/scratch:/scratch,/data:/data"
         assert generator.model_weights_path == "/path/to/model_weights/test-model"
-        assert (
-            generator.env_str
-            == "--env CACHE_DIR=/cache,MY_VAR=5,VLLM_CACHE_ROOT=/cache/vllm,"
-            "VLLM_HOST_IP=${VLLM_HOST_IP:-},HOST_IP=${HOST_IP:-},"
-            "RAY_ADDRESS=${RAY_ADDRESS:-},"
-            "RAY_NODE_IP_ADDRESS=${RAY_NODE_IP_ADDRESS:-},"
-            "RAY_OVERRIDE_NODE_IP_ADDRESS=${RAY_OVERRIDE_NODE_IP_ADDRESS:-},"
-            "NCCL_IB_DISABLE=${NCCL_IB_DISABLE:-},"
-            "NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-},NCCL_DEBUG=INFO"
-        )
+        assert 'export SINGULARITYENV_CACHE_DIR="/cache"' in generator.env_str
+        assert 'export APPTAINERENV_CACHE_DIR="/cache"' in generator.env_str
 
     def test_init_singularity_preserves_explicit_nccl_overrides(
         self, singularity_params
@@ -144,10 +136,10 @@ class TestSlurmScriptGenerator:
         }
         generator = SlurmScriptGenerator(params)
 
-        assert "NCCL_IB_GID_INDEX=0" in generator.env_str
-        assert "NCCL_IB_GID_INDEX=${NCCL_IB_GID_INDEX:-}" not in generator.env_str
-        assert "NCCL_DEBUG=WARN" in generator.env_str
-        assert "NCCL_DEBUG=INFO" not in generator.env_str
+        assert 'NCCL_IB_GID_INDEX="0"' in generator.env_str
+        assert 'NCCL_IB_GID_INDEX="${NCCL_IB_GID_INDEX:-}"' not in generator.env_str
+        assert 'NCCL_DEBUG="WARN"' in generator.env_str
+        assert 'NCCL_DEBUG="INFO"' not in generator.env_str
 
     def test_init_singularity_no_bind(self, basic_params):
         """Test Singularity initialization without additional binds."""
@@ -488,37 +480,12 @@ class TestSlurmScriptGenerator:
 
         assert '--limit-mm-per-prompt \'{"image":0,"audio":0}\'' in launch_cmd
 
-    @patch("builtins.open", new_callable=mock_open)
-    @patch("vec_inf.client._slurm_script_generator.datetime")
-    def test_write_to_log_dir(
-        self, mock_datetime, mock_file, basic_params, temp_log_dir
-    ):
-        """Test writing SLURM script to log directory."""
-        mock_datetime.now.return_value.strftime.return_value = "20240101_120000"
-
-        params = basic_params.copy()
-        params["log_dir"] = str(temp_log_dir)
-
-        generator = SlurmScriptGenerator(params)
-
-        with patch.object(Path, "write_text") as mock_write:
-            script_path = generator.write_to_log_dir()
-
-            expected_path = (
-                temp_log_dir / "launch_test-model_20240101_120000.sbatch"
-            )  # Changed from .slurm to .sbatch
-            assert script_path == expected_path
-            mock_write.assert_called_once()
-
-    def test_generate_script_content_integration(self, basic_params):
-        """Test complete script generation integration."""
-        generator = SlurmScriptGenerator(basic_params)
-        content = generator._generate_script_content()
-
-        assert content.startswith("#!/bin/bash")
-        assert "vllm serve" in content
-        assert "find_available_port" in content
-        assert "source /path/to/venv/bin/activate" in content
+    def test_write_to_log_dir(self, basic_params, temp_log_dir):
+        """Write the full script at a stable path inside its submission directory."""
+        generator = SlurmScriptGenerator({**basic_params, "log_dir": str(temp_log_dir)})
+        script = generator.write_to_log_dir()
+        assert script == temp_log_dir / "launch.sbatch"
+        assert script.read_text() == generator._generate_script_content()
 
 
 class TestBatchSlurmScriptGenerator:

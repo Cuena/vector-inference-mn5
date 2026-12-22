@@ -99,7 +99,7 @@ def test_is_server_running_ignores_ray_ip_fallback_warning() -> None:
 def test_is_server_running_readiness_clears_earlier_error_candidate() -> None:
     """A completed startup supersedes broad error-like lines seen beforehand."""
     log_content = [
-        "Failed to query an optional startup capability",
+        "ERROR: Failed to query an optional startup capability",
         MODEL_READY_SIGNATURE,
     ]
     with patch("vec_inf.client._utils.read_slurm_log", return_value=log_content):

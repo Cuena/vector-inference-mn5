@@ -1,0 +1,11 @@
+{
+  "experiment": 3,
+  "label": "exp03-dspark7-greedy",
+  "job_id": "50260323",
+  "model_name": "Inkling-2-Mini",
+  "run_id": "20261217T234702Z-0773686c1a71",
+  "suite": "examples/benchmarks/inkling-2-mini-mn5.yaml",
+  "suite_sha256": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+  "overrides": "vec_inf/config/marenostrum5/trials/vllm-0.35.0/inkling-2-mini-dspark7-greedy.yaml",
+  "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261217T234702Z-0773686c1a71/results"
+}

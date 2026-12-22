@@ -21,6 +21,8 @@ NOTES = {
     "Nemotron": "nemotron-super-notes.md",
     "GLM-5.3-Flash": "glm-5.3-flash-notes.md",
     "GLM-5.3": "glm-5.3-notes.md",
+    "Inkling": "inkling-2-mini-notes.md",
+    "NemoChonk": "nemochonk-notes.md",
 }
 
 

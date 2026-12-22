@@ -1,0 +1,4 @@
+JobID|JobName|State|ExitCode|Elapsed|Start|End|AllocTRES|NodeList
+50261255|inkling-serving-validation|FAILED|1:0|00:03:16|2026-12-18T01:29:12|2026-12-18T01:32:28|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as02r1b13
+50261255.batch|batch|FAILED|1:0|00:03:16|2026-12-18T01:29:12|2026-12-18T01:32:28|cpu=40,gres/gpu=1,mem=125000M,node=1|as02r1b13
+50261255.extern|extern|COMPLETED|0:0|00:03:16|2026-12-18T01:29:12|2026-12-18T01:32:28|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as02r1b13

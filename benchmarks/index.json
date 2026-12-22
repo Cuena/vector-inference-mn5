@@ -3,6 +3,239 @@
   "scope": "Locally archived structured results and known submission records; no live scheduler queries.",
   "jobs": [
     {
+      "job_id": "50261255",
+      "model": "Inkling-2-Mini",
+      "date": "2026-12-18",
+      "status": "failed",
+      "slurm_state_recorded": "FAILED",
+      "completed": false,
+      "result_updated_at": "2026-12-18T00:32:27.195153+00:00",
+      "exported_scheduler_state": true,
+      "source": "benchmarks/inkling-2-mini/2026-12-17/serving-validation/results.json",
+      "duplicate_sources": [],
+      "result_format": "official-cli",
+      "suite_sha256": "d16e6194a7edffce2236e1d29b841f63e64dbf5d15af218f958426644daee979",
+      "protocol_id": "d16e6194a7edffce2236e1d29b841f63e64dbf5d15af218f958426644daee979",
+      "suite_name": "inkling-2-mini-serving-validation",
+      "gpus": 1,
+      "nodes": "1",
+      "serving_variant_label": "Mini-v0.35.0-TP1-DSpark7",
+      "vllm_version": "0.35.0",
+      "checkpoint_revisions": [
+        "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      ],
+      "checkpoint_metadata_sha256": {
+        "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+      },
+      "datasets_sha256": {},
+      "allocation_elapsed": "00:03:16",
+      "completed_measured_requests": 0,
+      "failed_measured_requests": 0,
+      "error": "RuntimeError: Serving validation failed: streamed_tool_roundtrip_effort_none, parallel_tool_roundtrips, retrieval_32k, retrieval_near_128k",
+      "quality_warnings": [
+        "streamed_tool_roundtrip_effort_none failed",
+        "parallel_tool_roundtrips failed",
+        "retrieval_32k failed",
+        "retrieval_near_128k failed"
+      ],
+      "notes": "docs/inkling-2-mini-notes.md",
+      "context_limit": 131072,
+      "tp": 1,
+      "pp": 1,
+      "moe_backend": "auto",
+      "speculation": "dspark:7",
+      "prefix_cache": "off",
+      "kv_dtype": "auto",
+      "batch_tokens": 8192,
+      "max_sequences": 64,
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+    },
+    {
+      "job_id": "50260882",
+      "model": "Inkling-2-Mini",
+      "date": "2026-12-18",
+      "status": "failed",
+      "slurm_state_recorded": "FAILED",
+      "completed": false,
+      "result_updated_at": "2026-12-18T00:17:45.822475+00:00",
+      "exported_scheduler_state": true,
+      "source": "benchmarks/inkling-2-mini/2026-12-17/exp04-dspark5-prob.results.json",
+      "duplicate_sources": [],
+      "result_format": "official-cli",
+      "suite_sha256": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "protocol_id": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "suite_name": "inkling-2-mini-mn5-matched",
+      "gpus": 1,
+      "nodes": "1",
+      "serving_variant_label": "Mini-v0.35.0-TP1-DSpark7",
+      "vllm_version": "0.35.0",
+      "checkpoint_revisions": [
+        "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      ],
+      "checkpoint_metadata_sha256": {
+        "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+      },
+      "datasets_sha256": {
+        "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+      },
+      "allocation_elapsed": "00:02:10",
+      "completed_measured_requests": 0,
+      "failed_measured_requests": 0,
+      "error": "RuntimeError: Serving process exited with status 1",
+      "quality_warnings": [],
+      "notes": "docs/inkling-2-mini-notes.md",
+      "context_limit": 131072,
+      "tp": 1,
+      "pp": 1,
+      "moe_backend": "auto",
+      "speculation": "dspark:5",
+      "prefix_cache": "off",
+      "kv_dtype": "auto",
+      "batch_tokens": 8192,
+      "max_sequences": 64,
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+    },
+    {
+      "job_id": "50260323",
+      "model": "Inkling-2-Mini",
+      "date": "2026-12-18",
+      "status": "completed",
+      "slurm_state_recorded": "COMPLETED",
+      "completed": true,
+      "result_updated_at": "2026-12-18T00:06:35.569043+00:00",
+      "exported_scheduler_state": true,
+      "source": "benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json",
+      "duplicate_sources": [],
+      "result_format": "official-cli",
+      "suite_sha256": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "protocol_id": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "suite_name": "inkling-2-mini-mn5-matched",
+      "gpus": 1,
+      "nodes": "1",
+      "serving_variant_label": "Mini-v0.35.0-TP1-DSpark7",
+      "vllm_version": "0.35.0",
+      "checkpoint_revisions": [
+        "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      ],
+      "checkpoint_metadata_sha256": {
+        "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+      },
+      "datasets_sha256": {
+        "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+      },
+      "allocation_elapsed": "00:18:18",
+      "completed_measured_requests": 588,
+      "failed_measured_requests": 0,
+      "error": null,
+      "quality_warnings": [],
+      "notes": "docs/inkling-2-mini-notes.md",
+      "context_limit": 131072,
+      "tp": 1,
+      "pp": 1,
+      "moe_backend": "auto",
+      "speculation": "dspark:7",
+      "prefix_cache": "off",
+      "kv_dtype": "auto",
+      "batch_tokens": 8192,
+      "max_sequences": 64,
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+    },
+    {
+      "job_id": "50259588",
+      "model": "Inkling-2-Mini",
+      "date": "2026-12-18",
+      "status": "completed",
+      "slurm_state_recorded": "COMPLETED",
+      "completed": true,
+      "result_updated_at": "2026-12-17T23:44:01.354840+00:00",
+      "exported_scheduler_state": true,
+      "source": "benchmarks/inkling-2-mini/2026-12-17/exp02-no-dspark-control.results.json",
+      "duplicate_sources": [],
+      "result_format": "official-cli",
+      "suite_sha256": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "protocol_id": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "suite_name": "inkling-2-mini-mn5-matched",
+      "gpus": 1,
+      "nodes": "1",
+      "serving_variant_label": "Mini-v0.35.0-TP1-DSpark7",
+      "vllm_version": "0.35.0",
+      "checkpoint_revisions": [
+        "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      ],
+      "checkpoint_metadata_sha256": {
+        "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+      },
+      "datasets_sha256": {
+        "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+      },
+      "allocation_elapsed": "00:22:47",
+      "completed_measured_requests": 588,
+      "failed_measured_requests": 0,
+      "error": null,
+      "quality_warnings": [],
+      "notes": "docs/inkling-2-mini-notes.md",
+      "context_limit": 131072,
+      "tp": 1,
+      "pp": 1,
+      "moe_backend": "auto",
+      "speculation": "off",
+      "prefix_cache": "off",
+      "kv_dtype": "auto",
+      "batch_tokens": 8192,
+      "max_sequences": 64,
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+    },
+    {
+      "job_id": "50259016",
+      "model": "Inkling-2-Mini",
+      "date": "2026-12-17",
+      "status": "completed",
+      "slurm_state_recorded": "COMPLETED",
+      "completed": true,
+      "result_updated_at": "2026-12-17T23:11:53.415828+00:00",
+      "exported_scheduler_state": true,
+      "source": "benchmarks/inkling-2-mini/2026-12-17/exp01-dspark7-prob-baseline.results.json",
+      "duplicate_sources": [],
+      "result_format": "official-cli",
+      "suite_sha256": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "protocol_id": "7576dd3309db66ee1c9503eb332e05617f00d5421b9281c3712cb9507e4ee2c7",
+      "suite_name": "inkling-2-mini-mn5-matched",
+      "gpus": 1,
+      "nodes": "1",
+      "serving_variant_label": "Mini-v0.35.0-TP1-DSpark7",
+      "vllm_version": "0.35.0",
+      "checkpoint_revisions": [
+        "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      ],
+      "checkpoint_metadata_sha256": {
+        "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+      },
+      "datasets_sha256": {
+        "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl": "1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c"
+      },
+      "allocation_elapsed": "00:18:57",
+      "completed_measured_requests": 588,
+      "failed_measured_requests": 0,
+      "error": null,
+      "quality_warnings": [],
+      "notes": "docs/inkling-2-mini-notes.md",
+      "context_limit": 131072,
+      "tp": 1,
+      "pp": 1,
+      "moe_backend": "auto",
+      "speculation": "dspark:7",
+      "prefix_cache": "off",
+      "kv_dtype": "auto",
+      "batch_tokens": 8192,
+      "max_sequences": 64,
+      "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif"
+    },
+    {
       "job_id": "50138880",
       "model": "DeepSeek-V4.1-Flash-1214",
       "date": "2026-12-14",
@@ -2501,6 +2734,1554 @@
     }
   ],
   "measurements": [
+    {
+      "job_id": "50260323",
+      "case": "tasks-c1",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 256.76490476162843,
+        "min": 250.17766593765882,
+        "max": 267.9192275105153
+      },
+      "ttft_p50_ms": {
+        "median": 102.2730185650289,
+        "min": 81.53711259365082,
+        "max": 106.66343895718455
+      },
+      "tpot_p50_ms": {
+        "median": 3.7832107866973907,
+        "min": 3.228193651082872,
+        "max": 3.979301461020444
+      },
+      "e2e_p50_ms": {
+        "median": 2054.239307064563,
+        "min": 1750.1207045279443,
+        "max": 2117.8212757222354
+      },
+      "draft_acceptance_percent": {
+        "median": 36.222509702457955,
+        "min": 35.405307161032354,
+        "max": 39.546798029556655
+      },
+      "accepted_sequence_length": {
+        "median": 3.535575679172057,
+        "min": 3.4783715012722647,
+        "max": 3.7682758620689656
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "tasks-c4",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 603.1961129884643,
+        "min": 597.3232356456411,
+        "max": 605.1834482531489
+      },
+      "ttft_p50_ms": {
+        "median": 137.70965253934264,
+        "min": 135.9852496534586,
+        "max": 138.18840961903334
+      },
+      "tpot_p50_ms": {
+        "median": 5.847821784900125,
+        "min": 5.766618904819868,
+        "max": 6.1819537355037815
+      },
+      "e2e_p50_ms": {
+        "median": 3203.295678831637,
+        "min": 3199.9376974999905,
+        "max": 3326.0816880501807
+      },
+      "draft_acceptance_percent": {
+        "median": 34.88232648778294,
+        "min": 34.262052647145815,
+        "max": 34.884696016771485
+      },
+      "accepted_sequence_length": {
+        "median": 3.4417628541448058,
+        "min": 3.398343685300207,
+        "max": 3.4419287211740044
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "tasks-c16",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 1346.9986550813949,
+        "min": 1328.6728875773947,
+        "max": 1448.309426247101
+      },
+      "ttft_p50_ms": {
+        "median": 405.6647941470146,
+        "min": 367.3103069886565,
+        "max": 413.70090702548623
+      },
+      "tpot_p50_ms": {
+        "median": 8.9515333251623,
+        "min": 8.404034080526952,
+        "max": 8.956050584110962
+      },
+      "e2e_p50_ms": {
+        "median": 4971.632759552449,
+        "min": 4865.316754672676,
+        "max": 4991.977576632053
+      },
+      "draft_acceptance_percent": {
+        "median": 36.846043524349945,
+        "min": 34.93495593789341,
+        "max": 36.99721848923336
+      },
+      "accepted_sequence_length": {
+        "median": 3.5792230467044956,
+        "min": 3.4454469156525387,
+        "max": 3.5898052942463354
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "fixed-c1",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 170.13164333882744,
+        "min": 159.8534842359476,
+        "max": 187.48323277490837
+      },
+      "ttft_p50_ms": {
+        "median": 82.28233549743891,
+        "min": 82.2600182145834,
+        "max": 82.81166292726994
+      },
+      "tpot_p50_ms": {
+        "median": 5.261102409708932,
+        "min": 5.066140115611007,
+        "max": 5.403353107287576
+      },
+      "e2e_p50_ms": {
+        "median": 2771.234994288534,
+        "min": 2671.0565835237503,
+        "max": 2841.151413973421
+      },
+      "draft_acceptance_percent": {
+        "median": 18.16422449543821,
+        "min": 15.72672079584522,
+        "max": 21.7025380265638
+      },
+      "accepted_sequence_length": {
+        "median": 2.2714957146806745,
+        "min": 2.100870455709165,
+        "max": 2.519177661859466
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "fixed-c4",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 434.9795854794062,
+        "min": 419.5143535608563,
+        "max": 451.52890053243624
+      },
+      "ttft_p50_ms": {
+        "median": 119.24004973843694,
+        "min": 118.98762779310346,
+        "max": 120.81097019836307
+      },
+      "tpot_p50_ms": {
+        "median": 8.014822458946774,
+        "min": 7.989173013272232,
+        "max": 8.081967050278898
+      },
+      "e2e_p50_ms": {
+        "median": 4214.636234100908,
+        "min": 4199.598100036383,
+        "max": 4294.615333899856
+      },
+      "draft_acceptance_percent": {
+        "median": 19.143264143264144,
+        "min": 17.97545409916544,
+        "max": 20.642240829685043
+      },
+      "accepted_sequence_length": {
+        "median": 2.34002849002849,
+        "min": 2.2582817869415805,
+        "max": 2.444956858077953
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "fixed-c16",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 192,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 965.6994862762602,
+        "min": 904.482113249657,
+        "max": 1036.445730208939
+      },
+      "ttft_p50_ms": {
+        "median": 167.06598084419966,
+        "min": 165.1305016130209,
+        "max": 188.7410106137395
+      },
+      "tpot_p50_ms": {
+        "median": 12.967072140221319,
+        "min": 12.5416000893088,
+        "max": 13.658055536259411
+      },
+      "e2e_p50_ms": {
+        "median": 6856.281348038465,
+        "min": 6618.257422931492,
+        "max": 7203.012380283326
+      },
+      "draft_acceptance_percent": {
+        "median": 17.250855144317615,
+        "min": 15.078470320860399,
+        "max": 19.282034508136398
+      },
+      "accepted_sequence_length": {
+        "median": 2.207559860102233,
+        "min": 2.0554929224602283,
+        "max": 2.3497424155695477
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "long-input-32k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 6,
+      "requested_input_tokens": 32768,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 32783,
+        "max": 32783
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 118.28920550438218,
+        "min": 89.82564278017333,
+        "max": 121.79324734471857
+      },
+      "ttft_p50_ms": {
+        "median": 1709.1841222718358,
+        "min": 1686.2017400562763,
+        "max": 1957.9482367262244
+      },
+      "tpot_p50_ms": {
+        "median": 5.169308016262584,
+        "min": 4.880618125404396,
+        "max": 7.3213834796691355
+      },
+      "e2e_p50_ms": {
+        "median": 4327.718136366457,
+        "min": 4203.179984353483,
+        "max": 5699.175194837153
+      },
+      "draft_acceptance_percent": {
+        "median": 24.109486314210724,
+        "min": 11.977430110284688,
+        "max": 26.81564245810056
+      },
+      "accepted_sequence_length": {
+        "median": 2.6876640419947506,
+        "min": 1.8384201077199283,
+        "max": 2.877094972067039
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "long-generation",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 4096,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 4096,
+        "max": 4096
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 247.64415479625728,
+        "min": 186.5106939405757,
+        "max": 570.6131094869509
+      },
+      "ttft_p50_ms": {
+        "median": 80.32375574111938,
+        "min": 75.78723132610321,
+        "max": 86.13807894289494
+      },
+      "tpot_p50_ms": {
+        "median": 4.017799902566332,
+        "min": 1.7330946541767709,
+        "max": 5.344255671123445
+      },
+      "e2e_p50_ms": {
+        "median": 16539.028679952025,
+        "min": 7177.346364594996,
+        "max": 21960.51420457661
+      },
+      "draft_acceptance_percent": {
+        "median": 31.039061635498506,
+        "min": 19.96658312447786,
+        "max": 94.40763318314339
+      },
+      "accepted_sequence_length": {
+        "median": 3.1727343144848956,
+        "min": 2.39766081871345,
+        "max": 7.608534322820037
+      }
+    },
+    {
+      "job_id": "50260323",
+      "case": "capacity-128k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 130048,
+      "output_token_budget": 128,
+      "actual_input_tokens": {
+        "min": 130063,
+        "max": 130063
+      },
+      "actual_output_tokens": {
+        "min": 128,
+        "max": 128
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": true,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": false,
+      "output_tok_s": {
+        "median": 11.178274274489352,
+        "min": 11.092960411904889,
+        "max": 11.213791624235892
+      },
+      "ttft_p50_ms": {
+        "median": 10425.811039283872,
+        "min": 10394.492502324283,
+        "max": 10434.431007131934
+      },
+      "tpot_p50_ms": {
+        "median": 8.304642894723285,
+        "min": 7.7733036321331195,
+        "max": 8.684791463214582
+      },
+      "e2e_p50_ms": {
+        "median": 11449.18214995414,
+        "min": 11413.020600564778,
+        "max": 11537.399522960186
+      },
+      "draft_acceptance_percent": {
+        "median": 13.203463203463203,
+        "min": 12.008281573498964,
+        "max": 15.668202764976957
+      },
+      "accepted_sequence_length": {
+        "median": 1.9242424242424243,
+        "min": 1.8405797101449275,
+        "max": 2.096774193548387
+      }
+    },
+    {
+      "job_id": "50259588",
+      "case": "tasks-c1",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 131.7798847881713,
+        "min": 128.0343473513854,
+        "max": 134.48132075924707
+      },
+      "ttft_p50_ms": {
+        "median": 97.58550440892577,
+        "min": 75.78820269554853,
+        "max": 101.8688555341214
+      },
+      "tpot_p50_ms": {
+        "median": 7.489816852026927,
+        "min": 7.283193494854841,
+        "max": 7.65368683079582
+      },
+      "e2e_p50_ms": {
+        "median": 3886.8170245550573,
+        "min": 3819.5729970466346,
+        "max": 4020.4095225781202
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "tasks-c4",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 363.3723344303709,
+        "min": 349.49655978555137,
+        "max": 366.2210118818131
+      },
+      "ttft_p50_ms": {
+        "median": 221.26323799602687,
+        "min": 194.01950296014547,
+        "max": 255.17730275169015
+      },
+      "tpot_p50_ms": {
+        "median": 10.665715824258594,
+        "min": 10.551944116236179,
+        "max": 11.061018554734362
+      },
+      "e2e_p50_ms": {
+        "median": 5632.985453121364,
+        "min": 5592.80746942386,
+        "max": 5912.946636555716
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "tasks-c16",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 844.1626929498606,
+        "min": 825.0335676784696,
+        "max": 849.0571127707799
+      },
+      "ttft_p50_ms": {
+        "median": 756.8681370466948,
+        "min": 692.7109966054559,
+        "max": 830.9248308651149
+      },
+      "tpot_p50_ms": {
+        "median": 17.526395954720222,
+        "min": 17.47955978891781,
+        "max": 17.787561533651854
+      },
+      "e2e_p50_ms": {
+        "median": 9700.672316830605,
+        "min": 9641.18342474103,
+        "max": 9913.847466930747
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "fixed-c1",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 134.68981940849497,
+        "min": 128.137796226819,
+        "max": 134.84311978085333
+      },
+      "ttft_p50_ms": {
+        "median": 79.2130280751735,
+        "min": 78.53350974619389,
+        "max": 79.21688864007592
+      },
+      "tpot_p50_ms": {
+        "median": 7.286682992411773,
+        "min": 7.27449930610168,
+        "max": 7.659227322557405
+      },
+      "e2e_p50_ms": {
+        "median": 3799.893166637048,
+        "min": 3796.1599526461214,
+        "max": 3994.2184209357947
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "fixed-c4",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 369.0327852762496,
+        "min": 359.372839099342,
+        "max": 372.0429995754318
+      },
+      "ttft_p50_ms": {
+        "median": 212.02145027928054,
+        "min": 211.2188870087266,
+        "max": 212.88396301679313
+      },
+      "tpot_p50_ms": {
+        "median": 10.430860527246141,
+        "min": 10.31960479718307,
+        "max": 10.749315592841247
+      },
+      "e2e_p50_ms": {
+        "median": 5540.926914429292,
+        "min": 5484.936880879104,
+        "max": 5705.332728102803
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "fixed-c16",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 192,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 882.0351831330756,
+        "min": 839.6988127701129,
+        "max": 884.0846013311534
+      },
+      "ttft_p50_ms": {
+        "median": 686.8818169459701,
+        "min": 682.8522037249058,
+        "max": 702.6114580221474
+      },
+      "tpot_p50_ms": {
+        "median": 16.90444270187147,
+        "min": 16.865295994071815,
+        "max": 17.39942121416068
+      },
+      "e2e_p50_ms": {
+        "median": 9306.096379878,
+        "min": 9263.165555428714,
+        "max": 9700.810335110873
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "long-input-32k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 6,
+      "requested_input_tokens": 32768,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 32783,
+        "max": 32783
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 88.98523091819642,
+        "min": 82.6699767980833,
+        "max": 89.08836619239696
+      },
+      "ttft_p50_ms": {
+        "median": 1691.4536429103464,
+        "min": 1683.3624860737473,
+        "max": 1923.5897695180029
+      },
+      "tpot_p50_ms": {
+        "median": 7.950841548530031,
+        "min": 7.9482514383872775,
+        "max": 8.354220902929976
+      },
+      "e2e_p50_ms": {
+        "median": 5753.010127926245,
+        "min": 5746.242517372593,
+        "max": 6192.59665091522
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "long-generation",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 4096,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 4096,
+        "max": 4096
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 135.82044835429576,
+        "min": 128.96241705151843,
+        "max": 135.89103542542264
+      },
+      "ttft_p50_ms": {
+        "median": 79.75985901430249,
+        "min": 77.14607613161206,
+        "max": 81.42102090641856
+      },
+      "tpot_p50_ms": {
+        "median": 7.344781817306601,
+        "min": 7.3416246689164675,
+        "max": 7.736033366786109
+      },
+      "e2e_p50_ms": {
+        "median": 30156.641400884837,
+        "min": 30141.099095344543,
+        "max": 31760.477657895535
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259588",
+      "case": "capacity-128k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 130048,
+      "output_token_budget": 128,
+      "actual_input_tokens": {
+        "min": 130063,
+        "max": 130063
+      },
+      "actual_output_tokens": {
+        "min": 128,
+        "max": 128
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": true,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": false,
+      "output_tok_s": {
+        "median": 10.981033731870971,
+        "min": 10.948991104246193,
+        "max": 11.02349652044667
+      },
+      "ttft_p50_ms": {
+        "median": 10385.432114358991,
+        "min": 10360.273834317923,
+        "max": 10403.54028204456
+      },
+      "tpot_p50_ms": {
+        "median": 9.854746542460337,
+        "min": 9.839428299084657,
+        "max": 10.265369441242903
+      },
+      "e2e_p50_ms": {
+        "median": 11655.093092937022,
+        "min": 11609.881228301674,
+        "max": 11689.13403339684
+      },
+      "draft_acceptance_percent": null,
+      "accepted_sequence_length": null
+    },
+    {
+      "job_id": "50259016",
+      "case": "tasks-c1",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 264.9872346208901,
+        "min": 257.93352251192994,
+        "max": 276.4083622346293
+      },
+      "ttft_p50_ms": {
+        "median": 101.82845033705235,
+        "min": 81.40937425196171,
+        "max": 104.78165606036782
+      },
+      "tpot_p50_ms": {
+        "median": 3.668060574549343,
+        "min": 3.1290481426550802,
+        "max": 3.854846121623033
+      },
+      "e2e_p50_ms": {
+        "median": 1994.8952593840659,
+        "min": 1696.6399163939059,
+        "max": 2053.5686686635017
+      },
+      "draft_acceptance_percent": {
+        "median": 36.222509702457955,
+        "min": 35.405307161032354,
+        "max": 39.546798029556655
+      },
+      "accepted_sequence_length": {
+        "median": 3.535575679172057,
+        "min": 3.4783715012722647,
+        "max": 3.7682758620689656
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "tasks-c4",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 607.8820659132579,
+        "min": 607.5796538211132,
+        "max": 612.3917362922593
+      },
+      "ttft_p50_ms": {
+        "median": 136.9066177867353,
+        "min": 135.61362214386463,
+        "max": 136.9877909310162
+      },
+      "tpot_p50_ms": {
+        "median": 5.658313410571702,
+        "min": 5.655493784090778,
+        "max": 6.069312815293816
+      },
+      "e2e_p50_ms": {
+        "median": 3176.1169899255037,
+        "min": 3090.587325859815,
+        "max": 3298.969772644341
+      },
+      "draft_acceptance_percent": {
+        "median": 34.262052647145815,
+        "min": 34.171641349961575,
+        "max": 34.88232648778294
+      },
+      "accepted_sequence_length": {
+        "median": 3.398343685300207,
+        "min": 3.3920148944973105,
+        "max": 3.4417628541448058
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "tasks-c16",
+      "dataset": "custom",
+      "dataset_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl",
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": null,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 78,
+        "max": 1789
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": false,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 1374.3224212950902,
+        "min": 1323.9560678492587,
+        "max": 1439.8691777589263
+      },
+      "ttft_p50_ms": {
+        "median": 400.8536268956959,
+        "min": 384.2808734625578,
+        "max": 403.15148467198014
+      },
+      "tpot_p50_ms": {
+        "median": 8.831219934473822,
+        "min": 8.736461582329351,
+        "max": 8.863548051070152
+      },
+      "e2e_p50_ms": {
+        "median": 4847.278650384396,
+        "min": 4826.788398437202,
+        "max": 5085.039587225765
+      },
+      "draft_acceptance_percent": {
+        "median": 35.47331090297354,
+        "min": 35.194064959739435,
+        "max": 36.51481837044378
+      },
+      "accepted_sequence_length": {
+        "median": 3.4831317632081475,
+        "min": 3.463584547181761,
+        "max": 3.5560372859310645
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "fixed-c1",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 48,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 176.04748850234913,
+        "min": 165.4459479483084,
+        "max": 193.9664194382607
+      },
+      "ttft_p50_ms": {
+        "median": 82.01335649937391,
+        "min": 81.18009613826871,
+        "max": 82.14841224253178
+      },
+      "tpot_p50_ms": {
+        "median": 5.093241807569088,
+        "min": 4.8880685993822,
+        "max": 5.227086219003464
+      },
+      "e2e_p50_ms": {
+        "median": 2685.5038166977465,
+        "min": 2579.2631758376956,
+        "max": 2751.062142662704
+      },
+      "draft_acceptance_percent": {
+        "median": 18.16422449543821,
+        "min": 15.72672079584522,
+        "max": 21.7025380265638
+      },
+      "accepted_sequence_length": {
+        "median": 2.2714957146806745,
+        "min": 2.100870455709165,
+        "max": 2.519177661859466
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "fixed-c4",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 4,
+      "repeats": 3,
+      "completed_requests": 96,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 428.1132844478624,
+        "min": 425.5339341376606,
+        "max": 447.7719637839635
+      },
+      "ttft_p50_ms": {
+        "median": 119.48998924344778,
+        "min": 118.16860130056739,
+        "max": 119.61914971470833
+      },
+      "tpot_p50_ms": {
+        "median": 7.842237111581982,
+        "min": 7.440072643787486,
+        "max": 8.084804278938737
+      },
+      "e2e_p50_ms": {
+        "median": 4170.89731618762,
+        "min": 3940.86170848459,
+        "max": 4250.068864785135
+      },
+      "draft_acceptance_percent": {
+        "median": 18.823102363475034,
+        "min": 17.875728763156864,
+        "max": 19.735288634810168
+      },
+      "accepted_sequence_length": {
+        "median": 2.3176171654432522,
+        "min": 2.2513010134209805,
+        "max": 2.3814702044367113
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "fixed-c16",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 16,
+      "repeats": 3,
+      "completed_requests": 192,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 985.2519417694666,
+        "min": 960.4459357181395,
+        "max": 1112.3884643230783
+      },
+      "ttft_p50_ms": {
+        "median": 161.24615026637912,
+        "min": 160.48369044438004,
+        "max": 161.60653857514262
+      },
+      "tpot_p50_ms": {
+        "median": 12.489711537723904,
+        "min": 10.914243126211511,
+        "max": 12.738251357855104
+      },
+      "e2e_p50_ms": {
+        "median": 6620.056711602956,
+        "min": 5928.776539862156,
+        "max": 6714.507822878659
+      },
+      "draft_acceptance_percent": {
+        "median": 18.066589130477638,
+        "min": 16.743227660258228,
+        "max": 22.79174653286729
+      },
+      "accepted_sequence_length": {
+        "median": 2.264661239133434,
+        "min": 2.172025936218076,
+        "max": 2.5954222573007106
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "long-input-32k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 6,
+      "requested_input_tokens": 32768,
+      "output_token_budget": 512,
+      "actual_input_tokens": {
+        "min": 32783,
+        "max": 32783
+      },
+      "actual_output_tokens": {
+        "min": 512,
+        "max": 512
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 120.3305761766536,
+        "min": 62.31184289847606,
+        "max": 124.37458856007626
+      },
+      "ttft_p50_ms": {
+        "median": 1701.478648930788,
+        "min": 1691.0235830582678,
+        "max": 4597.981093917042
+      },
+      "tpot_p50_ms": {
+        "median": 5.016015194640759,
+        "min": 4.724893985050065,
+        "max": 7.080317582432071
+      },
+      "e2e_p50_ms": {
+        "median": 4254.207347519696,
+        "min": 4115.899475291371,
+        "max": 8216.02337853983
+      },
+      "draft_acceptance_percent": {
+        "median": 24.109486314210724,
+        "min": 11.977430110284688,
+        "max": 26.81564245810056
+      },
+      "accepted_sequence_length": {
+        "median": 2.6876640419947506,
+        "min": 1.8384201077199283,
+        "max": 2.877094972067039
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "long-generation",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 1024,
+      "output_token_budget": 4096,
+      "actual_input_tokens": {
+        "min": 1039,
+        "max": 1039
+      },
+      "actual_output_tokens": {
+        "min": 4096,
+        "max": 4096
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": false,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": true,
+      "output_tok_s": {
+        "median": 256.43365111464203,
+        "min": 193.05917607331045,
+        "max": 590.2346982533245
+      },
+      "ttft_p50_ms": {
+        "median": 79.30085901170969,
+        "min": 76.61821600049734,
+        "max": 82.54091534763575
+      },
+      "tpot_p50_ms": {
+        "median": 3.880271626925221,
+        "min": 1.6751471231435682,
+        "max": 5.162141120723097
+      },
+      "e2e_p50_ms": {
+        "median": 15972.253227606416,
+        "min": 6939.028328284621,
+        "max": 21215.58610536158
+      },
+      "draft_acceptance_percent": {
+        "median": 31.039061635498506,
+        "min": 19.96658312447786,
+        "max": 94.40763318314339
+      },
+      "accepted_sequence_length": {
+        "median": 3.1727343144848956,
+        "min": 2.39766081871345,
+        "max": 7.608534322820037
+      }
+    },
+    {
+      "job_id": "50259016",
+      "case": "capacity-128k",
+      "dataset": "random",
+      "dataset_path": null,
+      "concurrency": 1,
+      "repeats": 3,
+      "completed_requests": 3,
+      "requested_input_tokens": 130048,
+      "output_token_budget": 128,
+      "actual_input_tokens": {
+        "min": 130063,
+        "max": 130063
+      },
+      "actual_output_tokens": {
+        "min": 128,
+        "max": 128
+      },
+      "fixed_output_budget": true,
+      "temperature": 0,
+      "request_rate": "inf",
+      "reasoning_controls": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      },
+      "capacity_only": true,
+      "profiling_instrumented": false,
+      "eligible_for_performance_comparison": false,
+      "output_tok_s": {
+        "median": 11.176273607132558,
+        "min": 11.125104195278237,
+        "max": 11.236812353590482
+      },
+      "ttft_p50_ms": {
+        "median": 10429.663971997797,
+        "min": 10425.986922346056,
+        "max": 10431.968052871525
+      },
+      "tpot_p50_ms": {
+        "median": 8.07298688349996,
+        "min": 7.558610268289179,
+        "max": 8.442588084502013
+      },
+      "e2e_p50_ms": {
+        "median": 11451.25625655055,
+        "min": 11389.607476070523,
+        "max": 11504.176739603281
+      },
+      "draft_acceptance_percent": {
+        "median": 13.203463203463203,
+        "min": 12.008281573498964,
+        "max": 15.668202764976957
+      },
+      "accepted_sequence_length": {
+        "median": 1.9242424242424243,
+        "min": 1.8405797101449275,
+        "max": 2.096774193548387
+      }
+    },
     {
       "job_id": "50137105",
       "case": "c1",

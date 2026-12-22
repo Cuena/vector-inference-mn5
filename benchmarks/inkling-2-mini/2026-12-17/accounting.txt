@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|Elapsed|Start|End|AllocTRES|NodeList
+50259016|Inkling-2-Mini-vec-inf|COMPLETED|0:0|00:18:57|2026-12-17T23:52:56|2026-12-18T00:11:53|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r4b17
+50259588|Inkling-2-Mini-vec-inf|COMPLETED|0:0|00:22:47|2026-12-18T00:21:14|2026-12-18T00:44:01|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r3b14
+50260323|Inkling-2-Mini-vec-inf|COMPLETED|0:0|00:18:18|2026-12-18T00:48:17|2026-12-18T01:06:35|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r1b10
+50260882|Inkling-2-Mini-vec-inf|FAILED|1:0|00:02:10|2026-12-18T01:15:37|2026-12-18T01:17:47|billing=40,cpu=40,gres/gpu=1,mem=125000M,node=1|as01r1b21

@@ -200,9 +200,9 @@ changes require selecting another catalog profile.
 Within `env`/`vllm_args`, `null` removes an inherited key. A structured JSON
 serving argument such as `--speculative-config` may be a complete YAML mapping.
 It replaces that argument's entire value; it is not recursively merged.
-Boolean `false` serving arguments are rejected because the script generator
-could otherwise render them as enabled. Remove the key with `null`, or add
-an explicit `--no-*` flag supported by that vLLM version.
+In `vllm_args`, `true` emits the bare serving flag and `false` omits it.
+Use `false` to suppress an inherited flag and rely on the engine default.
+Set a supported explicit `--no-*` flag to `true` to pass it to vLLM.
 
 ## Results and agent-driven experiments
 

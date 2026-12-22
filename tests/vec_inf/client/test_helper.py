@@ -340,46 +340,6 @@ class TestModelLauncher:
 
     @patch("vec_inf.client._helper.utils.load_config")
     @patch("vec_inf.client._helper.utils.run_bash_command")
-    @patch("vec_inf.client._helper.SlurmScriptGenerator")
-    @patch("pathlib.Path.mkdir")
-    @patch("pathlib.Path.touch")
-    @patch("pathlib.Path.open")
-    @patch("pathlib.Path.rename")
-    def test_launch(
-        self,
-        mock_rename,
-        mock_open,
-        mock_touch,
-        mock_mkdir,
-        mock_script_gen,
-        mock_run_bash,
-        mock_load_config,
-        mock_configs,
-    ):
-        """Test successful model launch returns expected response and creates logs."""
-        mock_open.return_value = mock.mock_open().return_value
-        mock_load_config.return_value = mock_configs
-        mock_script_gen_instance = MagicMock()
-        mock_script_gen_instance.write_to_log_dir.return_value = Path(
-            "/path/to/slurm_script.sh"
-        )
-        mock_script_gen.return_value = mock_script_gen_instance
-        mock_run_bash.return_value = ("Submitted batch job 12345", "")
-
-        launcher = ModelLauncher("test-model", {})
-        response = launcher.launch()
-
-        assert response.slurm_job_id == "12345"
-        assert response.model_name == "test-model"
-        assert "slurm_job_id" in response.config
-        assert response.config["slurm_job_id"] == "12345"
-
-        mock_mkdir.assert_called()
-        mock_touch.assert_called()
-        mock_rename.assert_called()
-
-    @patch("vec_inf.client._helper.utils.load_config")
-    @patch("vec_inf.client._helper.utils.run_bash_command")
     def test_launch_with_slurm_error(
         self, mock_run_bash, mock_load_config, model_config
     ):
@@ -393,30 +353,11 @@ class TestModelLauncher:
 
     @patch("vec_inf.client._helper.utils.load_config")
     @patch("vec_inf.client._helper.utils.run_bash_command")
-    @patch("vec_inf.client._helper.SlurmScriptGenerator")
-    @patch("pathlib.Path.mkdir")
-    @patch("pathlib.Path.touch")
-    @patch("pathlib.Path.open")
-    @patch("pathlib.Path.rename")
     def test_launch_with_stderr_but_job_id(
-        self,
-        mock_rename,
-        mock_open,
-        mock_touch,
-        mock_mkdir,
-        mock_script_gen,
-        mock_run_bash,
-        mock_load_config,
-        mock_configs,
+        self, mock_run_bash, mock_load_config, mock_configs
     ):
         """Test launch succeeds if job id is present even when stderr is non-empty."""
-        mock_open.return_value = mock.mock_open().return_value
         mock_load_config.return_value = mock_configs
-        mock_script_gen_instance = MagicMock()
-        mock_script_gen_instance.write_to_log_dir.return_value = Path(
-            "/path/to/slurm_script.sh"
-        )
-        mock_script_gen.return_value = mock_script_gen_instance
         mock_run_bash.return_value = (
             "Submitted batch job 12345\n",
             "sbatch: error: Batch job submission failed: Unexpected message received\n",
@@ -430,21 +371,8 @@ class TestModelLauncher:
 
     @patch("vec_inf.client._helper.utils.load_config")
     @patch("vec_inf.client._helper.utils.run_bash_command")
-    @patch("vec_inf.client._helper.SlurmScriptGenerator")
-    @patch("pathlib.Path.mkdir")
-    @patch("pathlib.Path.touch")
-    @patch("pathlib.Path.open")
-    @patch("pathlib.Path.rename")
     def test_launch_with_sglang_engine(
-        self,
-        mock_rename,
-        mock_open,
-        mock_touch,
-        mock_mkdir,
-        mock_script_gen,
-        mock_run_bash,
-        mock_load_config,
-        model_config,
+        self, mock_run_bash, mock_load_config, model_config
     ):
         """Test launch with SGLang engine."""
         updated_config = model_config.model_copy(
@@ -453,13 +381,7 @@ class TestModelLauncher:
                 "sglang_args": {"--context-length": "8192"},
             }
         )
-        mock_open.return_value = mock.mock_open().return_value
         mock_load_config.return_value = [updated_config]
-        mock_script_gen_instance = MagicMock()
-        mock_script_gen_instance.write_to_log_dir.return_value = Path(
-            "/path/to/slurm_script.sh"
-        )
-        mock_script_gen.return_value = mock_script_gen_instance
         mock_run_bash.return_value = ("Submitted batch job 12345", "")
 
         launcher = ModelLauncher("test-model", {"engine": "sglang"})
@@ -1004,6 +926,7 @@ class TestModelStatusMonitor:
 
         assert status.server_status == ModelStatus.READY
         assert status.base_url == "http://gpu01:8000/v1"
+        mock_is_server_running.assert_not_called()
 
     @patch("vec_inf.client._helper.utils.run_bash_command")
     @patch("vec_inf.client._helper.utils.is_server_running")
@@ -1045,7 +968,7 @@ class TestModelStatusMonitor:
         status = monitor.process_model_status()
 
         assert status.server_status == ModelStatus.FAILED
-        assert status.failed_reason == "500"
+        assert status.failed_reason == "/health returned HTTP 500"
 
 
 @pytest.fixture

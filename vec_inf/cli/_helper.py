@@ -237,6 +237,8 @@ class StatusResponseFormatter:
             json_data["pending_reason"] = self.status_info.pending_reason
         if self.status_info.failed_reason:
             json_data["failed_reason"] = self.status_info.failed_reason
+        if self.status_info.json_file:
+            json_data["json_file"] = self.status_info.json_file
 
         click.echo(json.dumps(json_data, indent=4))
 

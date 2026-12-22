@@ -21,7 +21,22 @@ from pathlib import Path
 
 
 MODEL_READY_SIGNATURE = "INFO:     Application startup complete."
+SERVING_CONFIG_FILENAME = "serving-config.json"
 SRC_DIR = str(Path(__file__).parent.parent)
+
+SLURM_FAILED_STATES = frozenset(
+    {
+        "BOOT_FAIL",
+        "CANCELLED",
+        "DEADLINE",
+        "FAILED",
+        "NODE_FAIL",
+        "OUT_OF_MEMORY",
+        "PREEMPTED",
+        "REVOKED",
+        "TIMEOUT",
+    }
+)
 
 
 # Key production metrics for inference servers

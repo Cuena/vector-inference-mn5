@@ -1,0 +1,3 @@
+vllm_args:
+  --load-format: runai_streamer
+  --model-loader-extra-config: '{"distributed":true}'

@@ -4,12 +4,13 @@ This module provides functionality to generate Slurm scripts for running inferen
 servers in both single-node and multi-node configurations.
 """
 
+import re
 import shlex
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from vec_inf.client._client_vars import SLURM_JOB_CONFIG_ARGS
+from vec_inf.client._client_vars import SERVING_CONFIG_FILENAME, SLURM_JOB_CONFIG_ARGS
 from vec_inf.client._slurm_templates import (
     BATCH_MODEL_LAUNCH_SCRIPT_TEMPLATE,
     BATCH_SLURM_SCRIPT_TEMPLATE,
@@ -19,6 +20,24 @@ from vec_inf.client._slurm_vars import (
     CONTAINER_MODULE_NAME,
     IMAGE_PATH,
 )
+
+
+VLLM_API_KEY_ARG = (
+    '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'
+)
+CONTAINER_API_KEY_EXPORTS = (
+    'export SINGULARITYENV_VEC_INF_API_KEY="${VEC_INF_API_KEY:-}"',
+    'export APPTAINERENV_VEC_INF_API_KEY="${VEC_INF_API_KEY:-}"',
+)
+
+
+def _engine_arg_lines(args: dict[str, Any], indent: str = "    ") -> list[str]:
+    """Render a boolean true as a bare flag and omit a boolean false."""
+    return [
+        indent + shlex.join([arg] if value is True else [arg, str(value)]) + " \\"
+        for arg, value in args.items()
+        if value is not False
+    ]
 
 
 class SlurmScriptGenerator:
@@ -39,9 +58,8 @@ class SlurmScriptGenerator:
         self.engine = params.get("engine", "vllm")
         self.is_multinode = int(self.params["num_nodes"]) > 1
         self.use_container = self.params["venv"] == CONTAINER_MODULE_NAME
-        if self.use_container and not (
-            params.get("image_path") or IMAGE_PATH[self.engine]
-        ):
+        self.image_path = params.get("image_path") or IMAGE_PATH[self.engine]
+        if self.use_container and not self.image_path:
             raise ValueError(
                 f"An explicit image_path is required for {self.engine} containers"
             )
@@ -56,6 +74,12 @@ class SlurmScriptGenerator:
         )
         self.env_str = self._generate_env_str()
 
+    def _container_command(self) -> str:
+        """Render the already resolved container image for every serving step."""
+        return SLURM_SCRIPT_TEMPLATE["container_command"].format(
+            image_path=shlex.quote(str(self.image_path))
+        )
+
     def _container_env_reset_lines(self) -> list[str]:
         if not self.use_container:
             return []
@@ -68,21 +92,14 @@ class SlurmScriptGenerator:
         ]
 
     def _generate_env_str(self) -> str:
-        """Generate the environment variables string for the Slurm script.
-
-        Returns
-        -------
-        str
-            Formatted env vars string for container or shell export commands.
-        """
-        env_dict: dict[str, str] = self.params.get("env", {})
-
+        """Render exports that keep values intact after batch-shell expansion."""
+        env_dict = dict(self.params.get("env") or {})
         if not env_dict:
             return ""
 
+        prefixes = ("",)
         if self.use_container:
-            # Format for container: --env KEY1=VAL1,KEY2=VAL2
-            env_pairs = [f"{key}={val}" for key, val in env_dict.items()]
+            prefixes = ("SINGULARITYENV_", "APPTAINERENV_")
             container_defaults = (
                 ("VLLM_HOST_IP", "${VLLM_HOST_IP:-}"),
                 ("HOST_IP", "${HOST_IP:-}"),
@@ -93,12 +110,18 @@ class SlurmScriptGenerator:
                 ("NCCL_IB_GID_INDEX", "${NCCL_IB_GID_INDEX:-}"),
                 ("NCCL_DEBUG", "INFO"),
             )
-            env_pairs.extend(
-                f"{key}={val}" for key, val in container_defaults if key not in env_dict
+            env_dict = {**dict(container_defaults), **env_dict}
+        export_lines = []
+        for key, value in env_dict.items():
+            if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", key):
+                raise ValueError(f"Invalid environment variable name: {key!r}")
+            # Keep parameter expansion in paths such as /tmp/cache-$SLURM_JOB_ID.
+            quoted = (
+                str(value).replace("\\", "\\\\").replace('"', '\\"').replace("`", "\\`")
             )
-            return f"--env {','.join(env_pairs)}"
-        # Format for shell: export KEY1=VAL1\nexport KEY2=VAL2
-        export_lines = [f"export {key}={val}" for key, val in env_dict.items()]
+            export_lines.extend(
+                f'export {prefix}{key}="{quoted}"' for prefix in prefixes
+            )
         return "\n".join(export_lines)
 
     def _unset_env_lines(self) -> list[str]:
@@ -126,11 +149,6 @@ class SlurmScriptGenerator:
             unset_lines.append(f"unset {var_name}")
 
         return unset_lines
-
-    @staticmethod
-    def _format_engine_arg_value(value: Any) -> str:
-        """Format an engine argument value for safe use in generated bash."""
-        return shlex.quote(str(value))
 
     def _generate_script_content(self) -> str:
         """Generate the complete Slurm script content.
@@ -160,10 +178,6 @@ class SlurmScriptGenerator:
                         "trap benchmark_cleanup EXIT",
                         "trap 'exit 143' TERM",
                         "trap 'exit 130' INT",
-                        'if [ -n "${VEC_INF_API_KEY:-}" ]; then',
-                        '    export SINGULARITYENV_VEC_INF_API_KEY="$VEC_INF_API_KEY"',
-                        '    export APPTAINERENV_VEC_INF_API_KEY="$VEC_INF_API_KEY"',
-                        "fi",
                     ]
                 )
             )
@@ -182,7 +196,10 @@ class SlurmScriptGenerator:
         shebang = [SLURM_SCRIPT_TEMPLATE["shebang"]["base"]]
         for arg, value in SLURM_JOB_CONFIG_ARGS.items():
             if self.params.get(value):
-                shebang.append(f"#SBATCH --{arg}={self.params[value]}")
+                argument = str(self.params[value])
+                if value in ("out_file", "err_file"):
+                    argument = shlex.quote(argument)
+                shebang.append(f"#SBATCH --{arg}={argument}")
             if value == "model_name":
                 shebang[-1] += "-vec-inf"
         if self.is_multinode:
@@ -253,20 +270,6 @@ class SlurmScriptGenerator:
             server_setup_str = "\n".join(
                 SLURM_SCRIPT_TEMPLATE["server_setup"][template_key]
             ).format(gpus_per_node=self.params["gpus_per_node"])
-            if self.use_container:
-                image_path = self.params.get("image_path") or IMAGE_PATH[self.engine]
-                server_setup_str = server_setup_str.replace(
-                    "CONTAINER_PLACEHOLDER",
-                    SLURM_SCRIPT_TEMPLATE["container_command"].format(
-                        env_str=self.env_str,
-                        image_path=image_path,
-                    ),
-                )
-            else:
-                server_setup_str = server_setup_str.replace(
-                    "CONTAINER_PLACEHOLDER",
-                    "\\",
-                )
         elif self.is_multinode and self.engine == "sglang":
             server_setup_str = "\n".join(
                 SLURM_SCRIPT_TEMPLATE["server_setup"]["multinode_sglang"]
@@ -276,22 +279,22 @@ class SlurmScriptGenerator:
                 SLURM_SCRIPT_TEMPLATE["server_setup"]["single_node"]
             )
         server_script.append(server_setup_str)
+        if self.use_container and self.env_str:
+            server_script.append(self.env_str)
         server_script.append("\n".join(SLURM_SCRIPT_TEMPLATE["find_server_port"]))
         server_script.append(self._write_serving_config())
         return "\n".join(server_script)
 
     def _write_serving_config(self) -> str:
-        """Update pre-staged benchmark metadata without a submission/start race."""
-        json_lines = list(SLURM_SCRIPT_TEMPLATE["write_to_json"])
+        """Publish the job ID and endpoint to pre-staged metadata."""
         if benchmark := self.params.get("benchmark"):
-            json_lines[0] = "json_path=" + shlex.quote(benchmark["config_path"])
-            index = json_lines.index('payload["server_address"] = server_address')
-            json_lines.insert(
-                index + 1, 'payload["slurm_job_id"] = os.environ["SLURM_JOB_ID"]'
+            path = benchmark["config_path"]
+        else:
+            path = self.params.get("json_file") or str(
+                Path(self.params["log_dir"]) / SERVING_CONFIG_FILENAME
             )
-            return "\n".join(json_lines)
-        return "\n".join(json_lines).format(
-            log_dir=self.params["log_dir"], model_name=self.params["model_name"]
+        return "\n".join(
+            ["json_path=" + shlex.quote(path), *SLURM_SCRIPT_TEMPLATE["write_to_json"]]
         )
 
     def _benchmark_command_lines(self, server_lines: list[str]) -> list[str]:
@@ -331,97 +334,29 @@ class SlurmScriptGenerator:
         if self.is_multinode and self.engine == "vllm" and self.use_container:
             return self._generate_multinode_vllm_container_launch_cmd()
 
+        launch_cmd = [""]
+        if self.use_container:
+            if self.engine == "vllm":
+                launch_cmd.extend(CONTAINER_API_KEY_EXPORTS)
+            launch_cmd.append(self._container_command())
+
         if self.engine == "vllm":
-            return self._generate_vllm_launch_cmd()
-
-        launch_cmd = ["\n"]
-        if self.use_container:
-            image_path = self.params.get("image_path") or IMAGE_PATH[self.engine]
-            launch_cmd.append(
-                SLURM_SCRIPT_TEMPLATE["container_command"].format(
-                    env_str=self.env_str,
-                    image_path=image_path,
-                )
-            )
-
-        launch_cmd.append(
-            "\n".join(SLURM_SCRIPT_TEMPLATE["launch_cmd"][self.engine]).format(  # type: ignore[literal-required]
-                model_weights_path=self.model_weights_path,
-                model_name=self.params["model_name"],
-            )
-        )
-
-        for arg, value in self.params["engine_args"].items():
-            if isinstance(value, bool):
-                launch_cmd.append(f"    {arg} \\")
-            else:
-                launch_cmd.append(
-                    f"    {arg} {self._format_engine_arg_value(value)} \\"
-                )
-
-        # A known bug in vLLM requires setting backend to ray for multi-node
-        # Remove this when the bug is fixed
-        if (
-            self.is_multinode
-            and "--distributed-executor-backend" not in self.params["engine_args"]
-        ):
-            launch_cmd.append("    --distributed-executor-backend ray \\")
-
-        return "\n".join(launch_cmd).rstrip(" \\")
-
-    def _generate_vllm_launch_cmd(self) -> str:
-        """Generate the vLLM launch command with optional API key auth.
-
-        Returns
-        -------
-        str
-            vLLM server launch command.
-        """
-        launch_cmd = ["\n"]
-        if self.use_container:
-            image_path = self.params.get("image_path") or IMAGE_PATH[self.engine]
-            launch_cmd.append(
-                SLURM_SCRIPT_TEMPLATE["container_command"].format(
-                    env_str=self.env_str,
-                    image_path=image_path,
-                )
-            )
-
-        command_offset = len(launch_cmd)
-        launch_cmd.append(
-            "\n".join(SLURM_SCRIPT_TEMPLATE["launch_cmd"]["vllm"]).format(
-                model_weights_path=self.model_weights_path,
-                model_name=self.params["model_name"],
-            )
-        )
-
-        for arg, value in self.params["engine_args"].items():
-            if isinstance(value, bool):
-                launch_cmd.append(f"    {arg} \\")
-            else:
-                launch_cmd.append(
-                    f"    {arg} {self._format_engine_arg_value(value)} \\"
-                )
-
-        # If a key is already exported in the cluster job environment, enable
-        # vLLM's bearer-token auth without writing the secret to generated files.
-        launch_cmd.append(
-            '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'
-        )
-
-        # A known bug in vLLM requires setting backend to ray for multi-node
-        # Remove this when the bug is fixed
-        if (
-            self.is_multinode
-            and "--distributed-executor-backend" not in self.params["engine_args"]
-        ):
-            launch_cmd.append("    --distributed-executor-backend ray \\")
-
-        if self.params.get("benchmark"):
-            launch_cmd[command_offset:] = self._benchmark_command_lines(
-                launch_cmd[command_offset:]
-            )
-        return "\n".join(launch_cmd).rstrip(" \\")
+            server_lines = self._vllm_serve_command_lines()
+            if self.params.get("benchmark"):
+                server_lines = self._benchmark_command_lines(server_lines)
+        else:
+            server_lines = [
+                *(
+                    line.format(
+                        model_weights_path=shlex.quote(self.model_weights_path),
+                        model_name=shlex.quote(self.params["model_name"]),
+                    )
+                    for line in SLURM_SCRIPT_TEMPLATE["launch_cmd"]["sglang"]
+                ),
+                *_engine_arg_lines(self.params["engine_args"]),
+            ]
+            server_lines[-1] = server_lines[-1].rstrip(" \\")
+        return "\n".join([*launch_cmd, *server_lines])
 
     def _generate_multinode_vllm_container_launch_cmd(self) -> str:
         """Generate a multi-node vLLM launch with the driver on the Ray head.
@@ -430,11 +365,7 @@ class SlurmScriptGenerator:
         process. Start Ray head and vLLM inside the same head-node container so
         that discovery works while keeping ``--containall`` enabled.
         """
-        image_path = self.params.get("image_path") or IMAGE_PATH[self.engine]
-        container_cmd = SLURM_SCRIPT_TEMPLATE["container_command"].format(
-            env_str=self.env_str,
-            image_path=image_path,
-        )
+        container_cmd = self._container_command()
         work_dir = str(self.params.get("work_dir", str(Path.home())))
         runtime_dir = f"{work_dir}/.vec-inf-runtime-$SLURM_JOB_ID"
         head_script = f"{runtime_dir}/head_vllm.sh"
@@ -483,13 +414,16 @@ class SlurmScriptGenerator:
             "VEC_INF_HEAD_SCRIPT",
             'chmod +x "$head_launch_script"',
             'echo "Starting HEAD and vLLM at $head_node"',
-            'srun --nodes=1 --ntasks=1 -w "$head_node" \\',
+            "(",
+            *CONTAINER_API_KEY_EXPORTS,
+            'exec srun --nodes=1 --ntasks=1 -w "$head_node" \\',
             f"    {container_cmd}",
             (
                 '    bash "$head_launch_script" "$head_node_ip" "$head_node_port" '
                 '"$SLURM_CPUS_PER_TASK" "$head_ready_file" '
-                '"$workers_started_file" "$server_port_number" &'
+                '"$workers_started_file" "$server_port_number"'
             ),
+            ") &",
             "head_vllm_pid=$!",
             "for _ in $(seq 1 120); do",
             '    if [ -f "$head_ready_file" ]; then break; fi',
@@ -529,28 +463,19 @@ class SlurmScriptGenerator:
     def _vllm_serve_command_lines(self) -> list[str]:
         """Return shell lines for the vLLM serve command."""
         lines = [
-            f"vllm serve {self._format_engine_arg_value(self.model_weights_path)} \\",
-            (
-                "    --served-model-name "
-                f"{self._format_engine_arg_value(self.params['model_name'])} \\"
-            ),
+            f"vllm serve {shlex.quote(self.model_weights_path)} \\",
+            (f"    --served-model-name {shlex.quote(self.params['model_name'])} \\"),
             '    --host "$head_node_ip" \\',
             '    --port "$server_port_number" \\',
         ]
 
-        for arg, value in self.params["engine_args"].items():
-            if isinstance(value, bool):
-                lines.append(f"    {arg} \\")
-            else:
-                lines.append(f"    {arg} {self._format_engine_arg_value(value)} \\")
-
-        lines.append(
-            '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'
-        )
+        lines.extend(_engine_arg_lines(self.params["engine_args"]))
+        lines.append(VLLM_API_KEY_ARG)
 
         if (
             self.is_multinode
-            and "--distributed-executor-backend" not in self.params["engine_args"]
+            and self.params["engine_args"].get("--distributed-executor-backend", False)
+            is False
         ):
             lines.append("    --distributed-executor-backend ray \\")
 
@@ -569,56 +494,26 @@ class SlurmScriptGenerator:
             SLURM_SCRIPT_TEMPLATE["launch_cmd"]["sglang_multinode"]
         ).format(
             num_nodes=self.params["num_nodes"],
-            model_weights_path=self.model_weights_path,
-            model_name=self.params["model_name"],
+            model_weights_path=shlex.quote(self.model_weights_path),
+            model_name=shlex.quote(self.params["model_name"]),
         )
 
-        container_placeholder = "\\"
-        if self.use_container:
-            container_placeholder = SLURM_SCRIPT_TEMPLATE["container_command"].format(
-                env_str=self.env_str,
-                image_path=IMAGE_PATH[self.engine],
-            )
         launch_cmd = launch_cmd.replace(
-            "CONTAINER_PLACEHOLDER",
-            container_placeholder,
+            "    CONTAINER_PLACEHOLDER\n",
+            f"    {self._container_command()}\n" if self.use_container else "",
         )
 
-        engine_arg_str = ""
-        for arg, value in self.params["engine_args"].items():
-            if isinstance(value, bool):
-                engine_arg_str += f"            {arg} \\\n"
-            else:
-                engine_arg_str += (
-                    f"            {arg} {self._format_engine_arg_value(value)} \\\n"
-                )
-
-        return launch_cmd.replace(
-            "SGLANG_ARGS_PLACEHOLDER", engine_arg_str.rstrip("\\\n")
-        )
+        args = "\n".join(_engine_arg_lines(self.params["engine_args"], "            "))
+        return launch_cmd.replace("SGLANG_ARGS_PLACEHOLDER", args.rstrip(" \\"))
 
     def write_to_log_dir(self) -> Path:
-        """Write the generated Slurm script to the log directory.
-
-        Creates a timestamped script file in the configured log directory.
-
-        Returns
-        -------
-        Path
-            Path to the generated Slurm script file.
-        """
+        """Write the generated Slurm script to its pre-created submission directory."""
         if benchmark := self.params.get("benchmark"):
             script_path = Path(benchmark["run_dir"]) / "benchmark.sbatch"
             script_path.write_text(self._generate_script_content())
             return script_path
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        script_path = (
-            Path(self.params["log_dir"])
-            / f"launch_{self.params['model_name']}_{timestamp}.sbatch"
-        )
-
-        content = self._generate_script_content()
-        script_path.write_text(content)
+        script_path = Path(self.params["log_dir"]) / "launch.sbatch"
+        script_path.write_text(self._generate_script_content())
         return script_path
 
 
@@ -706,9 +601,16 @@ class BatchSlurmScriptGenerator:
             )
         )
         if self.use_container:
+            if model_params["engine"] == "vllm":
+                script_content.extend(CONTAINER_API_KEY_EXPORTS)
             script_content.append(
                 BATCH_MODEL_LAUNCH_SCRIPT_TEMPLATE["container_command"].format(
-                    image_path=IMAGE_PATH[model_params["engine"]],
+                    image_path=shlex.quote(
+                        str(
+                            model_params.get("image_path")
+                            or IMAGE_PATH[model_params["engine"]]
+                        )
+                    ),
                 )
             )
         script_content.extend(self._generate_batch_model_launch_lines(model_name))
@@ -731,18 +633,10 @@ class BatchSlurmScriptGenerator:
             )
         ]
 
-        for arg, value in model_params["engine_args"].items():
-            if isinstance(value, bool):
-                launch_lines.append(f"    {arg} \\")
-            else:
-                launch_lines.append(
-                    f"    {arg} {SlurmScriptGenerator._format_engine_arg_value(value)} \\"
-                )
+        launch_lines.extend(_engine_arg_lines(model_params["engine_args"]))
 
         if model_params["engine"] == "vllm":
-            launch_lines.append(
-                '    ${VEC_INF_API_KEY:+--api-key} ${VEC_INF_API_KEY:+"$VEC_INF_API_KEY"} \\'
-            )
+            launch_lines.append(VLLM_API_KEY_ARG)
 
         launch_lines[-1] = launch_lines[-1].rstrip(" \\")
         return launch_lines
