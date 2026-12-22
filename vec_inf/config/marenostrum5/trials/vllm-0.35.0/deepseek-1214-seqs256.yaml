@@ -1,0 +1,4 @@
+# Trial: raise --max-num-seqs from 16 to 256 on DeepSeek-V4.1-Flash-1214 at 262K context.
+time: "01:00:00"
+vllm_args:
+  --max-num-seqs: 256

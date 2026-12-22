@@ -97,10 +97,10 @@ models:
       --enable-prefix-caching: true
       --stream-interval: 8
 
-  # Matched benchmarks 50136475/50137105 and serving validation 50138880 (docs/deepseek-v4.1-notes.md).
+  # Matched benchmarks 50136475/50137105, concurrency sweep 50287212/50288221/50289167/50290138, and serving validation 50138880 (docs/deepseek-v4.1-notes.md).
   DeepSeek-V4.1-Flash-1214:
     model_family: DeepSeek-V4.1
-    model_variant: Flash-1214-Text-v0.35.0-TP8-DSpark3-Atomic-IB-Tree
+    model_variant: Flash-1214-Text-v0.35.0-TP8-DSpark3-Atomic-IB-Tree-Seqs128
     model_type: LLM
     model_weights_dir_name: DeepSeek-V4.1-Flash-1214
     gpus_per_node: 4
@@ -146,7 +146,7 @@ models:
       --max-model-len: 262144
       --enable-chunked-prefill: true
       --max-num-batched-tokens: 8192
-      --max-num-seqs: 16
+      --max-num-seqs: 128
       --tokenizer-mode: deepseek_v41
       --reasoning-parser: deepseek_v41
       --enable-auto-tool-choice: true
