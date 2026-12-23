@@ -1,0 +1,9 @@
+JobID                           JobName  Partition        QOS AllocNodes                        AllocTRES      State ExitCode    Elapsed               Start                 End        NodeList 
+------------ -------------------------- ---------- ---------- ---------- -------------------------------- ---------- -------- ---------- ------------------- ------------------- --------------- 
+50421382     flash1214-vision-val-vec-+        acc  acc_debug          2 billing=320,cpu=320,gres/gpu=8,+  COMPLETED      0:0   00:07:08 2026-12-23T01:10:56 2026-12-23T01:18:04  as07r5b[10,14] 
+50421382.ba+                      batch                                1 cpu=160,gres/gpu=4,mem=500000M,+  COMPLETED      0:0   00:07:08 2026-12-23T01:10:56 2026-12-23T01:18:04       as07r5b10 
+50421382.ex+                     extern                                2 billing=320,cpu=320,gres/gpu=8,+  COMPLETED      0:0   00:07:15 2026-12-23T01:10:56 2026-12-23T01:18:11  as07r5b[10,14] 
+50421382.0                     hostname                                1 cpu=160,gres/gpu=4,mem=500000M,+  COMPLETED      0:0   00:00:00 2026-12-23T01:11:10 2026-12-23T01:11:10       as07r5b10 
+50421382.1                  singularity                                1 cpu=160,gres/gpu=4,mem=500000M,+  COMPLETED      0:0   00:06:53 2026-12-23T01:11:11 2026-12-23T01:18:04       as07r5b10 
+50421382.2                     hostname                                1 cpu=160,gres/gpu=4,mem=500000M,+  COMPLETED      0:0   00:00:00 2026-12-23T01:11:23 2026-12-23T01:11:23       as07r5b14 
+50421382.3                  singularity                                1 cpu=160,gres/gpu=4,mem=500000M,+ CANCELLED+      0:9   00:06:46 2026-12-23T01:11:23 2026-12-23T01:18:09       as07r5b14 

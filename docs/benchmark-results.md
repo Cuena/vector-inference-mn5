@@ -2,7 +2,7 @@
 
 Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
-**64 trials; 291 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+**65 trials; 291 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
 
 Coverage: locally archived structured results and known submissions, including older DeepSeek, Nemotron and GLM runs. Jobs without fetched results say **results not archived**, which is not a live queued/running status. Historical work recorded only in prose or external scratch is not automatically included.
 
@@ -16,6 +16,7 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 
 | Date | Model | Job / evidence | Status | GPUs | vLLM | Recipe | Notes |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2026-12-23 | DeepSeek-V4.1-Flash-1214-Vision | [50421382](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-18 | DeepSeek-V4.1-Flash-1214 | [50290138](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-18 | DeepSeek-V4.1-Flash-1214 | [50289167](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs128.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-18 | DeepSeek-V4.1-Flash-1214 | [50288221](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs64.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
@@ -273,6 +274,13 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | c4 / random | 4 | 3 | 1028–1036 / 512 | fixed | 413.85 (400.55–415.63) | 153.70 | 8.81 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | c16 / random | 16 | 3 | 1028–1036 / 512 | fixed | 869.31 (867.49–877.43) | 164.40 | 15.58 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [50136475](../benchmarks/deepseek-v4.1-flash-1214/2026-12-14/results.json) | long-generation / random | 1 | 3 | 1028 / 8192 | fixed | 312.47 (250.71–334.87) | 95.70 | 3.19 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
+
+## DeepSeek-V4.1-Flash-1214-Vision
+
+Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
+
+| Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
 
 ## GLM-5.3
 

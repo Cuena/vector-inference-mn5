@@ -1,0 +1,614 @@
+{
+  "job_id": "50421382",
+  "model_name": "DeepSeek-V4.1-Flash-1214-Vision",
+  "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+  "checks": [
+    {
+      "name": "vision_primary_color",
+      "passed": true,
+      "image_rgb": [
+        220,
+        20,
+        20
+      ],
+      "image_size": [
+        256,
+        256
+      ],
+      "image_sha256": "a563a2987f2f4d35f8ea88108f83941ab8623114f21683863f89eb95b219810e",
+      "visible_answer": "red",
+      "reasoning_chars": 0,
+      "reasoning_field": null,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 210,
+        "total_tokens": 212,
+        "completion_tokens": 2,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "seconds": 0.266
+    },
+    {
+      "name": "vision_spatial_split",
+      "passed": true,
+      "image_size": [
+        512,
+        256
+      ],
+      "image_sha256": "61a0fde614ce54050e4340a259e9fd109ce755049950cf192b9fe204f60eda30",
+      "expected": {
+        "left": "blue",
+        "right": "green"
+      },
+      "parsed": {
+        "left": "blue",
+        "right": "green"
+      },
+      "visible_answer": "{\"left\": \"blue\", \"right\": \"green\"}",
+      "reasoning_chars": 0,
+      "reasoning_field": null,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 251,
+        "total_tokens": 264,
+        "completion_tokens": 13,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "seconds": 0.142
+    },
+    {
+      "name": "vision_ocr_text",
+      "passed": true,
+      "expected": "AMBER-7429",
+      "image_size": [
+        640,
+        240
+      ],
+      "image_sha256": "dc593fbfe5482529239a2ee6bbd4069e36cbebaaaaf15e6a10e05300916d718a",
+      "visible_answer": "AMBER-7429",
+      "reasoning_chars": 0,
+      "reasoning_field": null,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 216,
+        "total_tokens": 222,
+        "completion_tokens": 6,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "seconds": 0.1
+    },
+    {
+      "name": "vision_multi_image_streamed_thinking",
+      "passed": true,
+      "image_sha256s": [
+        "a563a2987f2f4d35f8ea88108f83941ab8623114f21683863f89eb95b219810e",
+        "fe09840d0684c6bef35da9417423eec7df193b369210ea4c86acbf001b55d753"
+      ],
+      "expected": {
+        "first": "red",
+        "second": "blue"
+      },
+      "parsed": {
+        "first": "red",
+        "second": "blue"
+      },
+      "visible_answer": "{\"first\": \"red\", \"second\": \"blue\"}",
+      "reasoning_chars": 171,
+      "reasoning_field": "reasoning",
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 438,
+        "total_tokens": 498,
+        "completion_tokens": 60,
+        "completion_tokens_details": {
+          "reasoning_tokens": 46
+        }
+      },
+      "seconds": 0.344,
+      "done": true
+    },
+    {
+      "name": "vision_ocr_tool_roundtrip",
+      "passed": true,
+      "image_sha256": "a5a8e10d2a8e9a460e1e825f48c7a8a3376c02cff2cf118c3fc4e9f9fb18030b",
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 585,
+          "total_tokens": 691,
+          "completion_tokens": 106,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.784,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "call_87375feba30440a8bc371b71",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\": \"WX-5518\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+          "argument_parts": 7
+        }
+      },
+      "expected_arguments": {
+        "WX-5518": {
+          "case_id": "WX-5518",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "SAFFRON",
+      "tool_result_turn": {
+        "visible_answer": "SAFFRON",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 710,
+          "total_tokens": 714,
+          "completion_tokens": 4,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.07,
+        "done": true
+      }
+    },
+    {
+      "name": "streamed_tool_roundtrip_thinking_off",
+      "passed": true,
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 389,
+          "total_tokens": 495,
+          "completion_tokens": 106,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.669,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "call_0f5b8cbb96fe4d4cb0717a08",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\": \"WX-4921\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+          "argument_parts": 7
+        }
+      },
+      "expected_arguments": {
+        "WX-4921": {
+          "case_id": "WX-4921",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "MARIGOLD",
+      "tool_result_turn": {
+        "visible_answer": "MARIGOLD",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 514,
+          "total_tokens": 518,
+          "completion_tokens": 4,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.064,
+        "done": true
+      }
+    },
+    {
+      "name": "streamed_tool_roundtrip_thinking_on",
+      "passed": true,
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 147,
+        "reasoning_field": "reasoning",
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 413,
+          "total_tokens": 557,
+          "completion_tokens": 144,
+          "completion_tokens_details": {
+            "reasoning_tokens": 37
+          }
+        },
+        "seconds": 0.884,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "call_ade9b77158c44beca9f7881e",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\": \"WX-8022\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+          "argument_parts": 8
+        }
+      },
+      "expected_arguments": {
+        "WX-8022": {
+          "case_id": "WX-8022",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "MARIGOLD",
+      "tool_result_turn": {
+        "visible_answer": "MARIGOLD",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 576,
+          "total_tokens": 581,
+          "completion_tokens": 5,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.078,
+        "done": true
+      }
+    },
+    {
+      "name": "parallel_tool_roundtrips",
+      "passed": true,
+      "streamed": {
+        "passed": true,
+        "initial": {
+          "visible_answer": "",
+          "reasoning_chars": 0,
+          "reasoning_field": null,
+          "finish_reason": "tool_calls",
+          "tool_calls": 2,
+          "usage": {
+            "prompt_tokens": 419,
+            "total_tokens": 621,
+            "completion_tokens": 202,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "seconds": 1.174,
+          "done": true
+        },
+        "calls": {
+          "0": {
+            "id": "call_acacdd422af747ab83033f3d",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\": \"WX-3194\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+            "argument_parts": 7
+          },
+          "1": {
+            "id": "call_ccc7d740e7eb406192af87ea",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\": \"WX-6835\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+            "argument_parts": 7
+          }
+        },
+        "expected_arguments": {
+          "WX-3194": {
+            "case_id": "WX-3194",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          },
+          "WX-6835": {
+            "case_id": "WX-6835",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          }
+        },
+        "expected_reply": "JUNIPER COBALT",
+        "tool_result_turn": {
+          "visible_answer": "JUNIPER COBALT",
+          "reasoning_chars": 0,
+          "reasoning_field": null,
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 657,
+            "total_tokens": 665,
+            "completion_tokens": 8,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "seconds": 0.088,
+          "done": true
+        }
+      },
+      "non_streamed": {
+        "passed": true,
+        "initial": {
+          "visible_answer": "",
+          "reasoning_chars": 0,
+          "reasoning_field": null,
+          "finish_reason": "tool_calls",
+          "tool_calls": 2,
+          "usage": {
+            "prompt_tokens": 419,
+            "total_tokens": 621,
+            "completion_tokens": 202,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "seconds": 1.179
+        },
+        "calls": {
+          "0": {
+            "id": "call_a04f5f2874d746c1b8e101bb",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\": \"WX-3194\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}"
+          },
+          "1": {
+            "id": "call_19c8fd7863be4e24b9667d8e",
+            "type": "function",
+            "name": "lookup_record",
+            "arguments": "{\"case_id\": \"WX-6835\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}"
+          }
+        },
+        "expected_arguments": {
+          "WX-3194": {
+            "case_id": "WX-3194",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          },
+          "WX-6835": {
+            "case_id": "WX-6835",
+            "location": {
+              "city": "Z\u00fcrich",
+              "country": "CH"
+            },
+            "include_history": true,
+            "limit": 2
+          }
+        },
+        "expected_reply": "JUNIPER COBALT",
+        "tool_result_turn": {
+          "visible_answer": "JUNIPER COBALT",
+          "reasoning_chars": 0,
+          "reasoning_field": null,
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 657,
+            "total_tokens": 665,
+            "completion_tokens": 8,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "seconds": 0.084
+        }
+      }
+    },
+    {
+      "name": "literal_special_tokens",
+      "passed": true,
+      "user_literal": "<\uff5cDSML\uff5cfunction_calls>",
+      "tool_literal": "<\uff5cend\u2581of\u2581sentence\uff5c>",
+      "initial": {
+        "visible_answer": "",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "usage": {
+          "prompt_tokens": 416,
+          "total_tokens": 522,
+          "completion_tokens": 106,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.657,
+        "done": true
+      },
+      "calls": {
+        "0": {
+          "id": "call_8d764a3c22234b02b3c7d367",
+          "type": "function",
+          "name": "lookup_record",
+          "arguments": "{\"case_id\": \"WX-7621\", \"location\": {\"city\": \"Z\u00fcrich\", \"country\": \"CH\"}, \"include_history\": true, \"limit\": 2}",
+          "argument_parts": 7
+        }
+      },
+      "expected_arguments": {
+        "WX-7621": {
+          "case_id": "WX-7621",
+          "location": {
+            "city": "Z\u00fcrich",
+            "country": "CH"
+          },
+          "include_history": true,
+          "limit": 2
+        }
+      },
+      "expected_reply": "VERMILION",
+      "tool_result_turn": {
+        "visible_answer": "VERMILION",
+        "reasoning_chars": 0,
+        "reasoning_field": null,
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "usage": {
+          "prompt_tokens": 558,
+          "total_tokens": 563,
+          "completion_tokens": 5,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "seconds": 0.064,
+        "done": true
+      }
+    },
+    {
+      "name": "multiturn_reasoning",
+      "passed": true,
+      "turns": [
+        {
+          "visible_answer": "323",
+          "reasoning_chars": 93,
+          "reasoning_field": "reasoning",
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 66,
+            "total_tokens": 94,
+            "completion_tokens": 28,
+            "completion_tokens_details": {
+              "reasoning_tokens": 25
+            }
+          },
+          "seconds": 0.182,
+          "done": true
+        },
+        {
+          "visible_answer": "449",
+          "reasoning_chars": 145,
+          "reasoning_field": "reasoning",
+          "finish_reason": "stop",
+          "tool_calls": 0,
+          "usage": {
+            "prompt_tokens": 89,
+            "total_tokens": 134,
+            "completion_tokens": 45,
+            "completion_tokens_details": {
+              "reasoning_tokens": 42
+            }
+          },
+          "seconds": 0.253,
+          "done": true
+        }
+      ],
+      "expected": [
+        "323",
+        "449"
+      ]
+    },
+    {
+      "name": "retrieval_32k",
+      "passed": true,
+      "visible_answer": "{\"ALPHA-NORTH\":\"K4Q7-WILLOW\",\"BETA-CENTER\":\"P9R2-COPPER\",\"GAMMA-SOUTH\":\"V6J8-TUNDRA\"}",
+      "reasoning_chars": 0,
+      "reasoning_field": null,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 31981,
+        "total_tokens": 32026,
+        "completion_tokens": 45,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "seconds": 1.173,
+      "expected": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "recovered": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "target_prompt_tokens": 32000,
+      "prompt_tokens_in_range": true,
+      "prompt_sha256": "e990f55db4150492dc68b2736c835bb86c95f25829b4999147b50875cd8b57e3"
+    },
+    {
+      "name": "retrieval_near_262k",
+      "passed": true,
+      "visible_answer": "{\"ALPHA-NORTH\":\"K4Q7-WILLOW\",\"BETA-CENTER\":\"P9R2-COPPER\",\"GAMMA-SOUTH\":\"V6J8-TUNDRA\"}",
+      "reasoning_chars": 0,
+      "reasoning_field": null,
+      "finish_reason": "stop",
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 261481,
+        "total_tokens": 261526,
+        "completion_tokens": 45,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "seconds": 8.458,
+      "expected": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "recovered": {
+        "ALPHA-NORTH": "K4Q7-WILLOW",
+        "BETA-CENTER": "P9R2-COPPER",
+        "GAMMA-SOUTH": "V6J8-TUNDRA"
+      },
+      "target_prompt_tokens": 261500,
+      "prompt_tokens_in_range": true,
+      "prompt_sha256": "e04a2259db36532fc576fbe5724bfbbf8f10abbaf1d95f6b4333a3de85be6e5e"
+    }
+  ]
+}
