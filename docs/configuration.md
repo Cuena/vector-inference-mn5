@@ -63,6 +63,7 @@ selects that catalog; it does not add its entries to the verified catalog.
 | DeepSeek-V4.1-Flash | 8 / 2 | 262144 | vLLM 0.31.0, TP8/EP, DSpark3 | [Model notes](deepseek-v4.1-notes.md); checkpoint distinct from 1017; source patch mounts required |
 | DeepSeek-V4.1-Flash-1017 | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV | [Jobs 49894947 and 49896058](deepseek-v4.1-notes.md#measurements-and-their-scope) validated performance, capacity and prefix-cached serving. [Job 49918623](deepseek-v4.1-notes.md#vllm-0340-and-0350-serving-validation-job-49918623) passed targeted tool, reasoning and synthetic retrieval smoke tests. |
 | DeepSeek-V4.1-Flash-1214 | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, Marlin, DSpark3, native IB/Tree, extensible KV, 128 seqs | [Job 50138880](deepseek-v4.1-notes.md#flash-1214-serving-validation-job-50138880) passed tool, reasoning and 261,481-token retrieval checks. [Concurrency sweep 50287212/50288221/50289167/50290138](deepseek-v4.1-notes.md#flash-1214-max-num-seqs-scaling-at-262k-context-2026-12-18) verified `--max-num-seqs 128` (2.76× C128 throughput, 14.00× 262K KV capacity, 0 preemptions). |
+| DeepSeek-V4.1-Flash-1214-Vision | 8 / 2 | 262144 | vLLM 0.35.0, TP8/EP, VLM, Marlin, DSpark3, native IB/Tree, extensible KV, 128 seqs | [Job 50421382](deepseek-v4.1-notes.md#flash-1214-vision-serving-validation-job-50421382-2026-12-23) passed 12/12 checks (color, spatial split, OCR, multi-image streamed thinking, vision-OCR tool call, text single/parallel tools, literal tokens, multi-turn reasoning, and 32K/261,481-token retrieval) with 3,557,777 KV tokens (13.57× @ 262K, −3.0% vs text-only). Image modality only (no video); matched text throughput not re-benchmarked with vision active. |
 | Llama-3.2-3B-Instruct | 1 / 1 | 16384 | vLLM 0.33.0, TP1 | [Job 48872378](llama-3.2-3b-notes.md); chat only, tool roundtrip failed |
 | Kimi-K2.6 | 16 / 4 | 120000 | vLLM 0.33.0, TP16/EP, Marlin, EAGLE3 | [Jobs 48872792/48873277](kimi-k2.6-notes.md); text only; draft weights required |
 | gpt-oss-120b-0109 | 4 / 1 | 65536 | vLLM 0.33.0, TP4, FP8 KV | [Job 48870020](gpt-oss-120b-notes.md); benchmarks used low reasoning effort |
@@ -76,17 +77,13 @@ a verified profile; use [benchmark overrides](benchmarking.md) for trials.
 For Flash-1017, the [vLLM 0.35.0 comparison](deepseek-v4.1-notes.md#vllm-0350-serving-comparison-completed-job-49894947)
 measured higher throughput and 11.4% less startup-reported KV capacity.
 
-Vision-enabled profiles for the multimodal checkpoints behind the verified text
-entries are available only in `experimental-models.yaml` (use `--experimental`):
-`DeepSeek-V4.1-Flash-Vision`, `DeepSeek-V4.1-Flash-1017-Vision`,
-`DeepSeek-V4.1-Flash-1214-Vision` and `Kimi-K2.6-Vision`. Each mirrors its
-verified text profile except `model_type: VLM` and the removed
-`--language-model-only` flag, which keeps the vision encoder active. They are
-**not GPU-validated**: the vision tower reduces KV-cache headroom, vision tokens
-consume context, and the verified context/memory/speculation settings must be
-re-profiled on MN5 before any promotion. See
-[DeepSeek V4.1 notes](deepseek-v4.1-notes.md) and
-[Kimi-K2.6 notes](kimi-k2.6-notes.md) for flags and limitations.
+Additional vision-enabled profiles for older/other multimodal checkpoints remain
+in `experimental-models.yaml` (use `--experimental`):
+`DeepSeek-V4.1-Flash-Vision`, `DeepSeek-V4.1-Flash-1017-Vision` and
+`Kimi-K2.6-Vision`. Each mirrors its verified text profile except
+`model_type: VLM` and the removed `--language-model-only` flag, and is **not
+GPU-validated** on MN5 yet. See [DeepSeek V4.1 notes](deepseek-v4.1-notes.md)
+and [Kimi-K2.6 notes](kimi-k2.6-notes.md) for flags and limitations.
 
 Inspect the effective resources, paths, environment and engine arguments:
 

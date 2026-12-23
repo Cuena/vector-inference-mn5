@@ -1,0 +1,164 @@
+{
+  "job": {
+    "job_id": "50421382",
+    "model_name": "DeepSeek-V4.1-Flash-1214-Vision",
+    "slurm_state": "COMPLETED",
+    "state": "completed",
+    "reason": "All 12 multimodal vision and text/262K serving checks passed"
+  },
+  "summary": {
+    "schema_version": 1,
+    "state": "completed",
+    "started_at": "2026-12-23T00:11:29.033935+00:00",
+    "job_id": "50421382",
+    "model_name": "DeepSeek-V4.1-Flash-1214-Vision",
+    "run_id": "20261223T000826Z-flash1214-vision-d87a83",
+    "suite_sha256": "c3694aba3f52980da8cddfe10685cd9e528edb06546b8d2f035f1bee19ca3359",
+    "source_fingerprint": null,
+    "overrides": {
+      "time": "00:35:00",
+      "bind": "/home/bsc/bsc070916"
+    },
+    "cases": [],
+    "updated_at": "2026-12-23T00:17:59.832382+00:00",
+    "current_case": "retrieval_near_262k",
+    "validation_passed": true,
+    "finished_at": "2026-12-23T00:17:50.955108+00:00",
+    "eligible_for_comparison": true,
+    "suite": {
+      "version": 1,
+      "name": "deepseek-1214-vision-serving-validation",
+      "repeats": 1,
+      "seed": 42,
+      "ready_timeout_seconds": 1200,
+      "case_timeout_seconds": 300,
+      "run_timeout_seconds": 1800,
+      "client_threads": 1,
+      "reset_prefix_cache": false,
+      "args": {
+        "--dataset-name": "random",
+        "--random-input-len": 32,
+        "--random-output-len": 1,
+        "--num-prompts": 1,
+        "--max-concurrency": 1
+      },
+      "warmup": null,
+      "cases": [
+        {
+          "name": "serving-validation",
+          "args": {}
+        }
+      ]
+    },
+    "results": [],
+    "aggregation": "Median/min/max of official per-run metrics; percentiles are not pooled."
+  },
+  "configuration": {
+    "model_name": "DeepSeek-V4.1-Flash-1214-Vision",
+    "model_family": "DeepSeek-V4.1",
+    "model_variant": "Flash-1214-Vision-v0.35.0-TP8-DSpark3-Atomic-IB-Tree-Seqs128",
+    "model_type": "VLM",
+    "gpus_per_node": "4",
+    "num_nodes": "2",
+    "cpus_per_task": "80",
+    "vocab_size": "129280",
+    "account": "bsc70",
+    "work_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work",
+    "qos": "acc_debug",
+    "time": "00:35:00",
+    "partition": "acc",
+    "exclude": "",
+    "nodelist": "",
+    "bind": "/home/bsc/bsc070916",
+    "venv": "singularity",
+    "image_path": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.35.0-cu132-ray.sif",
+    "log_dir": "/home/bsc/bsc070916/.vec-inf-logs/DeepSeek-V4.1",
+    "model_weights_parent_dir": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models",
+    "model_weights_dir_name": "DeepSeek-V4.1-Flash-1214",
+    "engine": "vllm",
+    "env": {
+      "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+      "VLLM_USE_RUST_FRONTEND": "1",
+      "VLLM_ALLREDUCE_USE_SYMM_MEM": "0",
+      "VLLM_ALLREDUCE_USE_FLASHINFER": "0",
+      "XDG_CACHE_HOME": "/cache",
+      "TMPDIR": "/tmp",
+      "TMP": "/tmp",
+      "TEMP": "/tmp",
+      "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+      "TRITON_CACHE_DIR": "/cache/triton",
+      "VLLM_MARLIN_USE_ATOMIC_ADD": "1",
+      "HUMMING_CACHE_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID",
+      "HUMMING_TMP_DIR": "/tmp/vec-inf-humming-$SLURM_JOB_ID-tmp",
+      "NCCL_IB_HCA": "^mlx5_2",
+      "NCCL_IB_GID_INDEX": "0",
+      "NCCL_ALGO": "allreduce:Tree",
+      "NCCL_IB_QPS_PER_CONNECTION": "2",
+      "NCCL_IB_PCI_RELAXED_ORDERING": "1",
+      "NCCL_DEBUG": "WARN"
+    },
+    "unset_env_vars": "[]",
+    "engine_args": {
+      "--distributed-executor-backend": "ray",
+      "--tensor-parallel-size": 8,
+      "--pipeline-parallel-size": 1,
+      "--enable-expert-parallel": true,
+      "--enable-ep-weight-filter": true,
+      "--safetensors-load-strategy": "lazy",
+      "--trust-remote-code": true,
+      "--engram-config": "{\"cpu_offload\":true}",
+      "--max-model-len": 262144,
+      "--enable-chunked-prefill": true,
+      "--max-num-batched-tokens": 8192,
+      "--max-num-seqs": 128,
+      "--tokenizer-mode": "deepseek_v41",
+      "--reasoning-parser": "deepseek_v41",
+      "--enable-auto-tool-choice": true,
+      "--tool-call-parser": "deepseek_v41",
+      "--speculative-config": "{\"method\":\"dspark\",\"num_speculative_tokens\":3,\"draft_sample_method\":\"greedy\",\"enable_adaptive_verification\":false}",
+      "--moe-backend": "marlin",
+      "--enable-prefix-caching": true,
+      "--stream-interval": 8
+    },
+    "config": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf/config/marenostrum5/experimental-models.yaml",
+    "gres": "gpu:4",
+    "model_weights_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1214",
+    "src_dir": "/gpfs/home/bsc/bsc070916/repos/vector-inference-mn5/vec_inf",
+    "benchmark": {
+      "run_id": "20261223T000826Z-flash1214-vision-d87a83",
+      "run_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83",
+      "request_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/request.json",
+      "config_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/serving-config.json",
+      "runner_path": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/validate_serving.py",
+      "results_dir": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/results",
+      "experimental": true
+    },
+    "out_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/server-%j.out",
+    "err_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/server-%j.err",
+    "json_file": "/gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/benchmarks/20261223T000826Z-flash1214-vision-d87a83/serving-config.json",
+    "slurm_job_id": "50421382"
+  },
+  "provenance": {
+    "versions": {
+      "vllm": "0.35.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0",
+      "transformers": "5.25.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2"
+    },
+    "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/DeepSeek-V4.1-Flash-1214",
+    "checkpoint_metadata_sha256": {
+      "config.json": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+      "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+    },
+    "checkpoint_revisions": [
+      "1589ebaad349c28fa53ee02584ff0b48c1728522"
+    ],
+    "mounted_python_sha256": {},
+    "datasets_sha256": {},
+    "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:1B:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:2C:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:AD:00.0",
+    "gpu_inventory_error": "",
+    "runner_sha256": "ed10290b1e77983e093bb84428325b29f20a2c184fb98cf5b2f32674cd6896de"
+  }
+}

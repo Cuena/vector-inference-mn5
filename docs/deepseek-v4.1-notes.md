@@ -2264,41 +2264,78 @@ All four jobs loaded `39.68–39.69 GiB/GPU` weights, passed all 15 cases
   Simultaneous multi-request 32K–262K workloads remain bounded by the 3.67M KV
   token pool (~14 simultaneous 262K requests or ~112 simultaneous 32K requests).
 
+## Flash-1214 Vision serving validation (job 50421382, 2026-12-23)
+
+Job **50421382** validated `DeepSeek-V4.1-Flash-1214-Vision` (`model_type: VLM`,
+identical to verified `DeepSeek-V4.1-Flash-1214` with `--max-num-seqs 128` and
+`--language-model-only` removed) on 2× MN5 nodes (`as07r5b[10,14]`, 8× H100
+64 GB, `vllm_openai_0.35.0-cu132-ray.sif`, checkpoint revision
+`1589ebaad349c28fa53ee02584ff0b48c1728522`). Slurm state: **COMPLETED (`0:0`)**
+in **00:07:08** (0.95 GPU-hours). All **12/12 checks passed**.
+[Accounting](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/accounting.txt) ·
+[Validation results](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/validation.json) ·
+[Validator](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/validate_serving.py) ·
+[Startup and log excerpts](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/startup-and-errors.txt).
+
+### Startup memory and KV capacity vs text-only (`--max-num-seqs 128`)
+
+| Metric | Text-only (`50289167`) | Vision (`50421382`) | Delta |
+| --- | ---: | ---: | ---: |
+| Model weights / GPU | 39.68 GiB | 39.80 GiB | +0.12 GiB (+0.3%) |
+| CUDA graph pool / GPU | 2.77 GiB | 2.74 GiB | −0.03 GiB |
+| GPU KV cache size | 3,669,156 tokens | 3,557,777 tokens | −111,379 (−3.0%) |
+| Max concurrency @ 262,144 | 14.00× | 13.57× | −0.43× |
+
+### Validation checks (12/12 passed)
+
+| Check | Result |
+| --- | --- |
+| Vision primary color (`256×256` PNG, thinking off) | Exact `red` in 0.266 s (210 prompt tokens). |
+| Vision spatial split (`512×256` PNG, thinking off) | Exact JSON `{"left": "blue", "right": "green"}` in 0.142 s (251 prompt tokens). |
+| Vision OCR text (`640×240` PNG, thinking off) | Exact `AMBER-7429` in 0.100 s (216 prompt tokens). |
+| Vision multi-image + streamed thinking (`2× 256×256` PNG) | Exact JSON `{"first": "red", "second": "blue"}` with 46 reasoning tokens in separate `reasoning` field, streamed SSE in 0.344 s (438 prompt tokens). |
+| Vision OCR → streamed tool roundtrip (`640×240` PNG) | Read `WX-5518` from image, emitted exact nested `lookup_record` call in 0.784 s, returned `SAFFRON` in 0.070 s. |
+| Streamed single tool call (thinking off / on) | Exact nested JSON arguments; tool-result turns returned `MARIGOLD` (37 reasoning tokens with thinking on). |
+| Parallel tool calls (streamed & non-streamed) | Two valid `lookup_record` calls in one assistant turn; both returned `JUNIPER COBALT`. |
+| Literal special-token handling | Literal DSML and EOS markers preserved; returned `VERMILION`. |
+| Two-turn arithmetic, thinking on | Exact `323` and `449` with separate `reasoning` fields on both turns. |
+| Synthetic 3-marker retrieval (32K / 262K) | Exact 3-code JSON at **31,981** (1.173 s) and **261,481** (8.458 s) server-reported prompt tokens. |
+
+### Runtime notes, limitations and decision
+
+- **Frontend and modality support:** `VLLM_USE_RUST_FRONTEND=1` works with image
+  inputs on `DeepseekV41ForCausalLM` (automatically disabling device-side
+  normalization and disabling unsupported `video` modality cleanly).
+- **DSpark3 with vision:** vLLM keeps DSpark3 active and logs an informational
+  warning (`DSparkDeepseekV4ForCausalLM does not support external multimodal
+  embeddings; using text-only draft inputs instead`).
+- **Limitations:** Synthetic PNG checks validate end-to-end multimodal API
+  wiring, OCR, spatial layout, multi-image batching, reasoning, tool calling,
+  and 262K text recall; matched text/multimodal throughput benchmarks and
+  high-concurrency image-heavy workloads have not been run yet.
+- **Decision:** Promote `DeepSeek-V4.1-Flash-1214-Vision` to
+  `vec_inf/config/marenostrum5/models.yaml` alongside text-only
+  `DeepSeek-V4.1-Flash-1214` (unchanged).
+
 ## Experimental vision profiles (2026-12-23)
 
-Added three opt-in vision profiles to
+Two additional opt-in vision profiles remain in
 `vec_inf/config/marenostrum5/experimental-models.yaml`:
-`DeepSeek-V4.1-Flash-Vision`, `DeepSeek-V4.1-Flash-1017-Vision` and
-`DeepSeek-V4.1-Flash-1214-Vision`. Their checkpoints include a vision
-encoder/projector (`inference/vision.py`, `inference/image_processor.py` in the
-download metadata), but the verified `models.yaml` entries deliberately skip
-it with `--language-model-only`. Each vision profile copies the corresponding
-verified profile's image, topology, environment, parsers, DSpark3 and batching
-settings (including `--max-num-seqs: 128` on `DeepSeek-V4.1-Flash-1214-Vision`),
-changing only `model_type: VLM` and removing `--language-model-only` (and the
-descriptive `model_variant` label).
+`DeepSeek-V4.1-Flash-Vision` and `DeepSeek-V4.1-Flash-1017-Vision`. Their
+checkpoints also include a vision encoder/projector (`inference/vision.py`,
+`inference/image_processor.py` in the download metadata), while the verified
+`models.yaml` entries skip it with `--language-model-only`. Each copies its
+corresponding verified profile's image, topology, environment, parsers,
+DSpark3 and batching settings, changing only `model_type: VLM` and removing
+`--language-model-only`.
 
-- **No GPU validation:** no Slurm job was submitted and none of the verified
-  text entries were changed. These remain experimental pending MN5 allocation
-  validation.
-- **VRAM/KV caveat:** the vision tower and image/video activations add GPU
-  memory beyond the text-only profiles and reduce KV-cache headroom. The
-  existing 262144-token context, verified memory fraction (explicit 0.9 on
-  Flash; vLLM default where unset on 1017/1214), CPU Engram, DSpark3,
-  `--max-num-seqs` (`128` on 1214, `16` on Flash/1017) and 4096/8192-token
-  prefill batches were sized for text profiles and must be re-profiled.
-  Consider lowering `--max-num-seqs`, `--max-model-len` or
-  `--gpu-memory-utilization` after measuring startup memory and KV capacity.
-- **Media flags:** vision tokens count toward context. Bound media per request
-  with `--limit-mm-per-prompt` only after confirming the checkpoint's supported
-  modalities and per-image token budgets on the selected image. Local media,
-  video fetching and multimodal preprocessing on the pinned vLLM 0.31.0/0.35.0
-  images with `VLLM_USE_RUST_FRONTEND=1` are unverified; test the processor
-  path before promotion.
+- **No GPU validation:** no Slurm job was submitted for these older
+  checkpoints (`Flash` on vLLM 0.31.0 and `Flash-1017` on vLLM 0.35.0). Only
+  `DeepSeek-V4.1-Flash-1214-Vision` has been GPU-validated (job `50421382`).
 - **v0.31 patch mounts:** `DeepSeek-V4.1-Flash-Vision` retains the verified
   profile's PP raw-input-id/cache patch binds. V4.1 vision MoE routing also
   requires `input_ids`, not only the text decoder router (see the PP failure
   history above).
-- **Decision:** keep all three profiles in `experimental-models.yaml`; promote
-  to `models.yaml` only after a Slurm-run validation covers vision requests,
-  startup memory/KV capacity and text regression checks.
+- **Decision:** keep `DeepSeek-V4.1-Flash-Vision` and
+  `DeepSeek-V4.1-Flash-1017-Vision` in `experimental-models.yaml` unless
+  specifically validated on MN5.
