@@ -10,11 +10,13 @@ from typing import Any, Literal
 from rich.console import Group
 from rich.table import Table
 from rich.text import Text
-from textual import on, work
+from textual import events, on, work
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical, VerticalScroll
 from textual.events import Resize
 from textual.screen import ModalScreen
+from textual.timer import Timer
 from textual.widgets import (
     Button,
     Collapsible,
@@ -74,9 +76,87 @@ def resolve_effective_model(model: dict[str, Any], config: MN5Config) -> Effecti
     )
 
 
-def _section(title: str, rows: list[tuple[str, object]]) -> Table:
+def _outline(text: str) -> str:
+    """Render a compact one-line outline affordance for secondary buttons."""
+    return f"\\[{text}]"
+
+
+def _int_value(value: object, default: int) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            pass
+    return default
+
+
+def _engine_arguments(entry: dict[str, Any]) -> dict[str, Any]:
+    """Return engine arguments from raw or resolved model configuration."""
+    for key in ("engine_args", "sglang_args", "vllm_args"):
+        args = entry.get(key)
+        if isinstance(args, dict) and args:
+            return args
+    return {}
+
+
+def _int_argument(args: dict[str, Any], *keys: str) -> int | None:
+    for key in keys:
+        raw = args.get(key)
+        if isinstance(raw, bool) or raw is None:
+            continue
+        try:
+            return int(raw)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _context_length(entry: dict[str, Any]) -> int | None:
+    return _int_argument(
+        _engine_arguments(entry), "--max-model-len", "--context-length"
+    )
+
+
+def _max_sequences(entry: dict[str, Any]) -> int | None:
+    return _int_argument(
+        _engine_arguments(entry), "--max-num-seqs", "--max-running-requests"
+    )
+
+
+def _compact_context(tokens: int) -> str:
+    if tokens >= 1000:
+        return f"{tokens // 1000}K ctx"
+    return f"{tokens} ctx"
+
+
+def _model_metadata(model: dict[str, Any]) -> str:
+    """Summarize model type, GPU footprint, and configured context compactly."""
+    nodes = _int_value(model.get("num_nodes", 1), 1)
+    gpus_per_node = _int_value(model.get("gpus_per_node", 1), 1)
+    total_gpus = nodes * gpus_per_node
+    gpu_label = f"{total_gpus} GPU" if total_gpus == 1 else f"{total_gpus} GPUs"
+    if nodes > 1:
+        gpu_label += f" ({nodes}×{gpus_per_node})"
+    parts = [str(model.get("model_type", "-")), gpu_label]
+    context = _context_length(model)
+    if context is not None:
+        parts.append(_compact_context(context))
+    return " · ".join(parts)
+
+
+def _section(
+    title: str,
+    rows: list[tuple[str, object]],
+    *,
+    count: int | None = None,
+) -> Table:
+    display_title = f"{title} ({count})" if count is not None else title
     table = Table(
-        title=title,
+        title=display_title,
         title_justify="left",
         title_style="bold",
         box=None,
@@ -91,11 +171,8 @@ def _section(title: str, rows: list[tuple[str, object]]) -> Table:
     return table
 
 
-def _overview(rows: list[tuple[str, object, str, object]]) -> Table:
-    return _section(
-        "Effective launch",
-        [item for a, b, c, d in rows for item in ((a, b), (c, d))],
-    )
+def _overview(rows: list[tuple[str, object]]) -> Table:
+    return _section("Effective launch", rows)
 
 
 def _model_detail_sections(
@@ -113,61 +190,51 @@ def _model_detail_sections(
         f"{model.get('model_type', '-')}",
         style="",
     )
-    overview = _overview(
-        [
-            (
-                "Nodes",
-                values.get("num_nodes", 1),
-                "GPUs / node",
-                values.get("gpus_per_node", "-"),
-            ),
-            (
-                "CPUs / task",
-                values.get("cpus_per_task", "-"),
-                "Time",
-                values.get("time", "-"),
-            ),
-            (
-                "Account",
-                values.get("account", "-"),
-                "QOS",
-                values.get("qos", "-"),
-            ),
-            (
-                "Partition",
-                values.get("partition", "-"),
-                "Reservation",
-                values.get("reservation", "-"),
-            ),
-            (
-                "Runtime",
-                values.get("venv", "-"),
-                "Engine",
-                values.get("engine", "-"),
-            ),
-        ],
+    nodes = _int_value(values.get("num_nodes", model.get("num_nodes", 1)), 1)
+    gpus_per_node = _int_value(
+        values.get("gpus_per_node", model.get("gpus_per_node", 1)), 1
     )
-    paths = _section(
-        "Paths",
+    overview_rows: list[tuple[str, object]] = [
+        ("GPUs", f"{nodes * gpus_per_node} ({nodes} × {gpus_per_node})"),
+    ]
+    context = _context_length(values)
+    if context is not None:
+        overview_rows.append(("Context", f"{context:,}"))
+    max_sequences = _max_sequences(values)
+    if max_sequences is not None:
+        overview_rows.append(("Max seqs", max_sequences))
+    overview_rows.extend(
         [
-            ("Image", effective.image),
-            ("Weights", effective.weights),
-            ("Work dir", values.get("work_dir", "-")),
-            ("Bind", values.get("bind", "-")),
-        ],
+            ("CPUs / task", values.get("cpus_per_task", "-")),
+            ("Time", values.get("time", "-")),
+            ("Account", values.get("account", "-")),
+            ("QOS", values.get("qos", "-")),
+            ("Partition", values.get("partition", "-")),
+            ("Runtime", values.get("venv", "-")),
+            ("Engine", values.get("engine", "-")),
+            ("Image", effective.image.rsplit("/", 1)[-1]),
+        ]
     )
+    overview = _overview(overview_rows)
+    path_rows = [
+        ("Image", effective.image),
+        ("Weights", effective.weights),
+        ("Work dir", values.get("work_dir", "-")),
+        ("Bind", values.get("bind", "-")),
+    ]
+    paths = _section("Paths", path_rows, count=len(path_rows))
     env = model.get("env", {})
+    env_rows = list(env.items())
     engine_name = "SGLang arguments" if model.get("sglang_args") else "vLLM arguments"
     engine_args = model.get("sglang_args") or model.get("vllm_args") or {}
-    env_table = _section("Environment", list(env.items()) or [("-", "none")])
-    args_table = _section(
-        engine_name,
-        [
-            (key, json.dumps(value) if isinstance(value, (dict, list)) else value)
-            for key, value in engine_args.items()
-        ]
-        or [("-", "none")],
+    arg_rows = [
+        (key, json.dumps(value) if isinstance(value, (dict, list)) else value)
+        for key, value in engine_args.items()
+    ]
+    env_table = _section(
+        "Environment", env_rows or [("-", "none")], count=len(env_rows)
     )
+    args_table = _section(engine_name, arg_rows or [("-", "none")], count=len(arg_rows))
     return Group(heading, Text(""), overview), {
         "Paths": paths,
         "Environment": env_table,
@@ -199,7 +266,7 @@ def build_launch_status(
         heading.append(f"  ·  Job {job_id}", style="bold")
 
     lines: list[Text] = [heading]
-    if detail:
+    if detail and phase != "TUNNEL ACTIVE":
         lines.append(Text(detail, style=""))
     if job_id and phase in {
         "SUBMITTED",
@@ -294,13 +361,13 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
 
     #confirm-actions {
         height: auto;
-        align: center middle;
+        align: left middle;
     }
 
     #confirm-actions Button {
-        width: 1fr;
+        width: auto;
         min-width: 0;
-        margin: 0;
+        margin: 0 2 0 0;
     }
 
     ConfirmLaunch.narrow #confirm-actions {
@@ -344,8 +411,8 @@ class ConfirmLaunch(ModalScreen[LaunchMode | None]):
                     "Launch + tunnel",
                     id="confirm-tunnel",
                 ),
-                Button("Launch only", id="confirm-only"),
-                Button("Cancel", id="confirm-cancel"),
+                Button(_outline("Launch only"), id="confirm-only"),
+                Button(_outline("Cancel"), id="confirm-cancel"),
                 id="confirm-actions",
             ),
             id="confirm-dialog",
@@ -423,7 +490,7 @@ class ModelConfiguration(Vertical):
             self.query(Collapsible), sections.items()
         ):
             disclosure.display = True
-            disclosure.title = title
+            disclosure.title = str(table.title) if table.title is not None else title
             table.title = None
             disclosure.query_one(".detail-section", Static).update(table)
             if changed:
@@ -459,7 +526,7 @@ class ModelDetails(ModalScreen[None]):
         with Vertical(id="model-dialog"):
             with VerticalScroll():
                 yield ModelConfiguration(self.model, self.config)
-            yield Button("Back to models", id="close-details")
+            yield Button(_outline("Back to models"), id="close-details")
 
     @on(Button.Pressed, "#close-details")
     def action_close(self) -> None:
@@ -473,13 +540,20 @@ class MN5App(App[None]):
     TITLE = "MN5 Inference"
 
     BINDINGS = [
-        ("q", "quit", "Quit"),
-        ("/", "focus_filter", "Search"),
-        ("l", "confirm_launch", "Launch"),
-        ("t", "focus_sessions", "Sessions"),
-        ("m", "focus_models", "Models"),
-        ("r", "refresh_sessions", "Refresh"),
-        ("i", "model_details", "Details"),
+        Binding("q", "quit", "Quit"),
+        Binding("/", "focus_filter", "Search"),
+        Binding("l", "confirm_launch", "Launch"),
+        Binding("i", "model_details", "Details"),
+        Binding("t", "focus_sessions", "Sessions"),
+        Binding("m", "focus_models", "Models"),
+        Binding("r", "refresh_sessions", "Refresh"),
+        Binding("c", "copy_endpoint", "Copy URL"),
+        Binding("d", "close_tunnel", "Disconnect"),
+        Binding("o", "attach_selected", "Open"),
+        Binding("1", "focus_models", "Models", show=False),
+        Binding("2", "focus_sessions", "Sessions", show=False),
+        Binding("j", "cursor_down", "Down", show=False),
+        Binding("k", "cursor_up", "Up", show=False),
     ]
 
     CSS_PATH = "ui.tcss"
@@ -497,6 +571,7 @@ class MN5App(App[None]):
         self._waiting_event: Event | None = None
         self._operation_job_id: str | None = None
         self._operation_phase: str | None = None
+        self._closed_banner_timer: Timer | None = None
         self._session_revision = 0
         self._refreshing = False
         self._session_error: str | None = None
@@ -512,7 +587,7 @@ class MN5App(App[None]):
                         Input(placeholder="Search models…  (press /)", id="filter"),
                         DataTable(id="models", cursor_type="row", show_header=False),
                         Horizontal(
-                            Button("Details", id="model-details"),
+                            Button(_outline("Details"), id="model-details"),
                             Button(
                                 "Launch model…",
                                 id="launch-selected",
@@ -533,7 +608,7 @@ class MN5App(App[None]):
                         Vertical(
                             DataTable(id="jobs", cursor_type="row"),
                             Static("", id="session-empty", markup=False),
-                            Button("Refresh sessions", id="refresh-sessions"),
+                            Button(_outline("Refresh sessions"), id="refresh-sessions"),
                             id="session-list",
                         ),
                         VerticalScroll(
@@ -541,19 +616,21 @@ class MN5App(App[None]):
                                 "Select a session to manage its local tunnel.",
                                 id="connection-summary",
                             ),
-                            Vertical(
+                            Horizontal(
                                 Button(
                                     "Open tunnel",
                                     id="tunnel-action",
                                     disabled=True,
                                 ),
                                 Button(
-                                    "Disconnect",
-                                    id="disconnect-tunnel",
+                                    _outline("Copy endpoint"),
+                                    id="copy-endpoint",
                                     disabled=True,
                                 ),
                                 Button(
-                                    "Copy endpoint", id="copy-endpoint", disabled=True
+                                    _outline("Disconnect"),
+                                    id="disconnect-tunnel",
+                                    disabled=True,
                                 ),
                                 id="connection-actions",
                             ),
@@ -576,7 +653,7 @@ class MN5App(App[None]):
                     id="launch-status",
                     markup=False,
                 )
-            yield Button("Stop waiting", id="stop-waiting")
+            yield Button(_outline("Stop waiting"), id="stop-waiting")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -606,6 +683,7 @@ class MN5App(App[None]):
         """Fit columns once the newly visible pane has its actual width."""
         self.call_after_refresh(self._fit_tables)
         self.refresh_bindings()
+        self._clear_closed_banner()
         self._poll_sessions()
 
     def _poll_sessions(self) -> None:
@@ -623,11 +701,58 @@ class MN5App(App[None]):
         if not tabs:
             return True
         models_active = tabs.first(TabbedContent).active == "models-tab"
+        filter_inputs = self.query("#filter")
+        if (
+            filter_inputs
+            and filter_inputs.first(Input).has_focus
+            and action
+            in {
+                "quit",
+                "focus_filter",
+                "confirm_launch",
+                "model_details",
+                "focus_sessions",
+                "focus_models",
+                "refresh_sessions",
+                "copy_endpoint",
+                "close_tunnel",
+                "attach_selected",
+                "cursor_down",
+                "cursor_up",
+            }
+        ):
+            return False
         if action in {"confirm_launch", "model_details", "focus_sessions"}:
             return models_active
-        if action in {"focus_models", "refresh_sessions"}:
+        if action in {
+            "focus_models",
+            "refresh_sessions",
+            "copy_endpoint",
+            "close_tunnel",
+            "attach_selected",
+        }:
             return not models_active
+        if action in {"cursor_down", "cursor_up"}:
+            focused = self.focused
+            expected = "models" if models_active else "jobs"
+            return isinstance(focused, DataTable) and focused.id == expected
         return True
+
+    def on_key(self, event: events.Key) -> None:
+        """Move from the search field to the catalog and clear with Escape."""
+        filter_input = self.query_one("#filter", Input)
+        if not filter_input.has_focus:
+            return
+        if event.key == "down":
+            event.prevent_default()
+            event.stop()
+            self.query_one("#models", DataTable).focus()
+        elif event.key == "escape":
+            event.prevent_default()
+            event.stop()
+            if filter_input.value:
+                filter_input.value = ""
+            self.query_one("#models", DataTable).focus()
 
     def _fit_tables(self) -> None:
         """Constrain long names to their pane instead of scrolling actions away."""
@@ -677,13 +802,9 @@ class MN5App(App[None]):
             name = str(model["model_name"])
             if name == preferred:
                 selected_row = index
-            label = Text(name, overflow="ellipsis", no_wrap=True)
-            label.append(
-                f"\n{model.get('model_type', '-')} · "
-                f"{model.get('num_nodes', 1)} node(s) × "
-                f"{model.get('gpus_per_node', '-')} GPU",
-                style="",
-            )
+            label = Text(overflow="ellipsis", no_wrap=True)
+            label.append(name, style="bold")
+            label.append(f"\n{_model_metadata(model)}", style="dim")
             table.add_row(label, height=2)
         self.query_one("#launch-selected", Button).disabled = (
             self._busy or not self._visible_models
@@ -791,30 +912,32 @@ class MN5App(App[None]):
                 selected_row = index
             tunnel = self._tunnels_by_job.get(job.job_id)
             if error:
-                connection = Text("Unverified", style="bold")
+                connection = Text("○ Unverified", style="bold")
             elif tunnel and tunnel.job_active is False:
-                connection = Text("Job inactive", style="bold")
+                connection = Text("○ Job inactive", style="dim")
             elif tunnel:
                 connection = Text(
-                    "Connected" if tunnel.healthy else "Not responding",
-                    style="bold" if tunnel.healthy else "bold red",
+                    "● Connected" if tunnel.healthy else "● Not responding",
+                    style="bold green" if tunnel.healthy else "bold red",
                 )
             else:
-                connection = Text("No local tunnel", style="")
+                connection = Text("○ No local tunnel", style="dim")
             progress = self._connection_progress(job.job_id)
             if progress and not error:
-                connection = Text(progress, style="bold")
-            label = Text(job.model_name, overflow="ellipsis", no_wrap=True)
-            label.append(f"\nJob {job.job_id}", style="")
+                connection = Text(f"◌ {progress}", style="bold")
+            label = Text(overflow="ellipsis", no_wrap=True)
+            label.append(job.model_name, style="bold")
+            label.append(f"\nJob {job.job_id}", style="dim")
             table.add_row(label, connection, key=job.job_id, height=2)
         healthy = sum(
             tunnel.healthy and tunnel.job_active is not False for tunnel in tunnels
         )
         inactive = sum(tunnel.job_active is False for tunnel in tunnels)
+        session_word = "session" if len(jobs) == 1 else "sessions"
         self.query_one("#session-title", Static).update(
             "Session status unavailable · r to retry"
             if error
-            else f"{len(jobs)} sessions · {healthy} connected · "
+            else f"{len(jobs)} {session_word} · {healthy} connected · "
             f"{len(tunnels) - healthy - inactive} not responding"
             + (f" · {inactive} job inactive" if inactive else "")
         )
@@ -924,7 +1047,7 @@ class MN5App(App[None]):
             "QUEUED": "Queued on MN5",
             "STARTING": "Starting server",
             "READY": "Server ready",
-            "OPENING TUNNEL": "Opening tunnel",
+            "OPENING TUNNEL": "Connecting…",
         }.get(self._operation_phase or "")
 
     def _show_session_help(self, index: int) -> None:
@@ -973,11 +1096,12 @@ class MN5App(App[None]):
             summary.append(f"{job.model_name} · Job {job.job_id}\n")
             summary.append(f"Local API: {tunnel.base_url}", style="bold")
             detail = (
-                "Copy the local API URL into your client. Disconnect closes only "
-                "this tunnel; the Slurm job keeps running."
+                "Copy the local API URL into your client (c). Disconnect (d) closes "
+                "only this tunnel; the Slurm job keeps running."
                 if tunnel.healthy
-                else "The local API did not respond. Reconnect retries the tunnel "
-                "after checking the server. Disconnect closes only this tunnel."
+                else "The local API did not respond. Reconnect (o) retries the "
+                "tunnel after checking the server. Disconnect (d) closes only "
+                "this tunnel."
             )
         else:
             summary = Text()
@@ -985,7 +1109,7 @@ class MN5App(App[None]):
             summary.append(f"{job.model_name} · Job {job.job_id}\n")
             summary.append("Open tunnel to use this server on your computer.")
             detail = (
-                "Enter waits for server readiness, then opens a local API URL. "
+                "Enter or o waits for server readiness, then opens a local API URL. "
                 "You can stop waiting without cancelling the job.\n"
                 f"Details: slurm-launcher "
                 f"job-show {job.job_id} · logs: slurm-launcher job-log {job.job_id}"
@@ -998,6 +1122,12 @@ class MN5App(App[None]):
         selected_job = self._selected_job()
         tunnel = self._tunnels_by_job.get(selected_job.job_id) if selected_job else None
         tunnel_action = self.query_one("#tunnel-action", Button)
+        connected = (
+            tunnel is not None
+            and tunnel.healthy
+            and tunnel.job_active is not False
+            and self._session_error is None
+        )
         self.query_one("#launch-selected", Button).disabled = (
             self._busy or self._selected_model() is None
         )
@@ -1008,6 +1138,7 @@ class MN5App(App[None]):
             or (tunnel is not None and tunnel.job_active is False)
             or (tunnel is not None and tunnel.healthy)
         )
+        tunnel_action.display = not connected
         tunnel_action.label = (
             "Connected"
             if tunnel and tunnel.healthy
@@ -1031,7 +1162,9 @@ class MN5App(App[None]):
         )
         refresh = self.query_one("#refresh-sessions", Button)
         refresh.disabled = self._busy or self._refreshing
-        refresh.label = "Checking…" if self._refreshing else "Refresh sessions"
+        refresh.label = (
+            _outline("Checking…") if self._refreshing else _outline("Refresh sessions")
+        )
 
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
@@ -1098,6 +1231,44 @@ class MN5App(App[None]):
                 self._visible_models[index], self.service.config
             )
 
+    def _clear_closed_banner(self) -> None:
+        """Replace a transient TUNNEL CLOSED notice with current live status."""
+        if self._closed_banner_timer is not None:
+            self._closed_banner_timer.stop()
+            self._closed_banner_timer = None
+        if self._busy or self._operation_phase != "TUNNEL CLOSED":
+            return
+        selected = self._selected_job()
+        selected_tunnel = (
+            self._tunnels_by_job.get(selected.job_id) if selected else None
+        )
+        live: TunnelStatus | None = None
+        if (
+            selected_tunnel is not None
+            and selected_tunnel.healthy
+            and selected_tunnel.job_active is not False
+        ):
+            live = selected_tunnel
+        else:
+            for candidate in self._tunnels_by_job.values():
+                if candidate.healthy and candidate.job_active is not False:
+                    live = candidate
+                    break
+        if live is not None and self._session_error is None:
+            self._set_launch_status(
+                "TUNNEL ACTIVE",
+                model_name=live.model_name,
+                job_id=live.job_id,
+                detail="The local API is responding.",
+                local_port=live.local_port,
+            )
+            return
+        self._operation_job_id = None
+        self._operation_phase = None
+        self.query_one("#launch-status", Static).update(
+            "No launch in progress. Enter to launch · t for tunnels"
+        )
+
     def _set_launch_status(
         self,
         phase: str,
@@ -1107,6 +1278,9 @@ class MN5App(App[None]):
         detail: str | None = None,
         local_port: int | None = None,
     ) -> None:
+        if self._closed_banner_timer is not None:
+            self._closed_banner_timer.stop()
+            self._closed_banner_timer = None
         self._operation_job_id = job_id
         self._operation_phase = phase
         if phase not in {"QUEUED", "STARTING", "READY"}:
@@ -1122,18 +1296,27 @@ class MN5App(App[None]):
                 config=self.service.config,
             )
         )
+        if phase == "TUNNEL CLOSED":
+            self._closed_banner_timer = self.set_timer(6.0, self._clear_closed_banner)
         job = self._selected_job()
         if job is not None and job.job_id == job_id:
             self._show_session_help(self.query_one("#jobs", DataTable).cursor_row)
             table = self.query_one("#jobs", DataTable)
             progress = self._connection_progress(job_id)
             if progress:
-                table.update_cell(job_id, "connection", Text(progress, style="bold"))
+                table.update_cell(
+                    job_id, "connection", Text(f"◌ {progress}", style="bold")
+                )
 
     @on(Input.Changed, "#filter")
     def filter_models(self, event: Input.Changed) -> None:
         """Filter model names and families as the user types."""
         self._populate_models(event.value)
+
+    @on(Input.Submitted, "#filter")
+    def filter_submitted(self) -> None:
+        """Enter from search returns to the filtered catalog."""
+        self.query_one("#models", DataTable).focus()
 
     @on(DataTable.RowHighlighted, "#models")
     def highlight_model(self, event: DataTable.RowHighlighted) -> None:
@@ -1161,6 +1344,13 @@ class MN5App(App[None]):
     def highlight_job(self, event: DataTable.RowHighlighted) -> None:
         """Show the selected launch's safest next actions."""
         self._show_session_help(event.cursor_row)
+        job = self._selected_job()
+        if (
+            not self._busy
+            and self._operation_phase == "TUNNEL CLOSED"
+            and (job is None or job.job_id != self._operation_job_id)
+        ):
+            self._clear_closed_banner()
 
     @on(DataTable.RowSelected, "#jobs")
     def select_job(self) -> None:
@@ -1226,6 +1416,7 @@ class MN5App(App[None]):
             return
         if self._refreshing:
             return
+        self._clear_closed_banner()
         self._refresh_sessions()
 
     def action_confirm_launch(self) -> None:
@@ -1260,19 +1451,33 @@ class MN5App(App[None]):
         self.query_one(TabbedContent).active = "models-tab"
         self.query_one("#models", DataTable).focus()
 
+    def action_cursor_down(self) -> None:
+        """Move the active table cursor down with a vim-style key."""
+        focused = self.focused
+        if isinstance(focused, DataTable) and focused.id in {"models", "jobs"}:
+            focused.action_cursor_down()
+
+    def action_cursor_up(self) -> None:
+        """Move the active table cursor up with a vim-style key."""
+        focused = self.focused
+        if isinstance(focused, DataTable) and focused.id in {"models", "jobs"}:
+            focused.action_cursor_up()
+
     @on(Button.Pressed, "#disconnect-tunnel")
     def disconnect_button(self) -> None:
         """Disconnect only the selected session."""
         self.action_close_tunnel()
 
     @on(Button.Pressed, "#copy-endpoint")
-    def copy_endpoint(self) -> None:
+    def action_copy_endpoint(self) -> None:
         """Copy the selected session's OpenAI-compatible base URL."""
         job = self._selected_job()
         tunnel = self._tunnels_by_job.get(job.job_id) if job else None
         if tunnel:
             self.copy_to_clipboard(tunnel.base_url)
             self.notify("Endpoint copied (requires terminal clipboard support).")
+        else:
+            self.notify("The selected launch has no managed endpoint.")
 
     def action_attach_selected(self) -> None:
         """Wait for and attach to a locally tracked inference job."""
@@ -1384,11 +1589,18 @@ class MN5App(App[None]):
         try:
             closed = self.service.close_tunnel(tunnel.job_id)
             self.call_later(self._forget_closed_tunnel, tunnel.job_id)
-            detail = (
-                "Local tunnel closed. The Slurm job was not cancelled."
-                if closed
-                else "The tunnel was already closed. The Slurm job was not changed."
-            )
+            if tunnel.job_active is False:
+                detail = (
+                    "Leftover local tunnel removed (job was already inactive)."
+                    if closed
+                    else "Leftover tunnel was already closed."
+                )
+            else:
+                detail = (
+                    "Local tunnel closed. The Slurm job was not cancelled."
+                    if closed
+                    else "The tunnel was already closed. The Slurm job was not changed."
+                )
             self.call_later(
                 self._set_launch_status,
                 "TUNNEL CLOSED",
@@ -1396,6 +1608,7 @@ class MN5App(App[None]):
                 job_id=tunnel.job_id,
                 detail=detail,
             )
+            self.call_later(self.notify, detail)
         except Exception as exc:
             if not worker.is_cancelled:
                 self.call_later(
