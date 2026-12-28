@@ -194,3 +194,40 @@ Humming cache).
 - Throughput benchmarks ran at `temperature: 0` on three different single-GPU
   nodes; sampled-temperature throughput (`temperature: 1.0`) and prefill-batch
   overrides (`4096`/`16384`) were not benchmarked in this five-job budget.
+
+## Standard serving-regime benchmark (job 50707794, 2026-12-28)
+
+Ran the four-regime `examples/benchmarks/serving-standard.yaml` suite
+(`serving-standard-v1`, suite SHA256
+`de2fd812475b3b801737f371a6bab0c7ef0afc6e075d04f656c1554ab578e933`, 2 repeats,
+`temperature: 0.6`, default model reasoning, `--ignore-eos: true`, 452 measured
+requests) on verified `Inkling-2-Mini` (1× H100 64 GB, `as01r2b09`,
+`vllm_openai_0.35.0-cu132-ray.sif`, DSpark7 probabilistic, prefix cache off).
+Slurm state: **COMPLETED (`0:0`)** in `00:21:54` (`0.365` GPU-hours).
+Evidence: [inkling-2-mini.results.json](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) ·
+[accounting.txt](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/accounting.txt).
+
+| Case | Output tok/s | p50 / p99 TTFT ms | p50 / p99 TPOT ms | DSpark7 acc |
+| --- | ---: | ---: | ---: | ---: |
+| `chat-1k-1k-c1` | 164.5 | 84.5 / 88.1 | 5.21 / 10.62 | 17.1% |
+| `chat-1k-1k-c8` | 632.3 | 141.1 / 379.4 | 9.63 / 18.10 | 19.3% |
+| `chat-1k-1k-c32` | **1,382.5** | 409.2 / 1,408.1 | 16.00 / 35.09 | 18.6% |
+| `prefill-8k-1k-c1` | 147.7 | 395.3 / 662.0 | 5.96 / 9.37 | 16.3% |
+| `prefill-8k-1k-c8` | 481.4 | 820.7 / 2,875.9 | 11.67 / 25.95 | 16.2% |
+| `prefill-8k-1k-c32` | 811.3 | 6,665.0 / 11,845.9 | 24.39 / 34.45 | 15.8% |
+| `decode-1k-8k-c1` | **360.4** | 86.8 / 90.4 | **2.83** / 3.19 | 54.9% |
+| `decode-1k-8k-c8` | **1,203.2** | 381.8 / 382.7 | **5.62** / 6.74 | 50.9% |
+| `prefix-16k-c1` | 126.9 | 860.8 / 865.8 | 5.94 / 8.17 | 16.9% |
+| `prefix-16k-c8` | 313.2 | 1,759.0 / 6,441.1 | 19.77 / 33.70 | 17.5% |
+| `prefix-16k-c16` | 388.9 | 2,580.7 / 13,143.2 | 29.50 / 51.54 | 19.2% |
+
+### Takeaways
+- On a single H100 64 GB, `Inkling-2-Mini` reaches **1,382.5 tok/s** on 1K/1K
+  C32 and **1,203.2 tok/s** on 1K/8K C8 (`5.62 ms` TPOT = `178 tok/s/user`).
+- Because prefix caching is disabled on vLLM 0.35.0 (`--no-enable-prefix-caching`),
+  `prefix-16k` pays full 16K prefill on every request (`861 ms` at C1, `2.58 s`
+  p50 / `13.14 s` p99 at C16). This establishes the exact control baseline for
+  re-enabling prefix caching on vLLM 0.36.0 (`#70473`).
+- At `prefill-8k-1k-c32` (`32 × 9K = 295K` active tokens vs `201K` KV pool),
+  queueing lifts p50 TTFT to `6.67 s`.
+- **Decision:** Keep verified `models.yaml` unchanged; no issues observed.

@@ -1723,6 +1723,168 @@ def render_explorer_html(
 """
 
 
+def _serving_standard_regimes(
+    rows: list[dict[str, Any]],
+) -> list[tuple[str, list[dict[str, Any]]]]:
+    """Group serving-standard-v1 rows into the four workload regimes."""
+    regime_defs = (
+        ("chat-1k-1k-", "1K/1K chat"),
+        ("prefill-8k-1k-", "8K/1K prefill"),
+        ("decode-1k-8k-", "1K/8K decode"),
+        ("prefix-16k-", "16K prefix"),
+    )
+    out: list[tuple[str, list[dict[str, Any]]]] = []
+    for prefix, label in regime_defs:
+        pts = sorted(
+            [
+                r
+                for r in rows
+                if str(r.get("case", "")).startswith(prefix)
+                and isinstance(r.get("concurrency"), int)
+                and _finite((r.get("output_tok_s") or {}).get("median"))
+            ],
+            key=lambda r: r["concurrency"],
+        )
+        if pts:
+            out.append((label, pts))
+    return out
+
+
+def render_serving_standard_svg(job: dict[str, Any], rows: list[dict[str, Any]]) -> str:
+    """Render a minimal 2-panel SVG comparing the four serving-standard-v1 regimes."""
+    regimes = _serving_standard_regimes(rows)
+    concs = sorted({pt["concurrency"] for _, pts in regimes for pt in pts})
+    conc_to_idx = {c: i for i, c in enumerate(concs)}
+
+    regime_styles = (
+        ("#111111", ""),
+        ("#3b6ea5", ""),
+        ("#b85d3b", ""),
+        ("#4a7c59", "5,3"),
+    )
+
+    width, plot_top, plot_h = 980, 74.0, 240.0
+    plot_bottom = plot_top + plot_h
+    legend_top = plot_bottom + 48.0
+    height = int(legend_top + 32.0)
+    lp_bounds = (68.0, 456.0)
+    rp_bounds = (548.0, 956.0)
+
+    y_vals = [
+        float(pt["output_tok_s"][k])
+        for _, pts in regimes
+        for pt in pts
+        for k in ("median", "min", "max")
+        if _finite((pt.get("output_tok_s") or {}).get(k))
+    ]
+    px_vals = [
+        1000.0 / float(pt["tpot_p50_ms"]["median"])
+        for _, pts in regimes
+        for pt in pts
+        if _finite((pt.get("tpot_p50_ms") or {}).get("median"))
+        and float(pt["tpot_p50_ms"]["median"]) > 0
+    ]
+    y_ticks = _nice_ticks(0.0, (max(y_vals) if y_vals else 100.0) * 1.1, count=5)
+    y_lo, y_hi = y_ticks[0], y_ticks[-1]
+    has_pareto = len(px_vals) >= 2
+    if has_pareto:
+        px_min, px_max = min(px_vals), max(px_vals)
+        px_pad = max((px_max - px_min) * 0.12, px_max * 0.08, 1.0)
+        px_ticks = _nice_ticks(max(0.0, px_min - px_pad), px_max + px_pad, count=5)
+    else:
+        px_ticks = [0.0, 1.0]
+    px_lo, px_hi = px_ticks[0], px_ticks[-1]
+
+    def map_y(val: float) -> float:
+        return plot_bottom - ((val - y_lo) / max(y_hi - y_lo, 1e-9)) * plot_h
+
+    def map_lp_x(conc_idx: int) -> float:
+        if len(concs) == 1:
+            return (lp_bounds[0] + lp_bounds[1]) / 2.0
+        pad = 22.0
+        usable = (lp_bounds[1] - lp_bounds[0]) - 2 * pad
+        return lp_bounds[0] + pad + usable * (conc_idx / (len(concs) - 1))
+
+    def map_rp_x(val: float) -> float:
+        return rp_bounds[0] + ((val - px_lo) / max(px_hi - px_lo, 1e-9)) * (
+            rp_bounds[1] - rp_bounds[0]
+        )
+
+    gpus = job.get("gpus") or "?"
+    vllm_v = f"v{job['vllm_version']}" if job.get("vllm_version") else ""
+    cache = f"prefix cache {job.get('prefix_cache', 'default')}"
+    title_text = f"{job['model']} serving regimes"
+    subtitle_text = ", ".join(
+        p
+        for p in (
+            f"{gpus}x H100 64GB",
+            vllm_v,
+            cache,
+            f"temp 0.6, job {job['job_id']}",
+        )
+        if p
+    )
+
+    out = _svg_axes(
+        width=width,
+        height=height,
+        plot_top=plot_top,
+        plot_h=plot_h,
+        lp_bounds=lp_bounds,
+        rp_bounds=rp_bounds,
+        title_text=title_text,
+        subtitle_text=subtitle_text,
+        concs=concs,
+        y_ticks=y_ticks,
+        px_ticks=px_ticks,
+        has_pareto=has_pareto,
+        map_y=map_y,
+        map_lp_x=map_lp_x,
+        map_rp_x=map_rp_x,
+    )
+
+    for idx, (_label, pts) in enumerate(regimes):
+        color, dash = regime_styles[idx % len(regime_styles)]
+        pseudo_entry = {
+            "job": {"matches_verified_config": idx == 0},
+            "points": pts,
+        }
+        out.extend(
+            _draw_left_series(pseudo_entry, color, dash, conc_to_idx, map_lp_x, map_y)
+        )
+        if has_pareto:
+            out.extend(
+                _draw_right_series(
+                    pseudo_entry,
+                    color,
+                    dash,
+                    idx == 0,
+                    plot_top,
+                    rp_bounds[1],
+                    map_rp_x,
+                    map_y,
+                )
+            )
+
+    col_w = (width - 32.0) / max(len(regimes), 1)
+    for idx, (label, _pts) in enumerate(regimes):
+        color, dash = regime_styles[idx % len(regime_styles)]
+        lx = 16.0 + idx * col_w
+        ly = legend_top + 6.0
+        sw = 2.3 if idx == 0 else 1.6
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        cls = "leg-v" if idx == 0 else "leg"
+        out.extend(
+            [
+                f'  <line x1="{lx:.1f}" y1="{ly:.1f}" x2="{lx + 18:.1f}" y2="{ly:.1f}" stroke="{color}" stroke-width="{sw}"{dash_attr}/>',
+                f'  <circle cx="{lx + 9:.1f}" cy="{ly:.1f}" r="3" fill="{color}"/>',
+                f'  <text x="{lx + 24:.1f}" y="{ly + 3.5:.1f}" class="{cls}">{html.escape(label)}</text>',
+            ]
+        )
+    out.append("</svg>\n")
+    return "\n".join(out)
+
+
 def render_all(
     report: dict[str, Any],
     repo: Path,
@@ -1765,6 +1927,42 @@ def render_all(
                     "alt": f"{model} all ablations ({ablation_candidate['short_title']})",
                     "cohort": f"all ablations ({ablation_candidate['short_title']})",
                 }
+            )
+
+    # Render a 4-regime summary SVG for each model's latest serving-standard-v1 run.
+    meas_by_job: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in report.get("measurements", []):
+        if row.get("eligible_for_performance_comparison"):
+            meas_by_job[row["job_id"]].append(row)
+    std_by_model: dict[str, dict[str, Any]] = {}
+    for job in report.get("jobs", []):
+        if job.get("suite_name") != "serving-standard-v1" or not job.get("completed"):
+            continue
+        model = job["model"]
+        prev = std_by_model.get(model)
+        rank = (
+            1 if job.get("matches_verified_config") else 0,
+            job.get("date", ""),
+            job.get("job_id", ""),
+        )
+        if prev is None or rank > (
+            1 if prev.get("matches_verified_config") else 0,
+            prev.get("date", ""),
+            prev.get("job_id", ""),
+        ):
+            std_by_model[model] = job
+    for model, job in sorted(std_by_model.items()):
+        rows = meas_by_job.get(job["job_id"], [])
+        if len(_serving_standard_regimes(rows)) >= 2:
+            std_path = charts_dir / f"{_slugify(model)}-serving-standard.svg"
+            files[std_path] = render_serving_standard_svg(job, rows)
+            charts_by_model[model].insert(
+                0,
+                {
+                    "path": std_path,
+                    "alt": f"{model} serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)",
+                    "cohort": "serving-standard-v1",
+                },
             )
 
     explorer_path = repo / "docs/benchmark-explorer.html"

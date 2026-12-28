@@ -229,3 +229,40 @@ per-run JSON/generated text, config, commands, provenance and logs;
 `gpt-oss-comparison.json` and reproducible comparison script in the parent.
 No main YAML change. Conservative campaign use is now **16.9092 GPU-hours**,
 leaving **2.5908** under 19.5 for remaining tuning. No controller/waiter.
+
+## Standard serving-regime benchmark (job 50709736, 2026-12-28)
+
+Ran the four-regime `examples/benchmarks/serving-standard.yaml` suite
+(`serving-standard-v1`, suite SHA256
+`de2fd812475b3b801737f371a6bab0c7ef0afc6e075d04f656c1554ab578e933`, 2 repeats,
+`temperature: 0.6`, default reasoning, `--ignore-eos: true`, 452 measured
+requests) on verified `gpt-oss-120b-0109` (1 node / 4× H100 64 GB, `as01r1b25`,
+`vllm_openai_0.33.0-cu130-ray.sif`, TP4, FP8 KV, `--max-num-seqs 16`, prefix
+cache on). Slurm state: **COMPLETED (`0:0`)** in `00:19:49` (`1.32` GPU-hours).
+Evidence: [gpt-oss-120b.results.json](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) ·
+[accounting.txt](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/accounting.txt).
+
+| Case | Output tok/s | p50 / p99 TTFT ms | p50 / p99 TPOT ms |
+| --- | ---: | ---: | ---: |
+| `chat-1k-1k-c1` | 240.9 | 95.6 / 327.3 | 4.03 / 4.04 |
+| `chat-1k-1k-c8` | 1,323.7 | 204.0 / 377.9 | 5.79 / 5.83 |
+| `chat-1k-1k-c32` | **2,030.4** | 7,979.3 / 9,516.0 | 7.23 / 7.47 |
+| `prefill-8k-1k-c1` | 235.2 | 170.7 / 176.5 | 3.36 / 4.09 |
+| `prefill-8k-1k-c8` | 1,160.3 | 769.0 / 958.9 | 6.05 / 6.39 |
+| `prefill-8k-1k-c32` | 1,711.9 | 6,058.2 / 11,464.0 | 8.26 / 9.12 |
+| `decode-1k-8k-c1` | 243.8 | 100.0 / 101.9 | 4.09 / 4.09 |
+| `decode-1k-8k-c8` | **1,314.9** | 221.4 / 224.8 | 6.05 / 6.06 |
+| `prefix-16k-c1` | 216.6 | 334.6 / 357.1 | 4.11 / 4.11 |
+| `prefix-16k-c8` | 993.5 | 388.1 / 1,813.0 | 6.16 / 7.92 |
+| `prefix-16k-c16` | **1,453.7** | 915.9 / 2,325.5 | 8.40 / 10.43 |
+
+### Takeaways
+- On 4× H100 64 GB, `gpt-oss-120b-0109` sustains **508 tok/s/GPU** at C32
+  (`2,030.4 tok/s`) with very flat TPOT (`4.03 → 7.23 ms`, `138 tok/s/user`).
+- **Queueing bottleneck at C32:** Because `models.yaml` caps `--max-num-seqs`
+  at `16`, requests above C16 wait in queue, lifting p50 TTFT from `204 ms` (C8)
+  to `7.98 s` (C32). Raising `--max-num-seqs` (e.g. 64–128, plus testing vLLM
+  0.36.0 FA4 native FP8-KV `#63139`) is an obvious follow-up if higher
+  concurrency is needed.
+- **Decision:** Keep verified `models.yaml` unchanged pending a dedicated
+  `--max-num-seqs` / `v0.36.0` trial.
