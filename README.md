@@ -72,7 +72,18 @@ uv run vec-inf-mn5 bench run DeepSeek-V4.1-Flash-1017 \
 ```
 
 See the [benchmark guide](docs/benchmarking.md) for suites and overrides,
-and the [results ledger](docs/benchmark-results.md) for archived measurements.
+the [results ledger & charts](docs/benchmark-results.md) for archived measurements
+and auto-generated SVG plots, or open [docs/benchmark-explorer.html](docs/benchmark-explorer.html)
+locally for interactive filtering and portable `vllm serve` commands.
+
+Refresh the index, ledger, SVG charts, and interactive explorer after archiving
+new results (verified in CI with `--check`):
+
+```bash
+python scripts/summarize_benchmarks.py
+```
+
+![DeepSeek-V4.1-Flash-1214 concurrency scaling and Pareto frontier](docs/assets/benchmarks/deepseek-v4.1-flash-1214-fixed-1024-512.svg)
 
 ## Documentation and development
 

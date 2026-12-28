@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 334" width="980" height="334" role="img" aria-label="GLM-5.3 ablations">
+  <defs>
+    <style>
+      .title { font: 600 15px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #111111; }
+      .sub { font: 400 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #666666; }
+      .ptitle { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #222222; }
+      .tk { font: 400 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; fill: #666666; }
+      .row { font: 400 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #333333; }
+      .row-v { font: 600 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #111111; }
+      .val { font: 400 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; fill: #555555; }
+      .val-v { font: 600 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; fill: #111111; }
+    </style>
+  </defs>
+  <rect width="980" height="334" fill="#ffffff"/>
+  <text x="16" y="26" class="title">GLM-5.3 ablations</text>
+  <text x="16" y="43" class="sub">16x H100 64GB, random 1024/512, effort low, all 10 configs sorted by C16</text>
+  <text x="376.0" y="89.0" text-anchor="end" class="row-v">v0.34, TP16, CG96, mtp5, no extKV, IB (verified)</text>
+  <rect x="12" y="97.0" width="956" height="23.0" fill="#fafafa"/>
+  <text x="376.0" y="112.0" text-anchor="end" class="row">v0.34, TP16, CG96, mtp5, no extKV</text>
+  <text x="376.0" y="135.0" text-anchor="end" class="row">v0.34, TP16, CG16, mtp5, no extKV</text>
+  <rect x="12" y="143.0" width="956" height="23.0" fill="#fafafa"/>
+  <text x="376.0" y="158.0" text-anchor="end" class="row">v0.33, TP16, CG16, mtp5</text>
+  <text x="376.0" y="181.0" text-anchor="end" class="row">v0.33, TP16, CG16, mtp5, fp8_ds_mla KV</text>
+  <rect x="12" y="189.0" width="956" height="23.0" fill="#fafafa"/>
+  <text x="376.0" y="204.0" text-anchor="end" class="row">v0.33, TP16, CG16, mtp5, FI-MLA</text>
+  <text x="376.0" y="227.0" text-anchor="end" class="row">v0.33, TP8/DP2, CG16, mtp5</text>
+  <rect x="12" y="235.0" width="956" height="23.0" fill="#fafafa"/>
+  <text x="376.0" y="250.0" text-anchor="end" class="row">v0.34, TP16, CG16, mtp5, fp8_ds_mla KV, no extKV</text>
+  <text x="376.0" y="273.0" text-anchor="end" class="row">v0.33, TP16, CG16, mtp5, deep_gemm</text>
+  <rect x="12" y="281.0" width="956" height="23.0" fill="#fafafa"/>
+  <text x="376.0" y="296.0" text-anchor="end" class="row">v0.33, TP16, CG16, mtp1</text>
+  <text x="390.0" y="64.0" class="ptitle">C1 output tok/s</text>
+  <line x1="390.0" y1="74.0" x2="390.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="390.0" y="319.0" text-anchor="middle" class="tk">0</text>
+  <line x1="471.3" y1="74.0" x2="471.3" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="471.3" y="319.0" text-anchor="middle" class="tk">50</text>
+  <line x1="552.7" y1="74.0" x2="552.7" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="552.7" y="319.0" text-anchor="middle" class="tk">100</text>
+  <line x1="634.0" y1="74.0" x2="634.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="634.0" y="319.0" text-anchor="middle" class="tk">150</text>
+  <line x1="390.0" y1="74.0" x2="390.0" y2="304.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="390.0" y1="304.0" x2="634.0" y2="304.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="390.0" y1="85.5" x2="552.2" y2="85.5" stroke="#111111" stroke-width="2.0"/>
+  <line x1="544.0" y1="85.5" x2="560.5" y2="85.5" stroke="#111111" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="552.2" cy="85.5" r="3.8" fill="#111111"/>
+  <text x="559.2" y="89.0" class="val-v">99.7</text>
+  <line x1="390.0" y1="108.5" x2="547.0" y2="108.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="539.1" y1="108.5" x2="554.9" y2="108.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="547.0" cy="108.5" r="3.0" fill="#555555"/>
+  <text x="554.0" y="112.0" class="val">96.5</text>
+  <line x1="390.0" y1="131.5" x2="547.9" y2="131.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="540.0" y1="131.5" x2="555.8" y2="131.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="547.9" cy="131.5" r="3.0" fill="#555555"/>
+  <text x="554.9" y="135.0" class="val">97.1</text>
+  <line x1="390.0" y1="154.5" x2="549.6" y2="154.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="541.7" y1="154.5" x2="557.4" y2="154.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="549.6" cy="154.5" r="3.0" fill="#555555"/>
+  <text x="556.6" y="158.0" class="val">98.1</text>
+  <line x1="390.0" y1="177.5" x2="543.5" y2="177.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="541.0" y1="177.5" x2="546.1" y2="177.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="543.5" cy="177.5" r="3.0" fill="#555555"/>
+  <text x="550.5" y="181.0" class="val">94.4</text>
+  <line x1="390.0" y1="200.5" x2="544.3" y2="200.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="541.5" y1="200.5" x2="547.1" y2="200.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="544.3" cy="200.5" r="3.0" fill="#555555"/>
+  <text x="551.3" y="204.0" class="val">94.9</text>
+  <line x1="390.0" y1="223.5" x2="496.0" y2="223.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="492.3" y1="223.5" x2="499.7" y2="223.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="496.0" cy="223.5" r="3.0" fill="#555555"/>
+  <text x="503.0" y="227.0" class="val">65.2</text>
+  <line x1="390.0" y1="246.5" x2="541.9" y2="246.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="539.5" y1="246.5" x2="544.3" y2="246.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="541.9" cy="246.5" r="3.0" fill="#555555"/>
+  <text x="548.9" y="250.0" class="val">93.4</text>
+  <line x1="390.0" y1="269.5" x2="537.7" y2="269.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="537.7" y1="269.5" x2="537.8" y2="269.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="537.7" cy="269.5" r="3.0" fill="#555555"/>
+  <text x="544.7" y="273.0" class="val">90.8</text>
+  <line x1="390.0" y1="292.5" x2="525.2" y2="292.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="524.6" y1="292.5" x2="525.9" y2="292.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="525.2" cy="292.5" r="3.0" fill="#555555"/>
+  <text x="532.2" y="296.0" class="val">83.1</text>
+  <text x="696.0" y="64.0" class="ptitle">C16 output tok/s</text>
+  <line x1="696.0" y1="74.0" x2="696.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="696.0" y="319.0" text-anchor="middle" class="tk">0</text>
+  <line x1="774.0" y1="74.0" x2="774.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="774.0" y="319.0" text-anchor="middle" class="tk">250</text>
+  <line x1="852.0" y1="74.0" x2="852.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="852.0" y="319.0" text-anchor="middle" class="tk">500</text>
+  <line x1="930.0" y1="74.0" x2="930.0" y2="304.0" stroke="#efefef" stroke-width="1"/>
+  <text x="930.0" y="319.0" text-anchor="middle" class="tk">750</text>
+  <line x1="696.0" y1="74.0" x2="696.0" y2="304.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="696.0" y1="304.0" x2="930.0" y2="304.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="696.0" y1="85.5" x2="877.6" y2="85.5" stroke="#111111" stroke-width="2.0"/>
+  <line x1="875.7" y1="85.5" x2="879.5" y2="85.5" stroke="#111111" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="877.6" cy="85.5" r="3.8" fill="#111111"/>
+  <text x="884.6" y="89.0" class="val-v">582</text>
+  <line x1="696.0" y1="108.5" x2="849.0" y2="108.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="843.3" y1="108.5" x2="854.7" y2="108.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="849.0" cy="108.5" r="3.0" fill="#555555"/>
+  <text x="856.0" y="112.0" class="val">490</text>
+  <line x1="696.0" y1="131.5" x2="764.9" y2="131.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="764.8" y1="131.5" x2="765.1" y2="131.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="764.9" cy="131.5" r="3.0" fill="#555555"/>
+  <text x="771.9" y="135.0" class="val">221</text>
+  <line x1="696.0" y1="154.5" x2="759.1" y2="154.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="758.3" y1="154.5" x2="759.9" y2="154.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="759.1" cy="154.5" r="3.0" fill="#555555"/>
+  <text x="766.1" y="158.0" class="val">202</text>
+  <line x1="696.0" y1="177.5" x2="758.2" y2="177.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="755.5" y1="177.5" x2="760.9" y2="177.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="758.2" cy="177.5" r="3.0" fill="#555555"/>
+  <text x="765.2" y="181.0" class="val">199</text>
+  <line x1="696.0" y1="200.5" x2="756.8" y2="200.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="756.1" y1="200.5" x2="757.5" y2="200.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="756.8" cy="200.5" r="3.0" fill="#555555"/>
+  <text x="763.8" y="204.0" class="val">195</text>
+  <line x1="696.0" y1="223.5" x2="756.6" y2="223.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="754.6" y1="223.5" x2="758.6" y2="223.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="756.6" cy="223.5" r="3.0" fill="#555555"/>
+  <text x="763.6" y="227.0" class="val">194</text>
+  <line x1="696.0" y1="246.5" x2="756.4" y2="246.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="755.9" y1="246.5" x2="756.8" y2="246.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="756.4" cy="246.5" r="3.0" fill="#555555"/>
+  <text x="763.4" y="250.0" class="val">194</text>
+  <line x1="696.0" y1="269.5" x2="749.3" y2="269.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="746.8" y1="269.5" x2="751.9" y2="269.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="749.3" cy="269.5" r="3.0" fill="#555555"/>
+  <text x="756.3" y="273.0" class="val">171</text>
+  <line x1="696.0" y1="292.5" x2="738.3" y2="292.5" stroke="#cccccc" stroke-width="1.2"/>
+  <line x1="738.3" y1="292.5" x2="738.4" y2="292.5" stroke="#555555" stroke-width="2.2" opacity="0.35"/>
+  <circle cx="738.3" cy="292.5" r="3.0" fill="#555555"/>
+  <text x="745.3" y="296.0" class="val">136</text>
+</svg>

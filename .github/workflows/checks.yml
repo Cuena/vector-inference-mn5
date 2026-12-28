@@ -27,5 +27,7 @@ jobs:
         run: uv run --no-sync mypy vec_inf/mn5
       - name: Test
         run: uv run --no-sync pytest
+      - name: Check benchmark ledger and visualizations
+        run: uv run --no-sync python scripts/summarize_benchmarks.py --check
       - name: Build documentation
         run: uv run --no-sync mkdocs build --strict

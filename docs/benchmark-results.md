@@ -4,6 +4,8 @@ Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
 **65 trials; 291 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
 
+Interactive explorer (filter models, matched workloads, per-GPU scaling, and copyable `vllm serve` recipes): [benchmark-explorer.html](benchmark-explorer.html).
+
 Coverage: locally archived structured results and known submissions, including older DeepSeek, Nemotron and GLM runs. Jobs without fetched results say **results not archived**, which is not a live queued/running status. Historical work recorded only in prose or external scratch is not automatically included.
 
 Each allocation appears once. For paired trials, see the linked model notes for comparisons and evidence from both phases.
@@ -83,6 +85,12 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 | 2026-10-27 | DeepSeek-V4.1-Flash-1017 | [48138777](../benchmarks/deepseek-v4.1-flash-1017/2026-10-27/job-48138777/summary.json) | completed | 8 | 0.31.0 | TP8 / auto / dspark:3 / cache default | [model notes](deepseek-v4.1-notes.md) |
 
 ## DeepSeek-V4.1-Flash-1017
+
+![DeepSeek-V4.1-Flash-1017 (1024/512 fixed) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1017-fixed-1024-512.svg)
+
+![DeepSeek-V4.1-Flash-1017 (tasks) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1017-tasks-512.svg)
+
+![DeepSeek-V4.1-Flash-1017 all ablations (1024/512 fixed)](assets/benchmarks/deepseek-v4.1-flash-1017-ablations.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
@@ -238,6 +246,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## DeepSeek-V4.1-Flash-1214
 
+![DeepSeek-V4.1-Flash-1214 (1024/512 fixed) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1214-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -283,6 +293,12 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
 
 ## GLM-5.3
+
+![GLM-5.3 (1024/512 fixed) benchmark chart](assets/benchmarks/glm-5.3-fixed-1024-512.svg)
+
+![GLM-5.3 (tasks) benchmark chart](assets/benchmarks/glm-5.3-tasks-512.svg)
+
+![GLM-5.3 all ablations (1024/512 fixed)](assets/benchmarks/glm-5.3-ablations.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
@@ -333,6 +349,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## GLM-5.3-Flash
 
+![GLM-5.3-Flash (1024/512 fixed) benchmark chart](assets/benchmarks/glm-5.3-flash-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -343,6 +361,10 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [48155574](../benchmarks/glm-5.3-flash/2026-10-27/results.json) | long-generation / random | 1 | 3 | 1036 / 2048 | fixed | 171.72 (158.66–189.79) | 154.87 | 5.75 | ctx 262144; batch 4096; {"chat_template_kwargs":{"reasoning_effort":"low","clear_thinking":true}} | yes |
 
 ## Inkling-2-Mini
+
+![Inkling-2-Mini (1024/512 fixed) benchmark chart](assets/benchmarks/inkling-2-mini-fixed-1024-512.svg)
+
+![Inkling-2-Mini (tasks) benchmark chart](assets/benchmarks/inkling-2-mini-tasks-512.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
@@ -378,6 +400,10 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## Kimi-K2.6
 
+![Kimi-K2.6 (1024/512 fixed) benchmark chart](assets/benchmarks/kimi-k2.6-fixed-1024-512.svg)
+
+![Kimi-K2.6 (tasks) benchmark chart](assets/benchmarks/kimi-k2.6-tasks-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -397,6 +423,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## Llama-3.2-3B-Instruct
 
+![Llama-3.2-3B-Instruct (1024/512 fixed) benchmark chart](assets/benchmarks/llama-3.2-3b-instruct-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -415,6 +443,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## NVIDIA-Nemotron-3-Super-120B-A12B-FP8
 
+![NVIDIA-Nemotron-3-Super-120B-A12B-FP8 (1024/512 fixed) benchmark chart](assets/benchmarks/nvidia-nemotron-3-super-120b-a12b-fp8-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -425,6 +455,10 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [48147065](../benchmarks/nemotron-super/2026-10-27/results.json) | long-generation / random | 1 | 3 | 1040 / 2048 | fixed | 143.90 (143.85–143.94) | 96.12 | 6.90 | ctx 262144; batch ?; {"chat_template_kwargs":{"enable_thinking":false}} | yes |
 
 ## gpt-oss-120b-0109
+
+![gpt-oss-120b-0109 (1024/512 fixed) benchmark chart](assets/benchmarks/gpt-oss-120b-0109-fixed-1024-512.svg)
+
+![gpt-oss-120b-0109 (tasks) benchmark chart](assets/benchmarks/gpt-oss-120b-0109-tasks-512.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
