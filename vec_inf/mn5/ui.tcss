@@ -41,18 +41,34 @@ HeaderTitle {
 Tabs {
     margin: 0 1;
     height: 1;
+    background: $background;
 }
 
 Tabs Underline {
     display: none;
 }
 
-Tab {
+Tab, Tab:ansi {
     color: $foreground;
+    background: $background;
     text-style: none;
 }
 
-Tab.-active {
+Tab:hover, Tab:ansi:hover {
+    color: $foreground;
+    background: $background;
+    text-style: underline;
+}
+
+Tab.-active, Tab:ansi.-active, Tabs:focus .-active {
+    background: $background;
+    color: $foreground;
+    text-style: bold underline;
+}
+
+Tab.-active:hover, Tab:ansi.-active:hover, Tabs:focus .-active:hover {
+    background: $background;
+    color: $foreground;
     text-style: bold underline;
 }
 
@@ -121,40 +137,70 @@ DataTable:focus > .datatable--cursor {
 #catalog-actions {
     height: 1;
     margin-top: 1;
+    align: left middle;
 }
 
 Button {
-    min-width: 10;
+    width: auto;
+    min-width: 0;
     height: 1;
     min-height: 1;
+    padding: 0 1;
     border: none;
     background: $background;
     color: $foreground;
-    text-style: none;
+    content-align: left middle;
+    text-align: left;
+    text-style: underline;
 }
 
 Button:hover {
     background: $background;
-    text-style: underline;
+    color: $foreground;
+    text-style: bold reverse;
 }
 
 Button:focus {
     background: $background;
+    color: $foreground;
     background-tint: transparent;
-    text-style: reverse;
+    text-style: bold reverse;
 }
 
 Button:disabled {
+    background: $background;
+    color: $foreground;
+    text-style: dim;
+}
+
+#launch-selected, #tunnel-action, #confirm-tunnel {
+    background: $background;
+    color: $foreground;
+    content-align: center middle;
+    padding: 0 1;
+    text-style: bold reverse;
+}
+
+#launch-selected:hover, #tunnel-action:hover, #confirm-tunnel:hover,
+#launch-selected:focus, #tunnel-action:focus, #confirm-tunnel:focus {
+    background: $background;
+    color: $foreground;
+    text-style: bold underline reverse;
+}
+
+#launch-selected:disabled, #tunnel-action:disabled, #confirm-tunnel:disabled {
+    background: $background;
+    color: $foreground;
     text-style: dim;
 }
 
 #launch-selected {
-    width: 1fr;
+    width: auto;
 }
 
 #model-details {
     display: none;
-    width: 14;
+    width: auto;
     margin-right: 1;
 }
 
@@ -241,7 +287,7 @@ ModelConfiguration .detail-section {
 }
 
 #refresh-sessions {
-    width: 1fr;
+    width: auto;
     margin-top: 1;
 }
 
@@ -261,12 +307,15 @@ ModelConfiguration .detail-section {
 }
 
 #connection-actions {
-    height: auto;
+    layout: horizontal;
+    height: 1;
+    margin-bottom: 1;
 }
 
 #connection-actions Button {
-    width: 1fr;
-    margin-bottom: 1;
+    width: auto;
+    padding: 0;
+    margin: 0 2 0 0;
 }
 
 #session-help {
@@ -278,8 +327,8 @@ ModelConfiguration .detail-section {
 #operation-bar {
     height: auto;
     max-height: 8;
-    margin: 1 2 0 2;
-    padding: 1 0;
+    margin: 0 2;
+    padding: 0;
     border-top: solid $border-blurred;
 }
 
@@ -295,7 +344,7 @@ ModelConfiguration .detail-section {
 
 #stop-waiting {
     display: none;
-    width: 16;
+    width: auto;
     margin-left: 1;
 }
 
@@ -339,6 +388,10 @@ Screen.compact #refresh-sessions {
     min-height: 1;
     border: none;
     margin: 0;
+}
+
+Screen.compact #catalog-actions {
+    margin-top: 0;
 }
 
 Screen.compact #session-actions {
