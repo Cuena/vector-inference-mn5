@@ -2339,3 +2339,50 @@ DSpark3 and batching settings, changing only `model_type: VLM` and removing
 - **Decision:** keep `DeepSeek-V4.1-Flash-Vision` and
   `DeepSeek-V4.1-Flash-1017-Vision` in `experimental-models.yaml` unless
   specifically validated on MN5.
+
+## Standard serving-regime benchmark & Vision vs Text A/B (jobs 50708484 & 50709170, 2026-12-28)
+
+Ran the four-regime `examples/benchmarks/serving-standard.yaml` suite
+(`serving-standard-v1`, suite SHA256
+`de2fd812475b3b801737f371a6bab0c7ef0afc6e075d04f656c1554ab578e933`, 2 repeats,
+`temperature: 0.6`, default model reasoning, `--ignore-eos: true`, 452 measured
+requests per job) sequentially on both verified `DeepSeek-V4.1-Flash-1214`
+profiles (2 nodes / 8× H100 64 GB, `vllm_openai_0.35.0-cu132-ray.sif`,
+`--max-num-seqs 128`, DSpark3, Marlin, native IB Tree, prefix cache on):
+
+- **Text-only (`DeepSeek-V4.1-Flash-1214`, job `50708484`):** `COMPLETED (0:0)`
+  in `00:25:42` (`3.43` GPU-hours) on `as03r3b[10,12]`, `452/452` passed.
+- **Vision-enabled (`DeepSeek-V4.1-Flash-1214-Vision`, job `50709170`):**
+  `COMPLETED (0:0)` in `00:25:09` (`3.35` GPU-hours) on `as07r3b[10-11]`,
+  `452/452` passed.
+- **Evidence:** [flash-1214-text.results.json](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) ·
+  [flash-1214-vision.results.json](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) ·
+  [accounting.txt](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/accounting.txt).
+
+| Case | Text (`50708484`) tok/s | Vision (`50709170`) tok/s (delta) | Text p50 / p99 TTFT ms | Vision p50 / p99 TTFT ms | Text / Vision p50 TPOT ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `chat-1k-1k-c1` | 160.3 | 151.4 (−5.6%) | 92.8 / 103.1 | 91.6 / 101.6 | 5.51 / 6.16 |
+| `chat-1k-1k-c8` | 673.8 | 689.7 (+2.4%) | 117.8 / 425.9 | 113.3 / 447.8 | 9.98 / 10.00 |
+| `chat-1k-1k-c32` | 1,555.2 | **1,623.8 (+4.4%)** | 185.4 / 1,340.5 | 224.5 / 1,416.8 | 16.64 / 16.14 |
+| `prefill-8k-1k-c1` | 132.9 | 142.0 (+6.9%) | 306.8 / 310.4 | 306.3 / 311.3 | 7.06 / 6.57 |
+| `prefill-8k-1k-c8` | 578.3 | 547.2 (−5.4%) | 526.1 / 2,295.6 | 461.1 / 2,272.1 | 12.06 / 11.25 |
+| `prefill-8k-1k-c32` | 1,045.3 | **1,065.3 (+1.9%)** | 4,934.3 / 9,106.0 | 4,964.7 / 9,418.7 | 20.56 / 19.75 |
+| `decode-1k-8k-c1` | 301.9 | 275.9 (−8.6%) | 92.9 / 93.7 | 96.3 / 98.2 | 3.31 / 3.66 |
+| `decode-1k-8k-c8` | 1,002.9 | **1,094.2 (+9.1%)** | 330.1 / 426.6 | 377.8 / 451.8 | 6.35 / 6.08 |
+| `prefix-16k-c1` | 132.2 | 141.5 (+7.0%) | **92.9** / 609.7 | **94.9** / 623.7 | 7.06 / 6.77 |
+| `prefix-16k-c8` | 522.0 | 519.4 (−0.5%) | **116.4** / 2,478.2 | **130.7** / 2,650.2 | 12.88 / 12.63 |
+| `prefix-16k-c16` | 788.1 | 766.3 (−2.8%) | **528.4** / 2,900.8 | **516.8** / 2,996.4 | 16.40 / 16.49 |
+
+### Key takeaways and limitations
+- **No measurable text throughput penalty from Vision:** Across all 11 cases at
+  `temperature: 0.6` on different node pairs, Vision stays within sampling/node
+  noise (−8.6% to +9.1%) and matches or beats text-only at high concurrency
+  (`chat-1k-1k-c32`, `prefill-8k-1k-c32`, `decode-1k-8k-c8`).
+- **Prefix caching slashes 16K warm TTFT:** On `prefix-16k-c1` (~94% prefix
+  overlap), warm p50 TTFT drops to **92.9–94.9 ms** vs **610–624 ms** cold p99
+  (~6.5× speedup), staying at **116–131 ms** p50 at C8 and **517–528 ms** at C16.
+- **Limitation:** Random/prefix-repetition prompts exercise engine, KV,
+  chunked-prefill, and cache behavior rather than real-language speculative
+  acceptance (`20–34%` on 1K output, `69–83%` on 8K repetition). Both verified
+  entries remain in `models.yaml` pending explicit decision on whether to retire
+  the separate text-only entry.

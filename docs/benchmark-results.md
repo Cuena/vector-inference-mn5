@@ -2,7 +2,9 @@
 
 Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
-**65 trials; 291 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+**69 trials; 335 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+
+Interactive explorer (filter models, matched workloads, per-GPU scaling, and copyable `vllm serve` recipes): [benchmark-explorer.html](benchmark-explorer.html).
 
 Coverage: locally archived structured results and known submissions, including older DeepSeek, Nemotron and GLM runs. Jobs without fetched results say **results not archived**, which is not a live queued/running status. Historical work recorded only in prose or external scratch is not automatically included.
 
@@ -16,6 +18,10 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 
 | Date | Model | Job / evidence | Status | GPUs | vLLM | Recipe | Notes |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2026-12-28 | gpt-oss-120b-0109 | [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | completed | 4 | 0.33.0 | TP4 / auto / off / cache on | [model notes](gpt-oss-120b-notes.md) |
+| 2026-12-28 | DeepSeek-V4.1-Flash-1214-Vision | [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
+| 2026-12-28 | DeepSeek-V4.1-Flash-1214 | [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
+| 2026-12-28 | Inkling-2-Mini | [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | completed | 1 | 0.35.0 | TP1 / auto / dspark:7 / cache off | [model notes](inkling-2-mini-notes.md) |
 | 2026-12-23 | DeepSeek-V4.1-Flash-1214-Vision | [50421382](../benchmarks/deepseek-v4.1-flash-1214/2026-12-23-vision-validation/results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-18 | DeepSeek-V4.1-Flash-1214 | [50290138](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-18 | DeepSeek-V4.1-Flash-1214 | [50289167](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs128.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
@@ -83,6 +89,12 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 | 2026-10-27 | DeepSeek-V4.1-Flash-1017 | [48138777](../benchmarks/deepseek-v4.1-flash-1017/2026-10-27/job-48138777/summary.json) | completed | 8 | 0.31.0 | TP8 / auto / dspark:3 / cache default | [model notes](deepseek-v4.1-notes.md) |
 
 ## DeepSeek-V4.1-Flash-1017
+
+![DeepSeek-V4.1-Flash-1017 (1024/512 fixed) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1017-fixed-1024-512.svg)
+
+![DeepSeek-V4.1-Flash-1017 (tasks) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1017-tasks-512.svg)
+
+![DeepSeek-V4.1-Flash-1017 all ablations (1024/512 fixed)](assets/benchmarks/deepseek-v4.1-flash-1017-ablations.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
@@ -238,10 +250,25 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## DeepSeek-V4.1-Flash-1214
 
+![DeepSeek-V4.1-Flash-1214 serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)](assets/benchmarks/deepseek-v4.1-flash-1214-serving-standard.svg)
+
+![DeepSeek-V4.1-Flash-1214 (1024/512 fixed) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1214-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1054 / 1024 | fixed | 160.31 (153.50–167.11) | 92.78 | 5.51 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1054–1062 / 1024 | fixed | 673.75 (660.63–686.88) | 117.82 | 9.98 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1054–1062 / 1024 | fixed | 1555.20 (1554.82–1555.58) | 185.41 | 16.64 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8222 / 1024 | fixed | 132.89 (132.86–132.92) | 306.81 | 7.06 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8222–8230 / 1024 | fixed | 578.27 (550.39–606.15) | 526.13 | 12.06 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8222–8230 / 1024 | fixed | 1045.34 (1013.27–1077.41) | 4934.29 | 20.56 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1054 / 8192 | fixed | 301.88 (291.32–312.44) | 92.87 | 3.31 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1054 / 8192 | fixed | 1002.94 (980.90–1024.97) | 330.12 | 6.35 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17438–17457 / 512 | fixed | 132.24 (128.83–135.65) | 92.94 | 7.06 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17438–17460 / 512 | fixed | 522.03 (509.93–534.13) | 116.37 | 12.88 | ctx 262144; batch 8192; {} | yes |
+| [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17438–17460 / 512 | fixed | 788.12 (786.84–789.40) | 528.44 | 16.40 | ctx 262144; batch 8192; {} | yes |
 | [50290138](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) | c1 / random | 1 | 2 | 1028 / 512 | fixed | 175.86 (170.53–181.19) | 88.62 | 5.41 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [50290138](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) | c16 / random | 16 | 2 | 1028–1036 / 512 | fixed | 897.18 (880.96–913.39) | 171.93 | 14.00 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
 | [50290138](../benchmarks/deepseek-v4.1-flash-1214/2026-12-18-max-seqs/seqs256.results.json) | c32 / random | 32 | 2 | 1028–1036 / 512 | fixed | 1363.11 (1351.19–1375.04) | 227.81 | 19.02 | ctx 262144; batch 8192; {"chat_template_kwargs":{"thinking":false}} | yes |
@@ -277,12 +304,33 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## DeepSeek-V4.1-Flash-1214-Vision
 
+![DeepSeek-V4.1-Flash-1214-Vision serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)](assets/benchmarks/deepseek-v4.1-flash-1214-vision-serving-standard.svg)
+
+![DeepSeek-V4.1-Flash-1214-Vision (8192/1024 fixed) benchmark chart](assets/benchmarks/deepseek-v4.1-flash-1214-vision-fixed-8192-1024.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1054 / 1024 | fixed | 151.38 (142.80–159.96) | 91.64 | 6.16 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1054–1062 / 1024 | fixed | 689.73 (680.17–699.29) | 113.33 | 10.00 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1054–1062 / 1024 | fixed | 1623.76 (1584.99–1662.53) | 224.53 | 16.14 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8222 / 1024 | fixed | 142.03 (130.33–153.73) | 306.30 | 6.57 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8222–8230 / 1024 | fixed | 547.16 (529.09–565.23) | 461.06 | 11.25 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8222–8230 / 1024 | fixed | 1065.32 (1035.89–1094.74) | 4964.68 | 19.75 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1054 / 8192 | fixed | 275.88 (245.65–306.12) | 96.31 | 3.66 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1054 / 8192 | fixed | 1094.15 (1008.27–1180.03) | 377.80 | 6.08 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17438–17457 / 512 | fixed | 141.54 (140.26–142.82) | 94.92 | 6.77 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17438–17460 / 512 | fixed | 519.37 (500.32–538.41) | 130.72 | 12.63 | ctx 262144; batch 8192; {} | yes |
+| [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17438–17460 / 512 | fixed | 766.29 (757.04–775.54) | 516.79 | 16.49 | ctx 262144; batch 8192; {} | yes |
 
 ## GLM-5.3
+
+![GLM-5.3 (1024/512 fixed) benchmark chart](assets/benchmarks/glm-5.3-fixed-1024-512.svg)
+
+![GLM-5.3 (tasks) benchmark chart](assets/benchmarks/glm-5.3-tasks-512.svg)
+
+![GLM-5.3 all ablations (1024/512 fixed)](assets/benchmarks/glm-5.3-ablations.svg)
 
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
@@ -333,6 +381,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## GLM-5.3-Flash
 
+![GLM-5.3-Flash (1024/512 fixed) benchmark chart](assets/benchmarks/glm-5.3-flash-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -344,10 +394,27 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## Inkling-2-Mini
 
+![Inkling-2-Mini serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)](assets/benchmarks/inkling-2-mini-serving-standard.svg)
+
+![Inkling-2-Mini (1024/512 fixed) benchmark chart](assets/benchmarks/inkling-2-mini-fixed-1024-512.svg)
+
+![Inkling-2-Mini (tasks) benchmark chart](assets/benchmarks/inkling-2-mini-tasks-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1039 / 1024 | fixed | 164.50 (163.22–165.79) | 84.46 | 5.21 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1039 / 1024 | fixed | 632.33 (609.79–654.87) | 141.07 | 9.63 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1039 / 1024 | fixed | 1382.54 (1370.95–1394.14) | 409.19 | 16.00 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8207 / 1024 | fixed | 147.67 (132.95–162.38) | 395.35 | 5.96 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8207 / 1024 | fixed | 481.37 (471.52–491.23) | 820.67 | 11.67 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8207 / 1024 | fixed | 811.31 (804.77–817.85) | 6664.99 | 24.39 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1039 / 8192 | fixed | 360.41 (304.52–416.29) | 86.80 | 2.83 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1039 / 8192 | fixed | 1203.23 (1015.19–1391.28) | 381.79 | 5.62 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17423 / 512 | fixed | 126.88 (124.38–129.39) | 860.76 | 5.94 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17423–17425 / 512 | fixed | 313.22 (312.27–314.16) | 1759.01 | 19.77 | ctx 131072; batch 8192; {} | yes |
+| [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17423–17426 / 512 | fixed | 388.89 (387.38–390.41) | 2580.69 | 29.50 | ctx 131072; batch 8192; {} | yes |
 | [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c1 / custom | 1 | 3 | 78–1789 / 512 | natural | 256.76 (250.18–267.92) | 102.27 | 3.78 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
 | [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c4 / custom | 4 | 3 | 78–1789 / 512 | natural | 603.20 (597.32–605.18) | 137.71 | 5.85 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
 | [50260323](../benchmarks/inkling-2-mini/2026-12-17/exp03-dspark7-greedy.results.json) | tasks-c16 / custom | 16 | 3 | 78–1789 / 512 | natural | 1347.00 (1328.67–1448.31) | 405.66 | 8.95 | ctx 131072; batch 8192; {"chat_template_kwargs":{"reasoning_effort":"high"}} | yes |
@@ -378,6 +445,10 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## Kimi-K2.6
 
+![Kimi-K2.6 (1024/512 fixed) benchmark chart](assets/benchmarks/kimi-k2.6-fixed-1024-512.svg)
+
+![Kimi-K2.6 (tasks) benchmark chart](assets/benchmarks/kimi-k2.6-tasks-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -397,6 +468,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## Llama-3.2-3B-Instruct
 
+![Llama-3.2-3B-Instruct (1024/512 fixed) benchmark chart](assets/benchmarks/llama-3.2-3b-instruct-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -415,6 +488,8 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## NVIDIA-Nemotron-3-Super-120B-A12B-FP8
 
+![NVIDIA-Nemotron-3-Super-120B-A12B-FP8 (1024/512 fixed) benchmark chart](assets/benchmarks/nvidia-nemotron-3-super-120b-a12b-fp8-fixed-1024-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
@@ -426,10 +501,27 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 ## gpt-oss-120b-0109
 
+![gpt-oss-120b-0109 serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)](assets/benchmarks/gpt-oss-120b-0109-serving-standard.svg)
+
+![gpt-oss-120b-0109 (1024/512 fixed) benchmark chart](assets/benchmarks/gpt-oss-120b-0109-fixed-1024-512.svg)
+
+![gpt-oss-120b-0109 (tasks) benchmark chart](assets/benchmarks/gpt-oss-120b-0109-tasks-512.svg)
+
 Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1091 / 1024 | fixed | 240.85 (238.83–242.87) | 95.56 | 4.03 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1091 / 1024 | fixed | 1323.73 (1313.70–1333.77) | 203.99 | 5.79 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1091 / 1024 | fixed | 2030.40 (1953.54–2107.26) | 7979.34 | 7.23 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8259 / 1024 | fixed | 235.22 (235.12–235.32) | 170.70 | 3.36 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8259 / 1024 | fixed | 1160.25 (1153.67–1166.84) | 768.98 | 6.05 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8259 / 1024 | fixed | 1711.94 (1705.07–1718.82) | 6058.25 | 8.26 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1091 / 8192 | fixed | 243.81 (243.77–243.86) | 100.00 | 4.09 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1091 / 8192 | fixed | 1314.93 (1314.07–1315.80) | 221.36 | 6.05 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17475 / 512 | fixed | 216.56 (216.54–216.59) | 334.58 | 4.11 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17475 / 512 | fixed | 993.46 (947.59–1039.33) | 388.07 | 6.16 | ctx 65536; batch 4096; {} | yes |
+| [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17475–17476 / 512 | fixed | 1453.67 (1329.01–1578.32) | 915.86 | 8.40 | ctx 65536; batch 4096; {} | yes |
 | [48875958](../benchmarks/model-performance/2026-11-10/gpt-oss-tp2/results/summary.json) | fixed-c1 / random | 1 | 2 | 1091 / 512 | fixed | 201.19 (196.96–205.41) | 101.73 | 4.68 | ctx 65536; batch 4096; {"reasoning_effort":"low"} | yes |
 | [48875958](../benchmarks/model-performance/2026-11-10/gpt-oss-tp2/results/summary.json) | fixed-c16 / random | 16 | 2 | 1091 / 512 | fixed | 1429.25 (1409.68–1448.81) | 524.60 | 10.16 | ctx 65536; batch 4096; {"reasoning_effort":"low"} | yes |
 | [48875958](../benchmarks/model-performance/2026-11-10/gpt-oss-tp2/results/summary.json) | tasks-c1 / custom | 1 | 2 | 136–1354 / 422–512 | natural | 202.33 (195.92–208.75) | 78.98 | 4.67 | ctx 65536; batch 4096; {"reasoning_effort":"low"} | yes |

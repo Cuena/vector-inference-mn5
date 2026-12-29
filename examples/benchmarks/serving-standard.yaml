@@ -1,0 +1,143 @@
+# Standard InferenceX-style + shared-prefix serving suite for MN5 H100s.
+# Self-contained (works offline via vllm bench serve; no gated datasets).
+#
+# Covers four complementary regimes in one bounded 2-hour acc_debug allocation:
+#   1. 1K/1K balanced chat across C1, C8, C32
+#   2. 8K/1K prefill-heavy (codebase/RAG; stresses chunked-prefill interference)
+#   3. 1K/8K decode-heavy (long reasoning/generation under concurrency)
+#   4. 16K shared prefix + 1K suffix (prefix_repetition, ~94% cache overlap)
+#
+# Leaves --extra-body unset so the model's default reasoning settings apply
+# cleanly across model families. Note: random/prefix_repetition tokens measure
+# engine, KV, chunked-prefill, and cache behavior; evaluate speculative draft
+# acceptance separately on real text (--dataset-name custom).
+version: 1
+name: serving-standard-v1
+repeats: 2
+seed: 42
+ready_timeout_seconds: 1800
+case_timeout_seconds: 600
+run_timeout_seconds: 6000
+client_threads: 4
+reset_prefix_cache: false
+args:
+  --temperature: 0.6
+  --request-rate: inf
+  --ignore-eos: true
+warmup:
+  name: warmup
+  args:
+    --dataset-name: random
+    --random-input-len: 1024
+    --random-output-len: 128
+    --random-range-ratio: 0
+    --random-prefix-len: 0
+    --num-prompts: 16
+    --max-concurrency: 16
+cases:
+  # 1K / 1K balanced chat
+  - name: chat-1k-1k-c1
+    args:
+      --dataset-name: random
+      --random-input-len: 1024
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 8
+      --max-concurrency: 1
+  - name: chat-1k-1k-c8
+    args:
+      --dataset-name: random
+      --random-input-len: 1024
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 24
+      --max-concurrency: 8
+  - name: chat-1k-1k-c32
+    args:
+      --dataset-name: random
+      --random-input-len: 1024
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 64
+      --max-concurrency: 32
+
+  # 8K / 1K prefill-heavy (RAG / codebase reading under concurrency)
+  - name: prefill-8k-1k-c1
+    args:
+      --dataset-name: random
+      --random-input-len: 8192
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 4
+      --max-concurrency: 1
+  - name: prefill-8k-1k-c8
+    args:
+      --dataset-name: random
+      --random-input-len: 8192
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 16
+      --max-concurrency: 8
+  - name: prefill-8k-1k-c32
+    args:
+      --dataset-name: random
+      --random-input-len: 8192
+      --random-output-len: 1024
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 32
+      --max-concurrency: 32
+
+  # 1K / 8K decode-heavy (long generation / reasoning)
+  - name: decode-1k-8k-c1
+    args:
+      --dataset-name: random
+      --random-input-len: 1024
+      --random-output-len: 8192
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 2
+      --max-concurrency: 1
+  - name: decode-1k-8k-c8
+    args:
+      --dataset-name: random
+      --random-input-len: 1024
+      --random-output-len: 8192
+      --random-range-ratio: 0
+      --random-prefix-len: 0
+      --num-prompts: 8
+      --max-concurrency: 8
+
+  # 16K shared prefix + 1K suffix (~94% prefix overlap across repeated turns)
+  - name: prefix-16k-c1
+    args:
+      --dataset-name: prefix_repetition
+      --prefix-repetition-prefix-len: 16384
+      --prefix-repetition-suffix-len: 1024
+      --prefix-repetition-num-prefixes: 4
+      --prefix-repetition-output-len: 512
+      --num-prompts: 12
+      --max-concurrency: 1
+  - name: prefix-16k-c8
+    args:
+      --dataset-name: prefix_repetition
+      --prefix-repetition-prefix-len: 16384
+      --prefix-repetition-suffix-len: 1024
+      --prefix-repetition-num-prefixes: 4
+      --prefix-repetition-output-len: 512
+      --num-prompts: 24
+      --max-concurrency: 8
+  - name: prefix-16k-c16
+    args:
+      --dataset-name: prefix_repetition
+      --prefix-repetition-prefix-len: 16384
+      --prefix-repetition-suffix-len: 1024
+      --prefix-repetition-num-prefixes: 4
+      --prefix-repetition-output-len: 512
+      --num-prompts: 32
+      --max-concurrency: 16
