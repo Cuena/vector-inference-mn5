@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 394" width="980" height="394" role="img" aria-label="NemoChonk-Nano-95B-A7B-Preview serving regimes">
+  <defs>
+    <style>
+      .title { font: 600 15px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #111111; }
+      .sub { font: 400 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #666666; }
+      .ptitle { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #222222; }
+      .ax { font: 400 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #555555; }
+      .tk { font: 400 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; fill: #666666; }
+      .tag { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }
+      .leg { font: 400 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #333333; }
+      .leg-v { font: 600 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #111111; }
+    </style>
+  </defs>
+  <rect width="980" height="394" fill="#ffffff"/>
+  <text x="16" y="26" class="title">NemoChonk-Nano-95B-A7B-Preview serving regimes</text>
+  <text x="16" y="43" class="sub">2x H100 64GB, v0.1.dev1+g16916ca8d.precompiled, prefix cache default, temp 0.6, job 50814959</text>
+  <text x="68.0" y="64.0" class="ptitle">Throughput</text>
+  <text x="548.0" y="64.0" class="ptitle">Throughput vs interactivity</text>
+  <line x1="68.0" y1="314.0" x2="456.0" y2="314.0" stroke="#efefef" stroke-width="1"/>
+  <text x="60.0" y="317.5" text-anchor="end" class="tk">0</text>
+  <line x1="68.0" y1="254.0" x2="456.0" y2="254.0" stroke="#efefef" stroke-width="1"/>
+  <text x="60.0" y="257.5" text-anchor="end" class="tk">500</text>
+  <line x1="68.0" y1="194.0" x2="456.0" y2="194.0" stroke="#efefef" stroke-width="1"/>
+  <text x="60.0" y="197.5" text-anchor="end" class="tk">1,000</text>
+  <line x1="68.0" y1="134.0" x2="456.0" y2="134.0" stroke="#efefef" stroke-width="1"/>
+  <text x="60.0" y="137.5" text-anchor="end" class="tk">1,500</text>
+  <line x1="68.0" y1="74.0" x2="456.0" y2="74.0" stroke="#efefef" stroke-width="1"/>
+  <text x="60.0" y="77.5" text-anchor="end" class="tk">2,000</text>
+  <line x1="68.0" y1="74.0" x2="68.0" y2="314.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="68.0" y1="314.0" x2="456.0" y2="314.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="548.0" y1="314.0" x2="956.0" y2="314.0" stroke="#efefef" stroke-width="1"/>
+  <text x="540.0" y="317.5" text-anchor="end" class="tk">0</text>
+  <line x1="548.0" y1="254.0" x2="956.0" y2="254.0" stroke="#efefef" stroke-width="1"/>
+  <text x="540.0" y="257.5" text-anchor="end" class="tk">500</text>
+  <line x1="548.0" y1="194.0" x2="956.0" y2="194.0" stroke="#efefef" stroke-width="1"/>
+  <text x="540.0" y="197.5" text-anchor="end" class="tk">1,000</text>
+  <line x1="548.0" y1="134.0" x2="956.0" y2="134.0" stroke="#efefef" stroke-width="1"/>
+  <text x="540.0" y="137.5" text-anchor="end" class="tk">1,500</text>
+  <line x1="548.0" y1="74.0" x2="956.0" y2="74.0" stroke="#efefef" stroke-width="1"/>
+  <text x="540.0" y="77.5" text-anchor="end" class="tk">2,000</text>
+  <line x1="548.0" y1="74.0" x2="548.0" y2="314.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="548.0" y1="314.0" x2="956.0" y2="314.0" stroke="#cccccc" stroke-width="1"/>
+  <line x1="90.0" y1="314.0" x2="90.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="90.0" y="331.0" text-anchor="middle" class="tk">C1</text>
+  <line x1="204.7" y1="314.0" x2="204.7" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="204.7" y="331.0" text-anchor="middle" class="tk">C8</text>
+  <line x1="319.3" y1="314.0" x2="319.3" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="319.3" y="331.0" text-anchor="middle" class="tk">C16</text>
+  <line x1="434.0" y1="314.0" x2="434.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="434.0" y="331.0" text-anchor="middle" class="tk">C32</text>
+  <text x="262.0" y="347.0" text-anchor="middle" class="ax">Concurrency</text>
+  <text x="16" y="194.0" transform="rotate(-90 16 194.0)" text-anchor="middle" class="ax">Output tok/s</text>
+  <line x1="548.0" y1="314.0" x2="548.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="548.0" y="331.0" text-anchor="middle" class="tk">0</text>
+  <line x1="650.0" y1="314.0" x2="650.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="650.0" y="331.0" text-anchor="middle" class="tk">100</text>
+  <line x1="752.0" y1="314.0" x2="752.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="752.0" y="331.0" text-anchor="middle" class="tk">200</text>
+  <line x1="854.0" y1="314.0" x2="854.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="854.0" y="331.0" text-anchor="middle" class="tk">300</text>
+  <line x1="956.0" y1="314.0" x2="956.0" y2="318.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="956.0" y="331.0" text-anchor="middle" class="tk">400</text>
+  <text x="752.0" y="347.0" text-anchor="middle" class="ax">tok/s per user (1000 / p50 TPOT ms)</text>
+  <polyline fill="none" stroke="#111111" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="90.0,289.7 204.7,208.7 434.0,111.2"/>
+  <line x1="90.0" y1="289.5" x2="90.0" y2="290.0" stroke="#111111" stroke-width="1" opacity="0.45"/>
+  <circle cx="90.0" cy="289.7" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="204.7" y1="208.2" x2="204.7" y2="209.3" stroke="#111111" stroke-width="1" opacity="0.45"/>
+  <circle cx="204.7" cy="208.7" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="434.0" y1="111.0" x2="434.0" y2="111.5" stroke="#111111" stroke-width="1" opacity="0.45"/>
+  <circle cx="434.0" cy="111.2" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#111111" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="774.8,289.7 680.6,208.7 624.9,111.2"/>
+  <circle cx="774.8" cy="289.7" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="680.6" cy="208.7" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="624.9" cy="111.2" r="3.8" fill="#111111" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="780.8" y="284.7" text-anchor="start" class="tag" fill="#111111">C1</text>
+  <text x="630.9" y="106.2" text-anchor="start" class="tag" fill="#111111">C32</text>
+  <polyline fill="none" stroke="#3b6ea5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="90.0,291.5 204.7,224.4 434.0,146.1"/>
+  <line x1="90.0" y1="290.4" x2="90.0" y2="292.7" stroke="#3b6ea5" stroke-width="1" opacity="0.45"/>
+  <circle cx="90.0" cy="291.5" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="204.7" y1="223.0" x2="204.7" y2="225.9" stroke="#3b6ea5" stroke-width="1" opacity="0.45"/>
+  <circle cx="204.7" cy="224.4" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="434.0" y1="145.1" x2="434.0" y2="147.1" stroke="#3b6ea5" stroke-width="1" opacity="0.45"/>
+  <circle cx="434.0" cy="146.1" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#3b6ea5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="764.8,291.5 678.4,224.4 622.9,146.1"/>
+  <circle cx="764.8" cy="291.5" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="678.4" cy="224.4" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="622.9" cy="146.1" r="3.0" fill="#3b6ea5" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#b85d3b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="90.0,280.5 204.7,154.3"/>
+  <line x1="90.0" y1="278.1" x2="90.0" y2="282.9" stroke="#b85d3b" stroke-width="1" opacity="0.45"/>
+  <circle cx="90.0" cy="280.5" r="3.0" fill="#b85d3b" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="204.7" y1="152.6" x2="204.7" y2="155.9" stroke="#b85d3b" stroke-width="1" opacity="0.45"/>
+  <circle cx="204.7" cy="154.3" r="3.0" fill="#b85d3b" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#b85d3b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="836.3,280.5 739.4,154.3"/>
+  <circle cx="836.3" cy="280.5" r="3.0" fill="#b85d3b" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="739.4" cy="154.3" r="3.0" fill="#b85d3b" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#4a7c59" stroke-width="1.6" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round" points="90.0,295.8 204.7,249.8 319.3,218.7"/>
+  <line x1="90.0" y1="295.8" x2="90.0" y2="295.8" stroke="#4a7c59" stroke-width="1" opacity="0.45"/>
+  <circle cx="90.0" cy="295.8" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="204.7" y1="246.3" x2="204.7" y2="253.4" stroke="#4a7c59" stroke-width="1" opacity="0.45"/>
+  <circle cx="204.7" cy="249.8" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="319.3" y1="216.9" x2="319.3" y2="220.5" stroke="#4a7c59" stroke-width="1" opacity="0.45"/>
+  <circle cx="319.3" cy="218.7" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#4a7c59" stroke-width="1.6" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round" points="761.9,295.8 658.9,249.8 648.7,218.7"/>
+  <circle cx="761.9" cy="295.8" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="658.9" cy="249.8" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="648.7" cy="218.7" r="3.0" fill="#4a7c59" stroke="#ffffff" stroke-width="1.2"/>
+  <line x1="16.0" y1="368.0" x2="34.0" y2="368.0" stroke="#111111" stroke-width="2.3"/>
+  <circle cx="25.0" cy="368.0" r="3" fill="#111111"/>
+  <text x="40.0" y="371.5" class="leg-v">1K/1K chat</text>
+  <line x1="253.0" y1="368.0" x2="271.0" y2="368.0" stroke="#3b6ea5" stroke-width="1.6"/>
+  <circle cx="262.0" cy="368.0" r="3" fill="#3b6ea5"/>
+  <text x="277.0" y="371.5" class="leg">8K/1K prefill</text>
+  <line x1="490.0" y1="368.0" x2="508.0" y2="368.0" stroke="#b85d3b" stroke-width="1.6"/>
+  <circle cx="499.0" cy="368.0" r="3" fill="#b85d3b"/>
+  <text x="514.0" y="371.5" class="leg">1K/8K decode</text>
+  <line x1="727.0" y1="368.0" x2="745.0" y2="368.0" stroke="#4a7c59" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <circle cx="736.0" cy="368.0" r="3" fill="#4a7c59"/>
+  <text x="751.0" y="371.5" class="leg">16K prefix</text>
+</svg>

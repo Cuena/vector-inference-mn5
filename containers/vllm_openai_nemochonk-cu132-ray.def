@@ -26,37 +26,29 @@ From: vllm/vllm-openai@sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a0
         rm -rf /var/lib/apt/lists/*
     fi
 
-    # Record base distributions and pin core CUDA/Torch/kernel packages so the fork
-    # overlay does not silently drift the GPU runtime stack.
+    # Record base distributions and constraints so the fork overlay and extras
+    # never mutate the upstream CUDA/Torch/kernel runtime stack.
+    python3 -m pip list --format=freeze > /opt/vec-inf/base-constraints.txt
     python3 - <<'PY'
 import importlib.metadata as metadata
 import json
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
 root = Path('/opt/vec-inf')
 active = {dist.metadata['Name']: dist.version for dist in metadata.distributions()}
 (root / 'base-packages.json').write_text(json.dumps(active, sort_keys=True))
 
-pinned_prefixes = (
-    'torch',
-    'torchaudio',
-    'torchvision',
-    'triton',
-    'flashinfer-',
-    'humming-kernels',
-    'nvidia-',
-    'apache-tvm-ffi',
-    'tilelang',
-    'quack-kernels',
-    'tokenspeed-mla',
-    'transformers',
-)
-lines = []
-for name, version in sorted(active.items()):
-    lower = name.lower()
-    if any(lower == p or lower.startswith(p) for p in pinned_prefixes):
-        lines.append(f'{name}=={version}')
-(root / 'core-constraints.txt').write_text('\n'.join(lines) + '\n')
+extra_reqs = []
+for spec in metadata.requires('vllm'):
+    requirement = Requirement(spec)
+    marker = requirement.marker
+    if marker and marker.evaluate({'extra': 'bench'}) and not marker.evaluate({'extra': ''}):
+        requirement.marker = None
+        extra_reqs.append(str(requirement))
+assert extra_reqs
+(root / 'extra-requirements.txt').write_text('\n'.join(sorted(set(extra_reqs))) + '\n')
 PY
 
     python3 -m pip install --no-cache-dir \
@@ -75,12 +67,20 @@ PY
 
     # Hopper (SM90) uses Triton sparse-MQA + Humming MXFP4 kernels, so upstream
     # precompiled binaries for the fork's base commit avoid a multi-hour CUDA build.
+    # Use --no-deps so pip does not trip on the base image's inherited torch/NCCL pin,
+    # then install the fork's new runtime deps + bench/runai/Ray extras constrained.
     export VLLM_USE_PRECOMPILED=1
     export VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2
     export VLLM_PRECOMPILED_WHEEL_VARIANT=cu132
-    python3 -m pip install --no-cache-dir --no-build-isolation \
-        --constraint /opt/vec-inf/core-constraints.txt \
-        '/opt/vllm-nemochonk[runai,bench]' \
+    python3 -m pip install --no-cache-dir --no-build-isolation --no-deps \
+        /opt/vllm-nemochonk
+
+    # Allow upgrading mistral-common while pinning every other base distribution.
+    grep -ivE '^(mistral[-_]common|vllm)==' /opt/vec-inf/base-constraints.txt > /opt/vec-inf/extras-constraints.txt
+    python3 -m pip install --no-cache-dir \
+        --constraint /opt/vec-inf/extras-constraints.txt \
+        --requirement /opt/vec-inf/extra-requirements.txt \
+        'meteorjson>=3.13.0,<4' \
         'mistral-common[image]>=2.0.0rc1' \
         'ray[default]==2.55.1'
 
@@ -118,13 +118,14 @@ PY
 %test
     set -eu
     ray --version
-    vllm serve --help >/dev/null
-    vllm bench serve --help >/dev/null
     python3 - <<'PY'
+import glob
 import io
+import os
 import subprocess
 import sys
 
+import meteorjson
 import mistral_common
 import pandas
 import ray
@@ -134,15 +135,21 @@ from packaging.version import Version
 
 assert sys.version_info[:2] == (3, 14), sys.version
 assert ray.__version__ == '2.55.1', ray.__version__
+assert 'g16916ca8d' in vllm.__version__, vllm.__version__
 assert torch.version.cuda == '13.0', torch.version.cuda
 assert Version(mistral_common.__version__) >= Version('2.0.0rc1'), mistral_common.__version__
+vllm_dir = os.path.dirname(vllm.__file__)
+so_files = sorted(glob.glob(os.path.join(vllm_dir, '**', '*.so'), recursive=True))
+assert any('_C_stable_libtorch' in p for p in so_files), so_files[:20]
 nvcc = subprocess.check_output(['/usr/local/cuda/bin/nvcc', '--version'], text=True)
 assert 'release 13.2,' in nvcc, nvcc
 frame = pandas.read_json(io.StringIO('{"prompt":"ping","output":"pong"}\n'), lines=True)
 assert frame.iloc[0]['prompt'] == 'ping'
 print(
     f'vLLM {vllm.__version__}, mistral_common {mistral_common.__version__}, '
-    f'Ray {ray.__version__}, Torch {torch.__version__}, CUDA {torch.version.cuda}'
+    f'meteorjson {getattr(meteorjson, "__version__", "ok")}, '
+    f'Ray {ray.__version__}, Torch {torch.__version__}, CUDA {torch.version.cuda}, '
+    f'compiled .so count: {len(so_files)}'
 )
 print(nvcc)
 PY

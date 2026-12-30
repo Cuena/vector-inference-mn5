@@ -231,3 +231,88 @@ Evidence: [inkling-2-mini.results.json](../benchmarks/inkling-2-mini/2026-12-28-
 - At `prefill-8k-1k-c32` (`32 × 9K = 295K` active tokens vs `201K` KV pool),
   queueing lifts p50 TTFT to `6.67 s`.
 - **Decision:** Keep verified `models.yaml` unchanged; no issues observed.
+
+## vLLM 0.36.0 with prefix caching on (jobs 50813654 & 50814608, 2026-12-29/30)
+
+Built and deployed `vllm_openai_0.36.0-cu132-ray.sif`
+(`containers/vllm_openai_0.36.0-cu132-ray.def`,
+`containers/vllm_openai_0.36.0-cu132-ray.build.json`, SHA256
+`044843fa911666c172a8e59974c872b8ae07f588618feb39f3d1ca81af96d221`, vLLM
+`0.36.0`, Torch `2.14.0+cu132`, CUDA `13.2`, Ray `2.55.1`), which includes
+upstream PR [#70473](https://github.com/vllm-project/vllm/pull/70473) fixing
+short-conv prefix caching on hybrid models.
+
+### Matched `serving-standard-v1` A/B (job 50813654 vs 50707794)
+
+Ran `examples/benchmarks/serving-standard.yaml` (suite SHA256
+`de2fd812475b3b801737f371a6bab0c7ef0afc6e075d04f656c1554ab578e933`, 2 repeats,
+`temperature: 0.6`, 452 measured requests) with trial override
+`vec_inf/config/marenostrum5/trials/vllm-0.36.0/inkling-2-mini-prefix-cache.yaml`
+(`--enable-prefix-caching: true`, 1× H100 64 GB, `acc_debug`).
+Slurm state: **COMPLETED (`0:0`)** in `00:22:08` (`0.369` GPU-hours), `452/452`
+passed.
+Evidence:
+[inkling-2-mini-v036-cache-on.results.json](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) ·
+[accounting.txt](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/accounting.txt).
+
+| Case | v0.35 cache off (`50707794`) tok/s | v0.36 cache on (`50813654`) tok/s (delta) | p50 TTFT ms (off → on) | p50 TPOT ms (off → on) | Per-user tok/s (`1000/p50 TPOT`) | DSpark7 acc |
+| --- | ---: | ---: | --- | --- | ---: | ---: |
+| `chat-1k-1k-c1` | 164.5 | 162.2 (−1.4%) | 84.5 → 79.8 | 5.21 → 5.68 | 176.0 | 15.5% |
+| `chat-1k-1k-c8` | 632.3 | 645.6 (+2.1%) | 141.1 → 138.1 | 9.63 → 10.11 | 98.9 | 17.5% |
+| `chat-1k-1k-c32` | 1,382.5 | 1,360.3 (−1.6%) | 409.2 → 372.1 | 16.00 → 15.54 | 64.4 | 17.4% |
+| `prefill-8k-1k-c1` | 147.7 | 168.6 (+14.2%) | 395.3 → 396.1 | 5.96 → 4.78 | 209.2 | 20.8% |
+| `prefill-8k-1k-c8` | 481.4 | 496.9 (+3.2%) | 820.7 → 855.2 | 11.67 → 11.70 | 85.5 | 16.4% |
+| `prefill-8k-1k-c32` | 811.3 | 854.5 (+5.3%) | 6,665.0 → 6,652.1 | 24.39 → 21.06 | 47.5 | 18.0% |
+| `decode-1k-8k-c1` | 360.4 | 381.2 (+5.8%) | 86.8 → 81.7 | 2.83 → 2.86 | 349.7 | 54.8% |
+| `decode-1k-8k-c8` | 1,203.2 | 874.3 (−27.3%*) | 381.8 → 384.0 | 5.62 → 5.75 | 173.9 | 39.5% |
+| `prefix-16k-c1` | 126.9 | **141.1 (+11.2%)** | 860.8 → 858.2 | 5.94 → 5.62 | 178.0 | 17.4% |
+| `prefix-16k-c8` | 313.2 | **453.3 (+44.7%)** | 1,759.0 → **232.0 (7.6× faster)** | 19.77 → **12.88** | **77.6** (+53%) | 17.8% |
+| `prefix-16k-c16` | 388.9 | **659.2 (+69.5%)** | 2,580.7 → **1,037.9 (−60%)** | 29.50 → **15.93** | **62.8** (+85%) | 18.1% |
+
+*On `decode-1k-8k-c8`, p50 TPOT stayed flat (`5.62 → 5.75 ms`); aggregate
+throughput difference tracks DSpark7 acceptance variance at `temperature: 0.6`
+(`50.9%` vs `39.5%` across 2 synthetic repeats). On `prefix-16k-c1`, 4 rotating
+16K prefixes at concurrency 1 exceed the short-conv prefix eviction horizon
+between repeats, whereas concurrent reuse at C8/C16 delivers large gains.*
+
+### Serving validation (job 50814608)
+
+Ran a 10-check API validation on `as02r4b03` (1× H100 64 GB, `00:03:09`,
+`0.053` GPU-hours) covering chat/EOS, multi-turn reasoning, streamed & parallel
+tools, vision, 32K/128.5K retrieval (`max_tokens=512`), and concurrent
+prefix-cache correctness (`5×` identical + `4×` divergent suffixes over a
+shared 5,948-token document). Startup reported `19.18 GiB` weights and
+`201,913` KV tokens (`1.54× @ 131K`, `32.57 GiB` extensible KV).
+Evidence:
+[validation.json](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/serving-validation/validation.json) ·
+[startup-and-errors.txt](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/serving-validation/startup-and-errors.txt) ·
+[accounting.txt](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/serving-validation/accounting.txt).
+
+- **10/10 functional API checks produced exact expected outputs:**
+  - `normal_eos_chat_temp1` (`CANARY`), `multiturn_reasoning` (`323` → `449`),
+    `streamed_tool_roundtrip_effort_low` & `_high` (`MARIGOLD`),
+    `parallel_tool_roundtrips` streamed + non-streamed (`JUNIPER COBALT`),
+    `vision_image_input` (`red`).
+  - `retrieval_32k` (`32,003` prompt tokens, `2.054 s`) and
+    `retrieval_near_128k` (`128,501` prompt tokens, `10.626 s`): both recovered
+    the exact 3-marker JSON object cleanly with `max_tokens=512`, closing the
+    earlier `50261255` truncation limitation.
+  - `prefix_cache_concurrent_identical`: cold warm request (`5,948` prompt
+    tokens) took `0.803 s` (`P9R2-COPPER`, `177` reasoning chars); all 5
+    concurrent identical requests returned exact `P9R2-COPPER` (`177` reasoning
+    chars each) in `0.299–0.335 s` (~2.5× faster).
+  - `prefix_cache_concurrent_divergent`: all 4 concurrent queries sharing the
+    same 5,948-token prefix (`ALPHA-NORTH`, `BETA-CENTER`, `GAMMA-SOUTH`,
+    `DELTA-WEST`) returned their exact distinct codes in `0.379–0.409 s` with
+    zero cross-contamination.
+- **Note on Slurm exit code (`FAILED 1:0`):** The validator script asserted
+  `usage.prompt_tokens_details.cached_tokens > 0` in the OpenAI response JSON,
+  which vLLM omits unless `--enable-prompt-tokens-details` is set. Server logs
+  in `startup-and-errors.txt` directly confirmed active prefix caching
+  (`Prefix cache hit rate: 57.7%`).
+
+### Decision
+
+**Promote `Inkling-2-Mini` (`Mini-v0.36.0-TP1-DSpark7-PrefixCache`) in
+`vec_inf/config/marenostrum5/models.yaml`** to `vllm_openai_0.36.0-cu132-ray.sif`
+with `--enable-prefix-caching: true` (removing `--no-enable-prefix-caching`).

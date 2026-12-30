@@ -170,15 +170,72 @@ allocations:
 
 ### Current status
 
-Prepared and locally verified on 2026-12-17:
+Prepared and locally verified on 2026-12-17; container built and Nano bring-up
+completed on 2026-12-30 (see below). Flash (`422B`) remains unrun.
 
-- All 20 local Slurm script previews (Nano and Flash baselines plus all trial
-  overrides across both `nemochonk.yaml` and `nemochonk-speed-bench.yaml`)
-  resolved expected node/GPU/CPU/TP/arg settings and passed `bash -n`.
-- Benchmark test suite passed **56 tests** (including new `Mistral-5` reasoning
-  validation and consolidated metadata provenance tests).
-- **Pending before launch:** (1) working MN5 SSH/transfer connectivity, (2)
-  building and transferring `vllm_openai_nemochonk-cu132-ray.sif` to
-  `/gpfs/scratch/bsc70/singularity/`, and (3) verifying the two downloaded
-  checkpoint directories on MN5. No jobs have been submitted and no performance
-  data has been collected.
+## Nano bring-up and `serving-standard-v1` benchmark (job 50814959, 2026-12-30)
+
+Built and transferred `vllm_openai_nemochonk-cu132-ray.sif`
+(`containers/vllm_openai_nemochonk-cu132-ray.def`,
+`containers/vllm_openai_nemochonk-cu132-ray.build.json`,
+SHA256 `921ecf1e96ed738e1303aee95e68e51755f38f7b30d46a9aeaada9069779124e`,
+`vLLM 0.1.dev1+g16916ca8d`, `mistral_common 2.0.0rc1`, `meteorjson 3.13.0`,
+`Ray 2.55.1`, 12 compiled `.so` extensions) to
+`/gpfs/scratch/bsc70/singularity/vllm_openai_nemochonk-cu132-ray.sif`.
+
+Ran `NemoChonk-Nano-95B-A7B-Preview` (`--experimental`, TP2, 2× H100 64 GB on
+`as01r5b15`, `acc_debug`, `time: 02:00:00`, MTP3, `--max-model-len 131072`,
+`--max-num-seqs 32`, auto-detected `fp8_ds_mla` KV cache) on the matched
+four-regime `examples/benchmarks/serving-standard.yaml` suite
+(`serving-standard-v1`, suite SHA256
+`de2fd812475b3b801737f371a6bab0c7ef0afc6e075d04f656c1554ab578e933`, 2 repeats,
+`temperature: 0.6`, 452 measured requests).
+
+- **Slurm / runtime:** **COMPLETED (`0:0`)** in `00:22:53` (`0.763` GPU-hours),
+  `452/452` requests completed, `0` preemptions.
+- **Startup & memory:** `29.79 GiB/GPU` weights (`161.47 s` load),
+  `24.74 GiB` available KV memory (`20.70 GiB` extensible KV, 5,314 blocks),
+  **`3,364,814` GPU KV tokens (`25.67× @ 131K`)** — peak KV usage at
+  `prefill-8k-1k-c32` was only `19.9%`.
+- **Hopper kernel selection:** `32` `GDN_ATTN` layers, `8`
+  `MISTRAL_SPARSE_MQA [kv_cache=fp8_ds_mla]` + `8` `DEEPSEEK_V32_INDEXER`
+  layers, `30` `FLASH_ATTN` vision encoder layers, `88`
+  `HummingMxfp8LinearKernel` modules, and `28` `HummingIndexedExperts`
+  (`w=float4e2m1`) MoE layers.
+- **Evidence:**
+  [nemochonk-nano-tp2-mtp3.results.json](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) ·
+  [startup-excerpt.txt](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/startup-excerpt.txt) ·
+  [accounting.txt](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/accounting.txt).
+
+| Case | Output tok/s | Per-user decode (`1000/p50 TPOT`) | p50 / p99 TTFT ms | p50 / p99 TPOT ms | MTP3 acc |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `chat-1k-1k-c1` | **202.2** | **222.3 tok/s/user** | 508.0 / 516.9 | **4.50** / 5.02 | 41.7% |
+| `chat-1k-1k-c8` | **877.3** | **130.0 tok/s/user** | 1,229.6 / 2,560.1 | **7.69** / 9.12 | 40.5% |
+| `chat-1k-1k-c32` | **1,689.9** | **75.4 tok/s/user** | 3,789.1 / 9,631.2 | **13.27** / 17.91 | 39.6% |
+| `prefill-8k-1k-c1` | **187.2** | **212.6 tok/s/user** | 682.6 / 687.7 | **4.70** / 5.15 | 38.9% |
+| `prefill-8k-1k-c8` | **746.5** | **127.8 tok/s/user** | 2,270.6 / 3,741.0 | **7.82** / 11.08 | 40.0% |
+| `prefill-8k-1k-c32` | **1,399.1** | **73.5 tok/s/user** | 8,617.7 / 12,025.3 | **13.61** / 18.80 | 40.1% |
+| `decode-1k-8k-c1` | **279.2** | **282.6 tok/s/user** | 511.2 / 514.1 | **3.54** / 3.60 | 62.7% |
+| `decode-1k-8k-c8` | **1,331.1** | **187.7 tok/s/user** | 2,367.4 / 2,594.5 | **5.33** / 5.72 | 63.0% |
+| `prefix-16k-c1` | **151.7** | **209.7 tok/s/user** | 1,074.8 / 1,177.9 | **4.77** / 5.08 | 37.3% |
+| `prefix-16k-c8` | **534.6** | **108.7 tok/s/user** | 1,616.6 / 5,980.4 | **9.20** / 14.91 | 34.2% |
+| `prefix-16k-c16` | **794.0** | **98.8 tok/s/user** | 3,500.8 / 7,664.0 | **10.13** / 17.28 | 36.0% |
+
+### Takeaways, limitations, and decision
+
+- **Fastest TPOT and highest per-GPU throughput on `serving-standard-v1`:** On
+  just 2× H100 64 GB, `NemoChonk-Nano-95B-A7B-Preview` delivered **222.3
+  tok/s/user** at C1 (`chat-1k-1k-c1`), **130.0 tok/s/user** at C8, and
+  **1,689.9 tok/s** aggregate at C32 — outpacing 1-GPU `Inkling-2-Mini` and
+  8-GPU `DeepSeek-V4.1-Flash-1214-Vision` on every `1K/1K`, `8K/1K`, and
+  `prefix-16k` case, with `25.67× @ 131K` KV headroom.
+- **Higher base TTFT:** Even at 1K input C1, p50 TTFT is **508 ms** (vs ~80–93
+  ms on Inkling/DeepSeek), scaling to `1.23 s` at C8 and `3.79 s` at C32.
+  Prefix caching engaged during `prefix-16k` (peaking at `41.0%` hit rate in
+  server logs), though TTFT remained higher than DeepSeek/Inkling (`1.62 s` at
+  C8 vs `131 ms` / `232 ms`).
+- **Limitations & decision:** Keep `NemoChonk-Nano-95B-A7B-Preview` in
+  `vec_inf/config/marenostrum5/experimental-models.yaml` until serving API
+  validation (normal-EOS chat, `[THINK]...[/THINK]` reasoning, tool calling,
+  Pixtral vision, and long-context retrieval) is run. `NemoChonk-Flash-422B`
+  was intentionally skipped in this budget.

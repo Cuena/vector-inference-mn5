@@ -1,0 +1,54 @@
+# Real-prompt agentic decode suite (thinking ON, temperature 0.6, natural EOS).
+# Measures realistic speculative-decoding acceptance and per-user decode speed
+# for 1-8 parallel coding/review agents on the staged MN5 prompt corpus.
+version: 1
+name: deepseek-agent-tasks-v1
+repeats: 2
+seed: 42
+ready_timeout_seconds: 1800
+case_timeout_seconds: 600
+run_timeout_seconds: 3600
+client_threads: 4
+reset_prefix_cache: false
+args:
+  --temperature: 0.6
+  --request-rate: inf
+warmup:
+  name: warmup
+  args:
+    --dataset-name: random
+    --random-input-len: 1024
+    --random-output-len: 128
+    --random-range-ratio: 0
+    --random-prefix-len: 0
+    --ignore-eos: true
+    --num-prompts: 8
+    --max-concurrency: 8
+cases:
+  - name: tasks-think-c1
+    args:
+      --dataset-name: custom
+      --dataset-path: /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl
+      --custom-output-len: 2048
+      --skip-chat-template: true
+      --no-oversample: true
+      --num-prompts: 16
+      --max-concurrency: 1
+  - name: tasks-think-c4
+    args:
+      --dataset-name: custom
+      --dataset-path: /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl
+      --custom-output-len: 2048
+      --skip-chat-template: true
+      --no-oversample: true
+      --num-prompts: 32
+      --max-concurrency: 4
+  - name: tasks-think-c8
+    args:
+      --dataset-name: custom
+      --dataset-path: /gpfs/scratch/bsc70/users/bsc070916/vec-inf-work/datasets/deepseek-033-20261102/prompts.jsonl
+      --custom-output-len: 2048
+      --skip-chat-template: true
+      --no-oversample: true
+      --num-prompts: 32
+      --max-concurrency: 8

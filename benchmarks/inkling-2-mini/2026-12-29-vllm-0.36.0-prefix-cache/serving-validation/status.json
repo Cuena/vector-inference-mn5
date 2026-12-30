@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "state": "failed",
+  "started_at": "2026-12-29T23:36:26.214110+00:00",
+  "job_id": "50814608",
+  "model_name": "Inkling-2-Mini",
+  "run_id": "20261229T233612Z-dceca753021c",
+  "suite_sha256": "deb906b4cfc9bc0e7bc35ebe1586c1dd2f15ea142555a08e58f580465f956465",
+  "source_fingerprint": null,
+  "overrides": {
+    "time": "00:20:00",
+    "override_file": "vec_inf/config/marenostrum5/trials/vllm-0.36.0/inkling-2-mini-prefix-cache.yaml"
+  },
+  "cases": [],
+  "updated_at": "2026-12-29T23:39:28.723841+00:00",
+  "current_case": "retrieval_near_128k",
+  "validation_passed": false,
+  "error": "RuntimeError: Serving validation failed: prefix_cache_concurrent_identical, prefix_cache_concurrent_divergent",
+  "finished_at": "2026-12-29T23:39:25.404620+00:00"
+}

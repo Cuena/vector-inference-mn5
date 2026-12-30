@@ -1,0 +1,7 @@
+50812864|COMPLETED|0:0|00:15:01|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2
+50812864.batch|COMPLETED|0:0|00:15:01|cpu=160,gres/gpu=4,mem=500000M,node=1
+50812864.extern|COMPLETED|0:0|00:15:03|billing=320,cpu=320,gres/gpu=8,mem=1000000M,node=2
+50812864.0|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1
+50812864.1|COMPLETED|0:0|00:14:42|cpu=160,gres/gpu=4,mem=500000M,node=1
+50812864.2|COMPLETED|0:0|00:00:01|cpu=160,gres/gpu=4,mem=500000M,node=1
+50812864.3|CANCELLED by 4840|0:9|00:14:32|cpu=160,gres/gpu=4,mem=500000M,node=1

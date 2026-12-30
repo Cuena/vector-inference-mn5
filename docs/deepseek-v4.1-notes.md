@@ -2386,3 +2386,38 @@ profiles (2 nodes / 8× H100 64 GB, `vllm_openai_0.35.0-cu132-ray.sif`,
   acceptance (`20–34%` on 1K output, `69–83%` on 8K repetition). Both verified
   entries remain in `models.yaml` pending explicit decision on whether to retire
   the separate text-only entry.
+
+## Real coding tasks with thinking on (job 50812864, 2026-12-29)
+
+To measure realistic single-user and small-team (1–8 parallel agents) decode
+speed with natural stopping and real speculative acceptance, ran
+`examples/benchmarks/deepseek-agent-tasks.yaml` (`deepseek-agent-tasks-v1`,
+suite SHA256
+`b7b900efd8b5d17936633cbb76400047ee118adb36af0c35f25f6b1dcf2e62d5`, 2 repeats,
+`temperature: 0.6`, thinking ON, natural EOS up to 2,048 output tokens, staged
+MN5 coding/review corpus
+`prompts.jsonl` SHA256
+`1d860fcdd34a6df4ae11f931a4e52e7044077748fdf9b967371e5b257a1e250c`, 160 measured
+requests) on verified `DeepSeek-V4.1-Flash-1214-Vision` (2 nodes / 8× H100 64
+GB, `vllm_openai_0.35.0-cu132-ray.sif`, DSpark3, Marlin, `--max-num-seqs 128`).
+Slurm state: **COMPLETED (`0:0`)** in `00:15:01` (`2.00` GPU-hours), `160/160`
+passed.
+Evidence:
+[flash-1214-vision-tasks.results.json](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/flash-1214-vision-tasks.results.json) ·
+[accounting.txt](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/accounting.txt).
+
+| Case | Completed | Per-user decode (`1000/p50 TPOT`) | Aggregate tok/s | p50 / p99 TTFT ms | p50 / p99 TPOT ms | DSpark3 acc / tok/step |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `tasks-think-c1` | 32 | **190.7 tok/s/user** | 191.9 | 71.9 / 80.0 | **5.24** / 6.16 | 41.3% / 2.24 |
+| `tasks-think-c4` | 64 | **134.9 tok/s/user** | 525.7 | 69.6 / 140.5 | **7.41** / 8.85 | 40.0% / 2.20 |
+| `tasks-think-c8` | 64 | **105.3 tok/s/user** | 709.7 | 81.7 / 222.2 | **9.49** / 11.36 | 39.4% / 2.18 |
+
+### Takeaways
+- On real coding/review prompts with thinking enabled, DSpark3 sustains
+  `39.4–41.3%` acceptance (`2.18–2.24` tokens/step), delivering **190.7
+  tok/s/user** for a single agent, **134.9 tok/s/user** across 4 parallel
+  agents, and **105.3 tok/s/user** across 8 parallel agents with tight tail
+  TPOT (`6.16 / 8.85 / 11.36 ms` p99).
+- **Decision:** Keep verified `DeepSeek-V4.1-Flash-1214-Vision` profile on
+  vLLM 0.35.0 unchanged (vLLM 0.36.0 has no Hopper TP8/EP decode changes for
+  DeepSeek V4.1).
