@@ -1,0 +1,4 @@
+JobID|JobName|Partition|QOS|Account|State|ExitCode|Elapsed|AllocTRES|NodeList
+50814959|NemoChonk-Nano-95B-A7B-Preview-vec-inf|acc|acc_debug|bsc70|COMPLETED|0:0|00:22:53|billing=80,cpu=80,gres/gpu=2,mem=250000M,node=1|as01r5b15
+50814959.batch|batch|||bsc70|COMPLETED|0:0|00:22:53|cpu=80,gres/gpu=2,mem=250000M,node=1|as01r5b15
+50814959.extern|extern|||bsc70|COMPLETED|0:0|00:22:53|billing=80,cpu=80,gres/gpu=2,mem=250000M,node=1|as01r5b15

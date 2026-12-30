@@ -1,0 +1,35 @@
+{
+  "recipe": "containers/vllm_openai_0.36.0-cu132-ray.def",
+  "recipe_sha256": "17f4769082cf575cbc99fca1ba643623023e99d7c774bcaa91f3d7dd54576b61",
+  "recipe_family": "vllm_openai",
+  "version_token": "0.36.0-cu132-ray",
+  "source_tag": "vllm/vllm-openai:v0.36.0",
+  "source_amd64_manifest": "sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1",
+  "source_commit": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+  "source_cuda_userspace": "13.2.1",
+  "builder_host": "openstack",
+  "builder_directory": "/home/ubuntu/kike_dir/vllm-0360",
+  "builder_singularity": "3.11.5",
+  "image": "vllm_openai_0.36.0-cu132-ray.sif",
+  "image_bytes": 10151161856,
+  "image_sha256": "044843fa911666c172a8e59974c872b8ae07f588618feb39f3d1ca81af96d221",
+  "runtime": {
+    "versions": {
+      "vllm": "0.36.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0+cu132",
+      "transformers": "5.27.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2"
+    },
+    "torch_cuda": "13.2",
+    "cuda_compatibility": "0"
+  },
+  "gpu_validation": "MN5 H100 Inkling-2-Mini jobs 50813654 (serving-standard-v1, 452/452) and 50814608 (10/10 functional serving + concurrent prefix-cache checks).",
+  "mn5_transfer": {
+    "status": "verified",
+    "route": "OpenStack SSHFS scratch mount via transfer2, then internal GPFS copy to /gpfs/scratch/bsc70/singularity",
+    "destination": "/gpfs/scratch/bsc70/singularity/vllm_openai_0.36.0-cu132-ray.sif",
+    "destination_sha256": "044843fa911666c172a8e59974c872b8ae07f588618feb39f3d1ca81af96d221"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "versions": {
+    "vllm": "0.36.0",
+    "ray": "2.55.1",
+    "torch": "2.14.0+cu132",
+    "transformers": "5.27.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2"
+  },
+  "checkpoint_path": "/gpfs/scratch/bsc70/hpai/storage/projects/heka/models/Inkling-2-Mini",
+  "checkpoint_metadata_sha256": {
+    "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+    "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+  },
+  "checkpoint_revisions": [
+    "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+  ],
+  "mounted_python_sha256": {},
+  "datasets_sha256": {},
+  "gpu_inventory": "name, memory.total [MiB], driver_version, pci.bus_id\nNVIDIA H100, 65247 MiB, 595.91.07, 00000000:9D:00.0",
+  "gpu_inventory_error": "",
+  "runner_sha256": "6c5833048e48055564cf39c5cb8c513ab7e038459d7c9484f205d42cc65ede71"
+}

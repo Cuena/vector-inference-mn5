@@ -1,0 +1,39 @@
+{
+  "recipe": "containers/vllm_openai_nemochonk-cu132-ray.def",
+  "recipe_sha256": "77561e4c3eab30f482c19efb15dd23eb1faefd3471d29dd23f05a4f74048da77",
+  "recipe_family": "vllm_openai",
+  "version_token": "nemochonk-cu132-ray",
+  "source_tag": "vllm/vllm-openai:v0.35.0",
+  "source_amd64_manifest": "sha256:6c27307dbe2b3a583956105529245b6a5d06c69c8892f538a049468321ca06d2",
+  "vllm_fork_repo": "https://github.com/mistral/Mistral5-NemoChonk-Preview",
+  "vllm_fork_commit": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+  "vllm_precompiled_wheel_commit": "5443de9e975463966b139b7d0432f074b3f0cfc2",
+  "vllm_precompiled_wheel_variant": "cu132",
+  "source_cuda_userspace": "13.2.1",
+  "builder_host": "openstack",
+  "builder_directory": "/home/ubuntu/kike_dir/vllm-nemochonk",
+  "builder_singularity": "3.11.5",
+  "image": "vllm_openai_nemochonk-cu132-ray.sif",
+  "image_bytes": 10145398784,
+  "image_sha256": "921ecf1e96ed738e1303aee95e68e51755f38f7b30d46a9aeaada9069779124e",
+  "runtime": {
+    "versions": {
+      "vllm": "0.1.dev1+g16916ca8d",
+      "mistral_common": "2.0.0rc1",
+      "meteorjson": "3.13.0",
+      "ray": "2.55.1",
+      "torch": "2.14.0+cu130",
+      "pandas": "3.1.2"
+    },
+    "compiled_so_count": 12,
+    "torch_cuda": "13.0",
+    "cuda_compatibility": "0"
+  },
+  "gpu_validation": "MN5 2x H100 NemoChonk-Nano-95B-A7B-Preview job 50814959 (serving-standard-v1, COMPLETED 0:0, 452/452 requests, 0 preemptions, 3,364,814 KV tokens).",
+  "mn5_transfer": {
+    "status": "verified",
+    "route": "OpenStack SSHFS scratch mount via transfer2, then internal GPFS copy to /gpfs/scratch/bsc70/singularity",
+    "destination": "/gpfs/scratch/bsc70/singularity/vllm_openai_nemochonk-cu132-ray.sif",
+    "destination_sha256": "921ecf1e96ed738e1303aee95e68e51755f38f7b30d46a9aeaada9069779124e"
+  }
+}

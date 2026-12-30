@@ -2,7 +2,7 @@
 
 Generated from retained evidence with `python scripts/summarize_benchmarks.py`.
 
-**69 trials; 335 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
+**73 trials; 360 measured case summaries.** Duplicate archive copies are counted once. Warmups are excluded.
 
 Interactive explorer (filter models, matched workloads, per-GPU scaling, and copyable `vllm serve` recipes): [benchmark-explorer.html](benchmark-explorer.html).
 
@@ -18,6 +18,10 @@ Values are medians across repeats; latency columns are medians of per-run p50, n
 
 | Date | Model | Job / evidence | Status | GPUs | vLLM | Recipe | Notes |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2026-12-30 | NemoChonk-Nano-95B-A7B-Preview | [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | completed | 2 | 0.1.dev1+g16916ca8d.precompiled | TP2 / auto / mtp:3 / cache default | [model notes](nemochonk-notes.md) |
+| 2026-12-30 | Inkling-2-Mini | [50814608](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/serving-validation/summary.json) | failed | — | 0.36.0 | TP? / auto / off / cache default | RuntimeError: Serving validation failed: prefix_cache_concurrent_identical, prefix_cache_concurrent_divergent [model notes](inkling-2-mini-notes.md) |
+| 2026-12-30 | Inkling-2-Mini | [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | completed | 1 | 0.36.0 | TP1 / auto / dspark:7 / cache on | [model notes](inkling-2-mini-notes.md) |
+| 2026-12-29 | DeepSeek-V4.1-Flash-1214-Vision | [50812864](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/flash-1214-vision-tasks.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-28 | gpt-oss-120b-0109 | [50709736](../benchmarks/gpt-oss-120b/2026-12-28-serving-standard/gpt-oss-120b.results.json) | completed | 4 | 0.33.0 | TP4 / auto / off / cache on | [model notes](gpt-oss-120b-notes.md) |
 | 2026-12-28 | DeepSeek-V4.1-Flash-1214-Vision | [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
 | 2026-12-28 | DeepSeek-V4.1-Flash-1214 | [50708484](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-text.results.json) | completed | 8 | 0.35.0 | TP8 / marlin / dspark:3 / cache on | [model notes](deepseek-v4.1-notes.md) |
@@ -312,6 +316,9 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50812864](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/flash-1214-vision-tasks.results.json) | tasks-think-c1 / custom | 1 | 2 | 92–1366 / 387–2048 | natural | 191.89 (189.45–194.34) | 71.89 | 5.24 | ctx 262144; batch 8192; {} | yes |
+| [50812864](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/flash-1214-vision-tasks.results.json) | tasks-think-c4 / custom | 4 | 2 | 92–1366 / 359–2048 | natural | 525.67 (517.95–533.38) | 69.57 | 7.41 | ctx 262144; batch 8192; {} | yes |
+| [50812864](../benchmarks/deepseek-v4.1-flash-1214/2026-12-29-agent-tasks/flash-1214-vision-tasks.results.json) | tasks-think-c8 / custom | 8 | 2 | 92–1366 / 281–2048 | natural | 709.71 (708.52–710.90) | 81.71 | 9.49 | ctx 262144; batch 8192; {} | yes |
 | [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1054 / 1024 | fixed | 151.38 (142.80–159.96) | 91.64 | 6.16 | ctx 262144; batch 8192; {} | yes |
 | [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1054–1062 / 1024 | fixed | 689.73 (680.17–699.29) | 113.33 | 10.00 | ctx 262144; batch 8192; {} | yes |
 | [50709170](../benchmarks/deepseek-v4.1-flash-1214/2026-12-28-serving-standard/flash-1214-vision.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1054–1062 / 1024 | fixed | 1623.76 (1584.99–1662.53) | 224.53 | 16.14 | ctx 262144; batch 8192; {} | yes |
@@ -404,6 +411,17 @@ Input/output columns show actual observed token ranges. Settings list context, b
 
 | Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
 | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1039 / 1024 | fixed | 162.17 (142.41–181.93) | 79.82 | 5.68 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1039 / 1024 | fixed | 645.63 (641.74–649.53) | 138.09 | 10.11 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1039 / 1024 | fixed | 1360.34 (1356.30–1364.37) | 372.07 | 15.54 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8207 / 1024 | fixed | 168.62 (144.56–192.69) | 396.14 | 4.78 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8207 / 1024 | fixed | 496.87 (453.00–540.74) | 855.23 | 11.70 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8207 / 1024 | fixed | 854.48 (840.13–868.82) | 6652.13 | 21.06 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1039 / 8192 | fixed | 381.16 (269.63–492.69) | 81.70 | 2.86 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1039 / 8192 | fixed | 874.28 (688.62–1059.93) | 384.03 | 5.75 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17423 / 512 | fixed | 141.10 (138.48–143.72) | 858.21 | 5.62 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17423–17425 / 512 | fixed | 453.29 (429.52–477.07) | 232.01 | 12.88 | ctx 131072; batch 8192; {} | yes |
+| [50813654](../benchmarks/inkling-2-mini/2026-12-29-vllm-0.36.0-prefix-cache/inkling-2-mini-v036-cache-on.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17423–17426 / 512 | fixed | 659.23 (605.25–713.21) | 1037.93 | 15.93 | ctx 131072; batch 8192; {} | yes |
 | [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1039 / 1024 | fixed | 164.50 (163.22–165.79) | 84.46 | 5.21 | ctx 131072; batch 8192; {} | yes |
 | [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1039 / 1024 | fixed | 632.33 (609.79–654.87) | 141.07 | 9.63 | ctx 131072; batch 8192; {} | yes |
 | [50707794](../benchmarks/inkling-2-mini/2026-12-28-serving-standard/inkling-2-mini.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1039 / 1024 | fixed | 1382.54 (1370.95–1394.14) | 409.19 | 16.00 | ctx 131072; batch 8192; {} | yes |
@@ -498,6 +516,28 @@ Input/output columns show actual observed token ranges. Settings list context, b
 | [48147065](../benchmarks/nemotron-super/2026-10-27/results.json) | c4 / random | 4 | 3 | 1040–1041 / 512 | fixed | 431.31 (431.29–433.69) | 176.99 | 8.98 | ctx 262144; batch ?; {"chat_template_kwargs":{"enable_thinking":false}} | yes |
 | [48147065](../benchmarks/nemotron-super/2026-10-27/results.json) | c16 / random | 16 | 3 | 1040 / 512 | fixed | 939.35 (918.41–943.47) | 236.87 | 16.64 | ctx 262144; batch ?; {"chat_template_kwargs":{"enable_thinking":false}} | yes |
 | [48147065](../benchmarks/nemotron-super/2026-10-27/results.json) | long-generation / random | 1 | 3 | 1040 / 2048 | fixed | 143.90 (143.85–143.94) | 96.12 | 6.90 | ctx 262144; batch ?; {"chat_template_kwargs":{"enable_thinking":false}} | yes |
+
+## NemoChonk-Nano-95B-A7B-Preview
+
+![NemoChonk-Nano-95B-A7B-Preview serving regimes (1K/1K, 8K/1K, 1K/8K, 16K prefix)](assets/benchmarks/nemochonk-nano-95b-a7b-preview-serving-standard.svg)
+
+![NemoChonk-Nano-95B-A7B-Preview (8192/1024 fixed) benchmark chart](assets/benchmarks/nemochonk-nano-95b-a7b-preview-fixed-8192-1024.svg)
+
+Input/output columns show actual observed token ranges. Settings list context, batch limit and request reasoning controls. `fixed` means a fixed output budget; `natural` means EOS with a token cap.
+
+| Job | Case / data | C | Repeats | Input / output | Mode | Output tok/s (min–max) | TTFT p50 ms | TPOT p50 ms | Settings | Eligible |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | chat-1k-1k-c1 / random | 1 | 2 | 1038 / 1024 | fixed | 202.20 (199.90–204.50) | 508.03 | 4.50 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | chat-1k-1k-c8 / random | 8 | 2 | 1038 / 1024 | fixed | 877.30 (872.58–882.02) | 1229.60 | 7.69 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | chat-1k-1k-c32 / random | 32 | 2 | 1038 / 1024 | fixed | 1689.91 (1687.87–1691.95) | 3789.14 | 13.27 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefill-8k-1k-c1 / random | 1 | 2 | 8206 / 1024 | fixed | 187.21 (177.58–196.85) | 682.56 | 4.70 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefill-8k-1k-c8 / random | 8 | 2 | 8206 / 1024 | fixed | 746.48 (734.27–758.68) | 2270.63 | 7.82 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefill-8k-1k-c32 / random | 32 | 2 | 8206 / 1024 | fixed | 1399.07 (1390.67–1407.47) | 8617.68 | 13.61 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | decode-1k-8k-c1 / random | 1 | 2 | 1038 / 8192 | fixed | 279.17 (258.99–299.35) | 511.22 | 3.54 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | decode-1k-8k-c8 / random | 8 | 2 | 1038 / 8192 | fixed | 1331.14 (1317.53–1344.76) | 2367.38 | 5.33 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefix-16k-c1 / prefix_repetition | 1 | 2 | 17423–17424 / 512 | fixed | 151.75 (151.46–152.04) | 1074.83 | 4.77 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefix-16k-c8 / prefix_repetition | 8 | 2 | 17423 / 512 | fixed | 534.63 (504.92–564.33) | 1616.63 | 9.20 | ctx 131072; batch 8192; {} | yes |
+| [50814959](../benchmarks/nemochonk-nano/2026-12-30-serving-standard/nemochonk-nano-tp2-mtp3.results.json) | prefix-16k-c16 / prefix_repetition | 16 | 2 | 17423–17424 / 512 | fixed | 794.04 (778.97–809.11) | 3500.84 | 10.13 | ctx 131072; batch 8192; {} | yes |
 
 ## gpt-oss-120b-0109
 
